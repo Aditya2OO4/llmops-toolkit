@@ -11,3 +11,4 @@ build/
 !.env.ci
 *.db
 .DS_Store
+.llmops/
