@@ -34,6 +34,13 @@ services:
     build:
       context: ..
       dockerfile: docker/server/Dockerfile
+    environment:
+      LLMOPS_DB_URL: postgresql+psycopg://llmops:${LLMOPS_POSTGRES_PASSWORD:?set LLMOPS_POSTGRES_PASSWORD in .env}@postgres:5432/llmops
+      LLMOPS_LOKI_URL: http://loki:3100
+      LLMOPS_API_KEY: ${LLMOPS_API_KEY:?set LLMOPS_API_KEY in .env}
+    depends_on:
+      postgres: {condition: service_healthy}
+      loki: {condition: service_healthy}
     ports: ["127.0.0.1:${LLMOPS_SERVER_PORT:-8765}:8765"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8765/healthz', timeout=3)"]

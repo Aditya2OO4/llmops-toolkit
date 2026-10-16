@@ -1,22 +1,60 @@
-"""Stub ingest server (Phase 1): health + metrics only. Ingest arrives in Phase 2."""
+"""llmops ingest server: POST /v1/ingest, /healthz, /metrics."""
 
 from __future__ import annotations
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import httpx
 from fastapi import FastAPI, Response
-from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, Gauge, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-REGISTRY = CollectorRegistry()
-_up = Gauge("llmops_server_up", "Always 1 while the server runs.", registry=REGISTRY)
-_up.set(1)
+from llmops_server.config import ServerSettings
+from llmops_server.db import DbWriter, make_engine, migrate
+from llmops_server.ingest import router as ingest_router
+from llmops_server.loki import LokiClient
+from llmops_server.registry import REGISTRY
 
-app = FastAPI(title="llmops-server")
-
-
-@app.get("/healthz")
-def healthz() -> dict[str, str]:
-    return {"status": "ok"}
+log = logging.getLogger("llmops_server")
 
 
-@app.get("/metrics")
-def metrics() -> Response:
-    return Response(generate_latest(REGISTRY), media_type=CONTENT_TYPE_LATEST)
+def create_app(
+    settings: ServerSettings | None = None, loki_transport: httpx.BaseTransport | None = None
+) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        cfg = app.state.settings
+        if not cfg.api_key:
+            log.warning("LLMOPS_API_KEY is not set: every ingest request will get 401")
+        migrate(cfg.db_url)
+        engine = make_engine(cfg.db_url)
+        client = httpx.Client(transport=loki_transport, timeout=10) if loki_transport else None
+        app.state.engine = engine
+        app.state.writer = DbWriter(engine, max_queue=cfg.writer_queue_max)
+        app.state.loki = LokiClient(cfg.loki_url, max_queue=cfg.loki_queue_max, client=client)
+        app.state.writer.start()
+        app.state.loki.start()
+        try:
+            yield
+        finally:
+            app.state.loki.stop()
+            app.state.writer.stop()
+            engine.dispose()
+
+    app = FastAPI(title="llmops-server", lifespan=lifespan)
+    app.state.settings = settings or ServerSettings()
+    app.include_router(ingest_router)
+
+    @app.get("/healthz")
+    def healthz() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/metrics")
+    def metrics_endpoint() -> Response:
+        return Response(generate_latest(REGISTRY), media_type=CONTENT_TYPE_LATEST)
+
+    return app
+
+
+app = create_app()
