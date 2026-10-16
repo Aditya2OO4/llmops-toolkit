@@ -36,6 +36,7 @@ llmops = "cli.main:app"
 include = ["llmops_toolkit*", "llmops_server*", "cli*"]
 
 [tool.setuptools.package-data]
+llmops_toolkit = ["data/*.json"]
 llmops_server = ["migrations/*.py", "migrations/*.mako", "migrations/versions/*.py"]
 
 [tool.ruff]

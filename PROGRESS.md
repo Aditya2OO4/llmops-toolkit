@@ -25,8 +25,8 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 
 
 ## Phase 6 sub-steps (resume here if the session was interrupted)
-- [ ] pricing.py + data/prices.json; instrumentation/llm_usage.py (usage/text extractors, error classifier); instrumentation/llm.py (track_llm: sync/async/stream/async-stream)
-- [ ] unit tests (tests/test_llm.py, test_pricing.py, test_fake_llm.py)
-- [ ] examples/fake_llm (OpenAI-compatible: usage, SSE stream, 429, timeout, bad json) + compose service in `demo` profile
+- [x] pricing.py + data/prices.json; instrumentation/llm_usage.py (usage/text extractors, error classifier); instrumentation/llm.py (track_llm: sync/async/stream/async-stream)
+- [x] unit tests (tests/test_llm.py 24, test_fake_llm.py 4; all passing locally)
+- [x] examples/fake_llm (OpenAI-compatible: usage, SSE stream, 429, timeout, bad json) + compose service in `demo` profile
 - [ ] demo app /llm endpoint; LLM dashboard (gen_dashboards.py -> llm.json, incl. Postgres TTFT panel)
 - [ ] scripts/ci_phase6.py; run full stack check locally; docs; DECISIONS; push; wait for green CI

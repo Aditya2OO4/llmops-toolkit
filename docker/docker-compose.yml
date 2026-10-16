@@ -60,6 +60,19 @@ services:
       retries: 20
     networks: [llmops]
 
+  fake-llm:
+    profiles: ["demo"]
+    build:
+      context: ..
+      dockerfile: docker/fake_llm/Dockerfile
+    ports: ["127.0.0.1:${LLMOPS_FAKE_LLM_PORT:-8089}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [llmops]
+
   demo-worker:
     profiles: ["demo"]
     build:
