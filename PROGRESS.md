@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 8 (built, awaiting green CI + owner approval). Only the owner's "go" starts a phase.
+Current phase: 8 done; next is Phase 9 (waits for the owner's "go"). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -12,7 +12,7 @@ Current phase: 8 (built, awaiting green CI + owner approval). Only the owner's "
 | 5 Celery + infra spans | done | CI green on 7ae94a5; owner confirmed (8 s queue poll accepted) |
 | 6 LLM layer | done | CI green on 3955528; owner confirmed |
 | 7 Trace page | done | CI green on ea6a540; owner confirmed |
-| 8 Eval core | in progress | local: 170 unit tests + full ci_stack_check (9 phase-8 rows) OK; CI pending |
+| 8 Eval core | done | CI green on 617cbae; owner confirmed |
 | 9 Judge + RAG evals + gate | todo | |
 | 10 Eval -> dashboard | todo | |
 | 11 CLI | todo | |
@@ -23,6 +23,21 @@ Current phase: 8 (built, awaiting green CI + owner approval). Only the owner's "
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
-
-
+## Resume notes (checkpoint 2026-10-16, end of session)
+- State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.
+- Next: Phase 9 - LLM-as-judge (faithfulness, relevance; rubric version + judge model + prompt hash stored),
+  retrieval evaluators (recall_at_k, context_precision), `llmops eval compare`, non-zero exit on regression
+  vs baseline; CI runs baseline then a degraded prompt (demo pipeline: prompt versions starting with "bad")
+  and must see the gate FAIL. Judge calls go to the fake LLM (`fake/fake-judge` already in prices.json).
+- Hooks already in place for Phase 9: eval results JSON in `.llmops/evals/<dataset>/<run_id>.json`
+  (baseline source), `llmops_toolkit/eval/evaluators/registry.py` (`@evaluator`), `cli/eval_cmd.py`.
+- How to resume: read CLAUDE.md, then this file and DECISIONS.md; set up `.venv` with
+  `pip install -e ".[dev,cli,server,eval,celery]"`; run the stack with
+  `docker compose --env-file .env -f docker/docker-compose.yml --profile demo up -d --build --wait`
+  and `python scripts/ci_stack_check.py` (one module per phase in scripts/ci_phaseN.py).
+- Local machine notes: `.env` is git-ignored (copy of .env.ci + `LLMOPS_POSTGRES_PORT=55432`, port 5432 is
+  blocked); a local node process listens on [::]:3000, so scripts use 127.0.0.1; Docker Desktop rebuilds are
+  slow (~4-6 min), run the stack check in the background.
+- Process: checkpoint commits `phase-N: wip ...` during a phase; a green run on a wip commit is NOT the
+  phase result - the final phase commit's run is. Run `ruff format --check` before every push.
 
