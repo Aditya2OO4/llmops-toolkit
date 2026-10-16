@@ -1,0 +1,89 @@
+name: llmops
+services:
+  postgres:
+    image: postgres:16.4
+    environment:
+      POSTGRES_USER: llmops
+      POSTGRES_DB: llmops
+      POSTGRES_PASSWORD: ${LLMOPS_POSTGRES_PASSWORD:?set LLMOPS_POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports: ["127.0.0.1:${LLMOPS_POSTGRES_PORT:-5432}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U llmops -d llmops"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [llmops]
+
+  loki:
+    image: grafana/loki:3.1.1
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes:
+      - lokidata:/loki
+    ports: ["127.0.0.1:${LLMOPS_LOKI_PORT:-3100}:3100"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:3100/ready | grep -q ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    networks: [llmops]
+
+  llmops-server:
+    build:
+      context: ..
+      dockerfile: docker/server/Dockerfile
+    ports: ["127.0.0.1:${LLMOPS_SERVER_PORT:-8765}:8765"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8765/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [llmops]
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    ports: ["127.0.0.1:${LLMOPS_PROMETHEUS_PORT:-9090}:9090"]
+    depends_on:
+      llmops-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:9090/-/healthy"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [llmops]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${LLMOPS_GRAFANA_ADMIN_PASSWORD:?set LLMOPS_GRAFANA_ADMIN_PASSWORD in .env}
+      LLMOPS_POSTGRES_PASSWORD: ${LLMOPS_POSTGRES_PASSWORD:?set LLMOPS_POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports: ["127.0.0.1:${LLMOPS_GRAFANA_PORT:-3000}:3000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      loki: {condition: service_healthy}
+      prometheus: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:3000/api/health | grep -q ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [llmops]
+
+networks:
+  llmops: {}
+
+volumes:
+  pgdata: {}
+  lokidata: {}
+  promdata: {}
+  grafanadata: {}

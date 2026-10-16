@@ -1,11 +1,11 @@
 # PROGRESS
 
-Current phase: 0 done; awaiting "go" for Phase 1. Only the owner's "go" starts a phase.
+Current phase: 1 (built, awaiting green CI + owner approval). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
 | 0 Skeleton | done | CI green (unit 3.10/3.11/3.12); owner confirmed |
-| 1 Stack in a box | todo | |
+| 1 Stack in a box | in progress | local: ci_stack_check.py all OK (5 healthy, target UP, 3 datasources OK); CI pending |
 | 2 Contract + ingest | todo | |
 | 3 SDK core | todo | |
 | 4 FastAPI + logs + dashboards | todo | |
