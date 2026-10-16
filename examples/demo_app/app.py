@@ -33,6 +33,15 @@ def get_item(item_id: int) -> dict[str, int]:
     return {"item_id": item_id}
 
 
+@app.get("/enqueue/{item_id}")
+def enqueue(item_id: int) -> dict[str, str]:
+    from examples.demo_app.tasks import process_item  # imported lazily: needs Redis settings
+
+    log.info("enqueueing item %s", item_id)
+    result = process_item.delay(item_id)
+    return {"task_id": result.id}
+
+
 @app.get("/slow")
 async def slow() -> dict[str, bool]:
     log.info("slow endpoint called")

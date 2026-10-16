@@ -52,12 +52,12 @@ jobs:
       - name: Use CI environment values
         run: cp .env.ci .env
       - name: Start stack
-        run: docker compose --env-file .env -f docker/docker-compose.yml up -d --build --wait --wait-timeout 180
+        run: docker compose --env-file .env -f docker/docker-compose.yml --profile demo up -d --build --wait --wait-timeout 180
       - name: Stack acceptance checks
         run: python scripts/ci_stack_check.py
       - name: Dump logs on failure
         if: ${{ failure() }}
-        run: docker compose --env-file .env -f docker/docker-compose.yml logs --no-color > stack-logs.txt
+        run: docker compose --env-file .env -f docker/docker-compose.yml --profile demo logs --no-color > stack-logs.txt
       - name: Upload logs on failure
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
@@ -66,4 +66,4 @@ jobs:
           path: stack-logs.txt
       - name: Stop stack
         if: ${{ always() }}
-        run: docker compose --env-file .env -f docker/docker-compose.yml down -v
+        run: docker compose --env-file .env -f docker/docker-compose.yml --profile demo down -v

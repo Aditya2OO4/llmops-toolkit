@@ -18,4 +18,6 @@ def test_cli_up_down_invoke_compose(monkeypatch):
     assert r.invoke(cli_main.app, ["up"]).exit_code == 0
     assert r.invoke(cli_main.app, ["down", "-v"]).exit_code == 0
     assert "up" in calls[0] and "--wait" in calls[0]
-    assert calls[1][-2:] == ["down", "-v"]
+    assert calls[1][-2:] == ["down", "-v"] and "--profile" in calls[1]
+    assert r.invoke(cli_main.app, ["up", "--demo"]).exit_code == 0
+    assert calls[2][calls[2].index("--profile") + 1] == "demo"

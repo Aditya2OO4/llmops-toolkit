@@ -68,3 +68,40 @@ class Span:
 def span(name: str, *, kind: str = "internal", attrs: dict[str, Any] | None = None) -> Span:
     """Time a block of code: `with lo.span("retrieve_docs"): ...`"""
     return Span(name, kind, attrs)
+
+
+class LeafSpan:
+    """A span with no children (DB statement, outgoing HTTP call).
+
+    It never touches the context, so a missed end() cannot leave a dangling parent behind.
+    Inactive (and free) unless a trace is already running.
+    """
+
+    def __init__(self, kind: str) -> None:
+        self.kind = kind
+        self.trace_id, self.parent_id = context.current()
+        self.active = self.trace_id is not None and _runtime.get() is not None
+        self._start_ts = time.time()
+        self._t0 = time.perf_counter()
+
+    def end(self, name: str, status: str = "ok", attrs: dict[str, Any] | None = None) -> None:
+        if not self.active:
+            return
+        self.active = False
+        try:
+            _runtime.emit(
+                {
+                    "type": "span",
+                    "trace_id": self.trace_id,
+                    "span_id": context.new_span_id(),
+                    "parent_id": self.parent_id,
+                    "name": str(name)[:200] or "span",
+                    "kind": self.kind,
+                    "start_ts": self._start_ts,
+                    "duration_ms": (time.perf_counter() - self._t0) * 1000,
+                    "status": status,
+                    "attrs": _runtime.sanitize_attrs(attrs),
+                }
+            )
+        except Exception:  # noqa: BLE001
+            pass

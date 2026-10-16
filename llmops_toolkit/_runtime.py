@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import atexit
 import math
+import os
 from typing import Any
 
 from llmops_toolkit.buffer import EventBuffer
@@ -20,6 +21,7 @@ class Runtime:
         from llmops_toolkit import __version__
 
         self.settings = settings
+        self.client = client
         self.buffer = EventBuffer(settings.queue_max)
         self.transport = Transport(
             settings.url, settings.api_key, self.buffer, client=client, sdk_version=__version__
@@ -44,6 +46,25 @@ def start(settings: Settings, client: Any = None) -> None:
     if not _atexit_registered:
         atexit.register(shutdown)
         _atexit_registered = True
+
+
+def _after_fork_in_child() -> None:
+    """Threads do not survive fork(): give the child a fresh buffer, lock and sender thread.
+
+    Without this a prefork worker (Celery, gunicorn) would queue events and never send them.
+    """
+    global _runtime
+    old = _runtime
+    if old is None:
+        return
+    try:
+        _runtime = Runtime(old.settings, old.client)
+    except Exception:  # noqa: BLE001
+        _runtime = None
+
+
+if hasattr(os, "register_at_fork"):  # not available on Windows (no fork there either)
+    os.register_at_fork(after_in_child=_after_fork_in_child)
 
 
 def shutdown(timeout: float = 2.0) -> None:

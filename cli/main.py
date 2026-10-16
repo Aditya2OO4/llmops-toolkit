@@ -31,14 +31,19 @@ def version() -> None:
 
 
 @app.command()
-def up() -> None:
+def up(
+    demo: bool = typer.Option(False, "--demo", help="Also start Redis + demo Celery worker."),
+) -> None:
     """Start the local stack (Postgres, Prometheus, Loki, Grafana, ingest server)."""
-    code = subprocess.call(_compose_cmd("up", "-d", "--build", "--wait", "--wait-timeout", "180"))
+    profile = ["--profile", "demo"] if demo else []
+    code = subprocess.call(
+        _compose_cmd(*profile, "up", "-d", "--build", "--wait", "--wait-timeout", "180")
+    )
     raise typer.Exit(code)
 
 
 @app.command()
 def down(volumes: bool = typer.Option(False, "--volumes", "-v", help="Also delete data.")) -> None:
     """Stop the local stack."""
-    args = ["down", *(["-v"] if volumes else [])]
+    args = ["--profile", "demo", "down", *(["-v"] if volumes else [])]
     raise typer.Exit(subprocess.call(_compose_cmd(*args)))

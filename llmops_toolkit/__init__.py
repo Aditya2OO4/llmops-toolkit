@@ -13,7 +13,7 @@ try:
 except PackageNotFoundError:  # pragma: no cover
     __version__ = "0.0.0"
 
-__all__ = ["__version__", "get_settings", "init", "instrument_fastapi", "span"]
+__all__ = ["__version__", "get_settings", "init", "instrument_celery", "instrument_fastapi", "span"]
 
 _log = logging.getLogger("llmops_toolkit")
 _settings: Settings = Settings.model_construct()
@@ -42,11 +42,13 @@ def init(service: str | None = None, env: str | None = None, **overrides: object
     try:
         _runtime.start(_settings)
         logs.install(_settings)
+        auto.start(_settings)
     except Exception:  # noqa: BLE001 - FR1
         pass
     return _settings
 
 
-from llmops_toolkit.instrumentation import logs  # noqa: E402
+from llmops_toolkit.instrumentation import auto, logs  # noqa: E402
+from llmops_toolkit.instrumentation.celery import instrument_celery  # noqa: E402
 from llmops_toolkit.instrumentation.fastapi import instrument_fastapi  # noqa: E402
 from llmops_toolkit.spans import span  # noqa: E402
