@@ -38,9 +38,9 @@ Contract: `docs/EVENT_CONTRACT.md`. Metrics: `docs/METRICS.md`.
 ```python
 import llmops_toolkit as lo
 
-lo.init(service="my-app", env="local")   # LLMOPS_URL / LLMOPS_API_KEY from env
+lo.init(service="my-app", env="local")  # LLMOPS_URL / LLMOPS_API_KEY from env
 with lo.span("retrieve_docs", attrs={"k": 5}):
-    ...                                  # nested spans share one trace_id
+    ...  # nested spans share one trace_id
 ```
 Events are buffered (cap `LLMOPS_QUEUE_MAX`, default 10000; oldest dropped), batched every 1 s
 or 200 events, gzipped, retried on 429/5xx, and flushed at interpreter exit. A dead server never
