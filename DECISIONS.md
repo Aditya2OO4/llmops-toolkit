@@ -52,13 +52,14 @@ Format: `date - phase - decision - reason`
 - 2026-10-16 - 6 - TTFT is stored in Postgres (`llm_calls.ttft_ms`) and shown via a Grafana PostgreSQL panel; METRICS.md (frozen) has no TTFT metric, so PHASES.md's "TTFT lands in metrics" is checked in Postgres instead.
 - 2026-10-16 - 6 - Fake OpenAI-compatible LLM (`examples/fake_llm`) in the compose `demo` profile, deterministic tokens; CI uses no real keys.
 - 2026-10-16 - 6 - Demo app/worker take `env` from LLMOPS_ENV (were hard-coded to "local", which split one trace across envs in CI).
+- 2026-10-16 - 7 - Owner decision on the EVENT_CONTRACT conflict (`llm.prompt`/`llm.response` "4 KB" vs attrs "<= 1024"): keep 1 KB. SDK truncates content to 1024 chars; no schema change.
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.
 - `queue` events are metrics-only (no table), as in ARCHITECTURE 5.3.
 
 ## Open questions for the owner
-- CONTRACT CONFLICT (EVENT_CONTRACT.md): `llm.prompt` / `llm.response` "truncated to 4 KB" vs span attrs "string <= 1024". The server enforces 1024, so the SDK truncates content to 1 KB today. Options: (a) keep 1 KB (no change); (b) allow 4 KB for these two keys = schema change, needs version bump + approval. Recommendation: (a) until Phase 12 needs more.
+(none open)
 
 ## Ideas (not in scope, do not build)
 (none yet)
