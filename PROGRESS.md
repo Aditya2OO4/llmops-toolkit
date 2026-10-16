@@ -27,7 +27,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 
 
 ## Phase 8 sub-steps (resume here if the session was interrupted)
-- [ ] llmops_toolkit/eval: dataset.py, evaluators (registry + 6 deterministic + mini JSON schema), runner.py, report.py
-- [ ] CLI `llmops eval run`; examples/demo_app/pipeline.py; evals/example/research_assistant.yaml
-- [ ] unit tests (tests/test_eval_*.py)
+- [x] llmops_toolkit/eval: dataset.py, evaluators (registry + 6 deterministic + mini JSON schema), runner.py, report.py
+- [x] CLI `llmops eval run`; examples/demo_app/pipeline.py; evals/example/research_assistant.yaml
+- [x] unit tests (tests/test_eval_*.py, 35 passing)
 - [ ] scripts/ci_phase8.py; full local stack check; docs; DECISIONS; push; green CI

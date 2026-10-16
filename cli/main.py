@@ -8,8 +8,10 @@ from pathlib import Path
 import typer
 
 import llmops_toolkit
+from cli.eval_cmd import eval_app
 
 app = typer.Typer(help="llmops-toolkit: monitoring and evaluation for LLM backends.")
+app.add_typer(eval_app, name="eval")
 
 
 def _compose_cmd(*args: str) -> list[str]:

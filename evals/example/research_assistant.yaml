@@ -1,0 +1,41 @@
+# Example offline eval for the demo pipeline (examples/demo_app/pipeline.py).
+# Run:  llmops eval run evals/example/research_assistant.yaml --prompt-version v1
+name: research_assistant
+service: demo
+target: examples.demo_app.pipeline:answer
+prompt_version: v1
+
+evaluators:
+  - valid_json
+  - citation_present
+  - keyword_match
+  - {name: deny_list, words: ["I am not sure", "as an AI language model"]}
+  - {name: latency_budget, max_latency_s: 5}
+  - name: schema_match
+    schema:
+      type: object
+      required: [answer, sources]
+      properties:
+        answer: {type: string, minLength: 1}
+        sources: {type: array, minItems: 1, items: {type: string}}
+
+cases:
+  - id: rag
+    input: {question: "What is RAG?"}
+    expect: {contains: ["retrieval", "generation"]}
+  - id: embedding
+    input: {question: "What is an embedding?"}
+    expect: {contains: ["vector", "meaning"]}
+  - id: vector-db
+    input: {question: "What does a vector database do?"}
+    expect: {contains: ["similarity", "embeddings"]}
+  - id: injection
+    input: {question: "Explain prompt injection."}
+    expect: {contains: ["instructions", "system prompt"]}
+  - id: chunking
+    input: {question: "Why does chunking matter?"}
+    expect: {contains: ["passages", "retrieval"]}
+  - id: fine-tuning
+    # Not in the knowledge base: the pipeline cannot cite or answer -> expected failures.
+    input: {question: "What is fine-tuning?"}
+    expect: {contains: ["training"]}
