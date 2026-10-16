@@ -5,9 +5,18 @@ on:
   pull_request:
 
 jobs:
+  detect:
+    # hashFiles() is not allowed in job-level `if`, so detect files in a step.
+    runs-on: ubuntu-latest
+    outputs:
+      has_compose: ${{ steps.d.outputs.has_compose }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        run: |
+          if [ -f docker/docker-compose.yml ]; then echo "has_compose=true" >> "$GITHUB_OUTPUT"; else echo "has_compose=false" >> "$GITHUB_OUTPUT"; fi
+
   unit:
-    # Skipped (green) until Phase 0 creates pyproject.toml.
-    if: ${{ hashFiles('pyproject.toml') != '' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -28,8 +37,8 @@ jobs:
 
   stack:
     # Skipped (green) until Phase 1 creates the compose file.
-    if: ${{ hashFiles('docker/docker-compose.yml') != '' }}
-    needs: unit
+    if: ${{ needs.detect.outputs.has_compose == 'true' }}
+    needs: [detect, unit]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

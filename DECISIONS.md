@@ -12,6 +12,7 @@ Format: `date - phase - decision - reason`
 
 - 2026-10-16 - 0 - Version 0.1.0.dev0 from package metadata; `init()` fallback uses `Settings.model_construct()` (defaults, no validation) - guarantees no raise.
 - 2026-10-16 - 0 - Repo root is llmops-toolkit/ (not the parent folder) - ci.yml checks pyproject.toml at root.
+- 2026-10-16 - 0 - ci.yml: replaced job-level hashFiles() (invalid in GitHub Actions) with a `detect` job - workflow was rejected as invalid.
 
 ## Deviations from ARCHITECTURE.md / contracts
 (none yet)
