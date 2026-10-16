@@ -44,13 +44,21 @@ Format: `date - phase - decision - reason`
 - 2026-10-16 - 5 - Redis + demo worker live in a compose `demo` profile (CI uses `--profile demo`; `llmops up --demo`); the default `llmops up` stays lean. `llmops down` always includes the profile.
 - 2026-10-16 - 5 - Celery signals are process-global: `instrument_celery` affects every Celery app in the process (documented).
 - 2026-10-16 - 6 - Owner accepted the 8 s queue poll interval (Phase 5 decision) by approving Phase 5.
+- 2026-10-16 - 6 - `track_llm` is one wrapper for any function (no provider SDK dependency): usage read from OpenAI-compatible / Anthropic / Gemini response shapes; groq/gemini/openai differ only by config (base URL + model).
+- 2026-10-16 - 6 - Streams are wrapped in a transparent proxy (iteration, context manager, close, attribute delegation); the event is emitted on end, close, error or garbage collection. Cancellation/close is not an error.
+- 2026-10-16 - 6 - Missing usage => tokens and cost 0 plus ONE warning per provider/model (no token estimation - an estimate would silently look like real data).
+- 2026-10-16 - 6 - Prices: built-in JSON snapshot (USD/1M tokens) + `LLMOPS_PRICING_FILE` override; matching = exact, then longest prefix. Unknown model => cost 0 + one warning. Prices must be verified by the user.
+- 2026-10-16 - 6 - Error classification by status code / exception class name (429 or *RateLimit* -> rate_limit; *Timeout* -> timeout; JSONDecodeError -> bad_json) - no provider SDK imports.
+- 2026-10-16 - 6 - TTFT is stored in Postgres (`llm_calls.ttft_ms`) and shown via a Grafana PostgreSQL panel; METRICS.md (frozen) has no TTFT metric, so PHASES.md's "TTFT lands in metrics" is checked in Postgres instead.
+- 2026-10-16 - 6 - Fake OpenAI-compatible LLM (`examples/fake_llm`) in the compose `demo` profile, deterministic tokens; CI uses no real keys.
+- 2026-10-16 - 6 - Demo app/worker take `env` from LLMOPS_ENV (were hard-coded to "local", which split one trace across envs in CI).
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.
 - `queue` events are metrics-only (no table), as in ARCHITECTURE 5.3.
 
 ## Open questions for the owner
-(none yet)
+- CONTRACT CONFLICT (EVENT_CONTRACT.md): `llm.prompt` / `llm.response` "truncated to 4 KB" vs span attrs "string <= 1024". The server enforces 1024, so the SDK truncates content to 1 KB today. Options: (a) keep 1 KB (no change); (b) allow 4 KB for these two keys = schema change, needs version bump + approval. Recommendation: (a) until Phase 12 needs more.
 
 ## Ideas (not in scope, do not build)
 (none yet)

@@ -18,7 +18,7 @@ import llmops_toolkit as lo
 log = logging.getLogger("demo.tasks")
 
 if lo.get_settings().service == "unknown-service":  # not already initialised by the API process
-    lo.init(service="demo", env="local")  # same service as the API: one app, one dashboard row
+    lo.init(service="demo")  # same service as the API: one app, one dashboard row
 celery_app = Celery(
     "demo",
     broker=os.getenv("LLMOPS_DEMO_REDIS_URL", "redis://localhost:6379/0"),

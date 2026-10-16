@@ -270,8 +270,10 @@ def backend() -> dict[str, Any]:
 
 
 def main() -> None:
+    from gen_llm_dashboard import llm
+
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, dash in (("overview", overview()), ("backend", backend())):
+    for name, dash in (("overview", overview()), ("backend", backend()), ("llm", llm())):
         (OUT / f"{name}.json").write_text(json.dumps(dash, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {OUT / (name + '.json')}")
 

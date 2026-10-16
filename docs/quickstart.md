@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 5 (Celery + infra spans). LLM tracking and evals arrive later.
+Status: Phase 6 (LLM layer). Trace page and evals arrive later.
 
 ```bash
 python -m venv .venv
@@ -83,3 +83,24 @@ lo.instrument_celery(celery_app)  # publish span, header propagation, task span 
 - Install extras: `pip install "llmops-toolkit[celery]"`.
 - Demo: `llmops up --demo` adds Redis and a demo worker; then run the demo API (see above) and open
   `/enqueue/5`. Set `LLMOPS_REDIS_PORT` if 6379 is taken.
+
+## Track LLM calls (Phase 6)
+```python
+@lo.track_llm(provider="groq", model="llama-3.3-70b-versatile", prompt_version="v3")
+def answer(messages):
+    return client.chat.completions.create(model="llama-3.3-70b-versatile", messages=messages)
+```
+- Works on sync and async functions, and on streams (a returned stream or a generator):
+  the call is recorded when the stream ends, is closed, or fails. TTFT = time to the first content chunk.
+- Tokens come from the response's usage (OpenAI-compatible, Anthropic and Gemini shapes). For OpenAI
+  streams pass `stream_options={"include_usage": True}`, otherwise tokens/cost are 0 (one warning).
+- Cost = tokens x `llmops_toolkit/data/prices.json` (USD per 1M tokens, a snapshot - verify it).
+  Override or add models with `LLMOPS_PRICING_FILE=/path/prices.json` (same format).
+- Errors are classified as `rate_limit` (HTTP 429), `timeout`, `bad_json` or `other`, recorded, and
+  re-raised unchanged.
+- Each call emits one `llm` event + one `llm` span (child of the current span; HTTP calls made inside
+  nest under it). Prompt/response text is only sent with `LLMOPS_CAPTURE_CONTENT=true`.
+- Grafana **LLMOps / LLM**: tokens, cost by model, cost/request, latency, errors by type, TTFT,
+  per-prompt-version table and recent calls (with trace_id).
+- Demo: `llmops up --demo` starts a fake OpenAI-compatible LLM on :8089; run the demo API and open
+  `/llm?prompt=hi`, `/llm?prompt=hi&stream=true`, or prefix the prompt with `[429]`, `[timeout]`, `[badjson]`.

@@ -19,7 +19,7 @@ import llmops_toolkit as lo
 logging.basicConfig(level=logging.INFO)  # lets INFO records reach the SDK log handler
 log = logging.getLogger("demo")
 
-lo.init(service="demo", env="local")  # explicit args win; LLMOPS_URL / LLMOPS_API_KEY come from env
+lo.init(service="demo")  # env, URL and API key come from LLMOPS_ENV / LLMOPS_URL / LLMOPS_API_KEY
 app = FastAPI(title="llmops demo app")
 lo.instrument_fastapi(app)
 

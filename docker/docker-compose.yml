@@ -81,6 +81,7 @@ services:
     environment:
       LLMOPS_URL: http://llmops-server:8765
       LLMOPS_API_KEY: ${LLMOPS_API_KEY:?set LLMOPS_API_KEY in .env}
+      LLMOPS_ENV: ${LLMOPS_ENV:-local}
       LLMOPS_DEMO_REDIS_URL: redis://redis:6379/0
     depends_on:
       redis: {condition: service_healthy}
