@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    # Skipped (green) until Phase 0 creates pyproject.toml.
+    if: ${{ hashFiles('pyproject.toml') != '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,cli,server,eval]"
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Unit tests
+        run: pytest -ra
+
+  stack:
+    # Skipped (green) until Phase 1 creates the compose file.
+    if: ${{ hashFiles('docker/docker-compose.yml') != '' }}
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,cli,server,eval]"
+      - name: Use CI environment values
+        run: cp .env.ci .env
+      - name: Start stack
+        run: docker compose --env-file .env -f docker/docker-compose.yml up -d --build --wait --wait-timeout 180
+      - name: Stack acceptance checks
+        run: python scripts/ci_stack_check.py
+      - name: Dump logs on failure
+        if: ${{ failure() }}
+        run: docker compose --env-file .env -f docker/docker-compose.yml logs --no-color > stack-logs.txt
+      - name: Upload logs on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stack-logs
+          path: stack-logs.txt
+      - name: Stop stack
+        if: ${{ always() }}
+        run: docker compose --env-file .env -f docker/docker-compose.yml down -v

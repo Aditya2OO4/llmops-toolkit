@@ -1,0 +1,41 @@
+"""llmops-toolkit SDK. Public API: init (more in later phases)."""
+
+from __future__ import annotations
+
+import logging
+from importlib.metadata import PackageNotFoundError, version
+
+from llmops_toolkit.config import Settings
+
+try:
+    __version__ = version("llmops-toolkit")
+except PackageNotFoundError:  # pragma: no cover
+    __version__ = "0.0.0"
+
+__all__ = ["__version__", "get_settings", "init"]
+
+_log = logging.getLogger("llmops_toolkit")
+_settings: Settings = Settings.model_construct()
+
+
+def get_settings() -> Settings:
+    return _settings
+
+
+def init(service: str | None = None, env: str | None = None, **overrides: object) -> Settings:
+    """Configure the SDK. Never raises: on invalid config, warn once and use defaults."""
+    global _settings
+    try:
+        values = dict(overrides)
+        if service is not None:
+            values["service"] = service
+        if env is not None:
+            values["env"] = env
+        _settings = Settings(**values)  # type: ignore[arg-type]
+    except Exception as exc:  # noqa: BLE001 - FR1: must never raise
+        try:
+            _log.warning("llmops: invalid configuration (%s); using defaults", exc)
+            _settings = Settings.model_construct()
+        except Exception:  # noqa: BLE001
+            pass
+    return _settings
