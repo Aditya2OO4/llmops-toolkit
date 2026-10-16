@@ -167,7 +167,7 @@ def _postrun(
 
 
 def _worker_process_shutdown(**_: Any) -> None:
-    _runtime.shutdown(2.0)  # prefork children exit via os._exit: atexit never runs there
+    _runtime.shutdown()  # prefork children exit via os._exit: atexit never runs there
 
 
 def instrument_celery(celery_app: Any, poll_queues: bool = True) -> None:

@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 7 IN PROGRESS (see sub-steps below). Only the owner's "go" starts a phase.
+Current phase: 7 (built, awaiting green CI + owner approval). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -11,7 +11,7 @@ Current phase: 7 IN PROGRESS (see sub-steps below). Only the owner's "go" starts
 | 4 FastAPI + logs + dashboards | done | CI green on 5299aaa; owner confirmed |
 | 5 Celery + infra spans | done | CI green on 7ae94a5; owner confirmed (8 s queue poll accepted) |
 | 6 LLM layer | done | CI green on 3955528; owner confirmed |
-| 7 Trace page | in progress | see Phase 7 sub-steps |
+| 7 Trace page | in progress | local: 135 unit tests + full ci_stack_check (7 phase-7 rows) OK; CI pending |
 | 8 Eval core | todo | |
 | 9 Judge + RAG evals + gate | todo | |
 | 10 Eval -> dashboard | todo | |
@@ -25,8 +25,3 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 
 
 
-## Phase 7 sub-steps (resume here if the session was interrupted)
-- [x] llmops_server/ui.py (+ templates/trace.html): waterfall, Loki logs by trace_id, LLM calls; 400/404
-- [x] unit tests tests/test_ui.py (tree, escaping, Loki down, 404/400)
-- [ ] Grafana: Loki derived field -> trace page; Traces dashboard (slow traces + error spans, trace_id links); link on LLM recent calls
-- [ ] scripts/ci_phase7.py; full local stack check; docs; DECISIONS; push; green CI

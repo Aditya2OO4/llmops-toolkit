@@ -11,6 +11,14 @@ datasources:
     type: loki
     access: proxy
     url: http://loki:3100
+    jsonData:
+      derivedFields:
+        # every log line is JSON with "trace_id"; turn it into a link to the trace page.
+        # $$ escapes a literal $ (Grafana interpolates env vars in provisioning files).
+        - name: trace_id
+          matcherRegex: '"trace_id":"([0-9a-f]{32})"'
+          url: '${LLMOPS_TRACE_UI_URL}/ui/traces/$${__value.raw}'
+          urlDisplayLabel: Open trace
   - name: PostgreSQL
     uid: postgres
     type: grafana-postgresql-datasource

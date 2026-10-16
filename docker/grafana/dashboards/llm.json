@@ -15,6 +15,16 @@
   "templating": {
     "list": [
       {
+        "name": "traceui",
+        "type": "constant",
+        "hide": 2,
+        "query": "http://127.0.0.1:8765",
+        "current": {
+          "text": "http://127.0.0.1:8765",
+          "value": "http://127.0.0.1:8765"
+        }
+      },
+      {
         "name": "service",
         "label": "Service",
         "type": "query",
@@ -504,7 +514,7 @@
     {
       "type": "table",
       "title": "Recent LLM calls",
-      "description": "Copy a trace_id into the trace page (Phase 7).",
+      "description": "Click a trace_id to open the trace page.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "postgres"
@@ -532,7 +542,26 @@
         "defaults": {
           "unit": ""
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open trace",
+                    "url": "${traceui}/ui/traces/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {},
       "id": 13

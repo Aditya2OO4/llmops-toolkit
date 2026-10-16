@@ -1,0 +1,239 @@
+{
+  "uid": "llmops-traces",
+  "title": "LLMOps / Logs & Traces",
+  "tags": [
+    "llmops"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "traceui",
+        "type": "constant",
+        "hide": 2,
+        "query": "http://127.0.0.1:8765",
+        "current": {
+          "text": "http://127.0.0.1:8765",
+          "value": "http://127.0.0.1:8765"
+        }
+      },
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values({__name__=~\"http_requests_total|llm_requests_total|celery_task_total|llmops_eval_score\"}, service)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values({__name__=~\"http_requests_total|llm_requests_total|celery_task_total|llmops_eval_score\"}, service)",
+          "refId": "var-service"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": false,
+        "multi": false
+      },
+      {
+        "name": "env",
+        "label": "Env",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values({__name__=~\"http_requests_total|llm_requests_total|celery_task_total|llmops_eval_score\",service=\"$service\"}, env)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values({__name__=~\"http_requests_total|llm_requests_total|celery_task_total|llmops_eval_score\",service=\"$service\"}, env)",
+          "refId": "var-env"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": false,
+        "multi": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "How to open a trace",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "targets": [],
+      "fieldConfig": {
+        "defaults": {
+          "unit": ""
+        },
+        "overrides": []
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Click a **trace_id** (tables) or **Open trace** (log line details) to see the span waterfall, the request's logs and its LLM calls. Direct link: `${traceui}/ui/traces/<trace_id>`."
+      },
+      "id": 1
+    },
+    {
+      "type": "table",
+      "title": "Slowest requests",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 12,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT start_ts AS \"time\", name, round(duration_ms::numeric, 1) AS duration_ms, status, trace_id FROM spans WHERE $__timeFilter(start_ts) AND service = '$service' AND env = '$env' AND kind = 'http_server' ORDER BY duration_ms DESC LIMIT 25"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": ""
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open trace",
+                    "url": "${traceui}/ui/traces/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "id": 2
+    },
+    {
+      "type": "table",
+      "title": "Recent error spans",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 12,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT start_ts AS \"time\", name, kind, round(duration_ms::numeric, 1) AS duration_ms, attrs->>'error.type' AS error_type, trace_id FROM spans WHERE $__timeFilter(start_ts) AND service = '$service' AND env = '$env' AND status = 'error' ORDER BY start_ts DESC LIMIT 25"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": ""
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open trace",
+                    "url": "${traceui}/ui/traces/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "id": 3
+    },
+    {
+      "type": "logs",
+      "title": "Logs",
+      "description": "Expand a line and use 'Open trace' to jump to its trace page.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=\"$service\",env=\"$env\"}",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": ""
+        },
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "id": 4
+    }
+  ]
+}

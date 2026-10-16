@@ -7,6 +7,7 @@ Every panel is driven by the `service` and `env` dropdowns.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ PROM = {"type": "prometheus", "uid": "prometheus"}
 LOKI = {"type": "loki", "uid": "loki"}
 SEL = 'service="$service",env="$env"'
 RI = "$__rate_interval"
+TRACE_UI = os.getenv("LLMOPS_TRACE_UI_URL", "http://127.0.0.1:8765")  # as the browser sees it
 _NAMES = "http_requests_total|llm_requests_total|celery_task_total|llmops_eval_score"
 
 
@@ -84,6 +86,13 @@ def dashboard(uid: str, title: str, panels: list[dict]) -> dict[str, Any]:
         "time": {"from": "now-1h", "to": "now"},
         "templating": {
             "list": [
+                {
+                    "name": "traceui",
+                    "type": "constant",
+                    "hide": 2,
+                    "query": TRACE_UI,
+                    "current": {"text": TRACE_UI, "value": TRACE_UI},
+                },
                 variable("service", f'label_values({{__name__=~"{_NAMES}"}}, service)', "Service"),
                 variable(
                     "env",
@@ -94,6 +103,22 @@ def dashboard(uid: str, title: str, panels: list[dict]) -> dict[str, Any]:
         },
         "panels": panels,
     }
+
+
+def trace_links(p: dict[str, Any], field: str = "trace_id") -> dict[str, Any]:
+    """Make the `trace_id` column of a table panel link to the trace page."""
+    link = {
+        "title": "Open trace",
+        "url": "${traceui}/ui/traces/${__value.raw}",
+        "targetBlank": True,
+    }
+    p["fieldConfig"]["overrides"].append(
+        {
+            "matcher": {"id": "byName", "options": field},
+            "properties": [{"id": "links", "value": [link]}],
+        }
+    )
+    return p
 
 
 def overview() -> dict[str, Any]:
@@ -174,106 +199,14 @@ def overview() -> dict[str, Any]:
     )
 
 
-def backend() -> dict[str, Any]:
-    req = f"http_requests_total{{{SEL}}}"
-    dur = f"http_request_duration_seconds_bucket{{{SEL}}}"
-    return dashboard(
-        "llmops-backend",
-        "LLMOps / Backend",
-        [
-            panel(
-                "timeseries",
-                "Request rate by route",
-                [target(f"sum by (route) (rate({req}[{RI}]))", "{{route}}")],
-                (0, 0, 12, 8),
-                "reqps",
-            ),
-            panel(
-                "timeseries",
-                "p95 latency by route",
-                [
-                    target(
-                        f"histogram_quantile(0.95, sum by (le, route) (rate({dur}[{RI}])))",
-                        "{{route}}",
-                    )
-                ],
-                (12, 0, 12, 8),
-                "s",
-            ),
-            panel(
-                "timeseries",
-                "5xx rate by route",
-                [
-                    target(
-                        f'sum by (route) (rate(http_requests_total{{{SEL},status_class="5xx"}}[{RI}]))',
-                        "{{route}}",
-                    )
-                ],
-                (0, 8, 12, 8),
-                "reqps",
-            ),
-            panel(
-                "timeseries",
-                "Requests by method and status",
-                [
-                    target(
-                        f"sum by (method, status_class) (rate({req}[{RI}]))",
-                        "{{method}} {{status_class}}",
-                    )
-                ],
-                (12, 8, 12, 8),
-                "reqps",
-            ),
-            panel(
-                "timeseries",
-                "Celery task duration p95",
-                [
-                    target(
-                        f"histogram_quantile(0.95, sum by (le, task) (rate(celery_task_duration_seconds_bucket{{{SEL}}}[{RI}])))",
-                        "{{task}}",
-                    )
-                ],
-                (0, 16, 8, 8),
-                "s",
-            ),
-            panel(
-                "timeseries",
-                "Celery task failures",
-                [
-                    target(
-                        f'sum by (task) (increase(celery_task_total{{{SEL},state="failure"}}[{RI}]))',
-                        "{{task}}",
-                    )
-                ],
-                (8, 16, 8, 8),
-            ),
-            panel(
-                "timeseries",
-                "Celery tasks by state",
-                [
-                    target(
-                        f"sum by (task, state) (rate(celery_task_total{{{SEL}}}[{RI}]))",
-                        "{{task}} {{state}}",
-                    )
-                ],
-                (0, 24, 24, 8),
-                "ops",
-            ),
-            panel(
-                "timeseries",
-                "Celery queue depth",
-                [target(f"celery_queue_depth{{{SEL}}}", "{{queue}}")],
-                (16, 16, 8, 8),
-            ),
-        ],
-    )
-
-
 def main() -> None:
+    from gen_backend_dashboard import backend
     from gen_llm_dashboard import llm
+    from gen_traces_dashboard import traces
 
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, dash in (("overview", overview()), ("backend", backend()), ("llm", llm())):
+    dashboards = (("overview", overview()), ("backend", backend()), ("llm", llm()))
+    for name, dash in (*dashboards, ("traces", traces())):
         (OUT / f"{name}.json").write_text(json.dumps(dash, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {OUT / (name + '.json')}")
 

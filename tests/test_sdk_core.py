@@ -242,3 +242,16 @@ def _timed_init() -> float:
 
 def test_init_is_fast_and_never_raises():
     assert min(_timed_init() for _ in range(5)) < 0.05  # FR1: startup cost < 50 ms
+
+
+def test_exit_flush_survives_a_slow_sender_start():
+    """Regression: a short script exited while the sender thread was still slow to start
+    (cold httpx import under load) and the 2 s exit budget dropped its events."""
+    gate = threading.Event()
+    client = FakeClient(block=gate)
+    start(client)
+    with lo.span("short-script"):
+        pass
+    threading.Timer(2.5, gate.set).start()  # sender is "busy" for 2.5 s
+    _runtime.shutdown()  # default exit budget
+    assert [e["name"] for e in client.events] == ["short-script"]

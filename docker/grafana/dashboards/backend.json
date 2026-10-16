@@ -15,6 +15,16 @@
   "templating": {
     "list": [
       {
+        "name": "traceui",
+        "type": "constant",
+        "hide": 2,
+        "query": "http://127.0.0.1:8765",
+        "current": {
+          "text": "http://127.0.0.1:8765",
+          "value": "http://127.0.0.1:8765"
+        }
+      },
+      {
         "name": "service",
         "label": "Service",
         "type": "query",

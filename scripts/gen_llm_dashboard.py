@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from gen_dashboards import RI, SEL, dashboard, panel, target
+from gen_dashboards import RI, SEL, dashboard, panel, target, trace_links
 
 PG = {"type": "grafana-postgresql-datasource", "uid": "postgres"}
 _WHERE = "$__timeFilter(ts) AND service = '$service' AND env = '$env'"
@@ -155,13 +155,15 @@ def llm() -> dict[str, Any]:
                 (12, 20, 12, 8),
                 ds=PG,
             ),
-            panel(
-                "table",
-                "Recent LLM calls",
-                [pg_target(RECENT_SQL, "table")],
-                (0, 28, 24, 10),
-                ds=PG,
-                description="Copy a trace_id into the trace page (Phase 7).",
+            trace_links(
+                panel(
+                    "table",
+                    "Recent LLM calls",
+                    [pg_target(RECENT_SQL, "table")],
+                    (0, 28, 24, 10),
+                    ds=PG,
+                    description="Click a trace_id to open the trace page.",
+                )
             ),
         ],
     )

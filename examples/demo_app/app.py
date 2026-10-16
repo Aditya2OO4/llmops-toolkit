@@ -62,6 +62,7 @@ def chat_stream(prompt: str) -> Iterator[dict]:
 @app.get("/llm")
 def llm(prompt: str = "hello world", stream: bool = False) -> dict:
     """Prefix the prompt with [429], [timeout] or [badjson] to make the fake LLM misbehave."""
+    log.info("calling the LLM (stream=%s)", stream)
     try:
         if stream:
             parts = []

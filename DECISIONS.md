@@ -53,6 +53,12 @@ Format: `date - phase - decision - reason`
 - 2026-10-16 - 6 - Fake OpenAI-compatible LLM (`examples/fake_llm`) in the compose `demo` profile, deterministic tokens; CI uses no real keys.
 - 2026-10-16 - 6 - Demo app/worker take `env` from LLMOPS_ENV (were hard-coded to "local", which split one trace across envs in CI).
 - 2026-10-16 - 7 - Owner decision on the EVENT_CONTRACT conflict (`llm.prompt`/`llm.response` "4 KB" vs attrs "<= 1024"): keep 1 KB. SDK truncates content to 1024 chars; no schema change.
+- 2026-10-16 - 7 - Trace page logs are fetched live from Loki with `{service=~".+"} |= "<trace_id>"` over the trace window +/- 5 min, then filtered on the parsed trace_id (substring match is not exact). Fine at v1 volumes; a per-service selector is a later optimisation.
+- 2026-10-16 - 7 - Template autoescaping is on (log messages and attrs are user content); unit test proves `<script>` is escaped. No JavaScript on the page.
+- 2026-10-16 - 7 - The trace page has NO auth, like the rest of the internal stack. Phase 14 must keep `/ui` private (reverse proxy) or add auth, because `llmops-server` is the one public service.
+- 2026-10-16 - 7 - Grafana links use a browser-facing base URL: `LLMOPS_TRACE_UI_URL` (default http://127.0.0.1:8765) for the Loki derived field (env-interpolated in provisioning) and a hidden `traceui` constant baked into dashboards by the generator.
+- 2026-10-16 - 7 - New dashboard "LLMOps / Logs & Traces" (slowest requests, recent error spans, logs) per ARCHITECTURE 5.9. Backend dashboard moved to scripts/gen_backend_dashboard.py to keep modules < 300 lines.
+- 2026-10-16 - 7 - BUG FIX (SDK): exit flush budget raised 2 s -> 5 s (`_runtime.SHUTDOWN_TIMEOUT_S`). Found when the Phase 3 stack check lost a short script's spans on a loaded machine: the sender thread was still importing httpx (lazy) while the auto-instrument thread imported SQLAlchemy, and the 2 s budget expired. Shutdown returns as soon as the buffer is sent, so healthy apps exit just as fast. Regression test added.
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.

@@ -115,6 +115,7 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${LLMOPS_GRAFANA_ADMIN_PASSWORD:?set LLMOPS_GRAFANA_ADMIN_PASSWORD in .env}
       LLMOPS_POSTGRES_PASSWORD: ${LLMOPS_POSTGRES_PASSWORD:?set LLMOPS_POSTGRES_PASSWORD in .env}
+      LLMOPS_TRACE_UI_URL: ${LLMOPS_TRACE_UI_URL:-http://127.0.0.1:8765}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro

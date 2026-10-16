@@ -64,7 +64,7 @@ class Transport:
     def wake(self) -> None:
         self._wake.set()
 
-    def shutdown(self, timeout: float = 2.0) -> None:
+    def shutdown(self, timeout: float = 5.0) -> None:
         """Flush what is buffered (best effort, bounded by `timeout`), then stop."""
         self._deadline = time.monotonic() + timeout
         self._stop.set()

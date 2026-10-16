@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 6 (LLM layer). Trace page and evals arrive later.
+Status: Phase 7 (trace page). Evals arrive later.
 
 ```bash
 python -m venv .venv
@@ -104,3 +104,15 @@ def answer(messages):
   per-prompt-version table and recent calls (with trace_id).
 - Demo: `llmops up --demo` starts a fake OpenAI-compatible LLM on :8089; run the demo API and open
   `/llm?prompt=hi`, `/llm?prompt=hi&stream=true`, or prefix the prompt with `[429]`, `[timeout]`, `[badjson]`.
+
+## Trace page (Phase 7)
+Open `http://127.0.0.1:8765/ui/traces/<trace_id>` (every instrumented response carries the id in
+`x-llmops-trace`). The page shows:
+- a span waterfall (tree order, bars on a shared timeline, attributes under each span),
+- the trace's LLM calls (model, prompt version, tokens, cost, latency, TTFT, error),
+- the trace's logs, fetched from Loki by trace_id (if Loki is down the page says so and still renders).
+
+From Grafana: in **LLMOps / Logs & Traces** and **LLMOps / LLM** click a `trace_id` cell; in any logs
+panel expand a line and click **Open trace**. If the browser reaches the server on another URL (e.g.
+prod), set `LLMOPS_TRACE_UI_URL` for Grafana and regenerate dashboards with the same variable
+(`python scripts/gen_dashboards.py`).

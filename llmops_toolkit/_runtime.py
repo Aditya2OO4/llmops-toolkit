@@ -14,6 +14,9 @@ from llmops_toolkit.transport import Transport
 SPAN_KINDS = {"http_server", "http_client", "db", "redis", "task", "llm", "internal"}
 _runtime: Runtime | None = None
 _atexit_registered = False
+# Exit flush budget. Short scripts need it: the sender thread may still be importing httpx
+# (lazy, to keep init() fast) when the process exits. Returns as soon as the buffer is sent.
+SHUTDOWN_TIMEOUT_S = 5.0
 
 
 class Runtime:
@@ -67,7 +70,7 @@ if hasattr(os, "register_at_fork"):  # not available on Windows (no fork there e
     os.register_at_fork(after_in_child=_after_fork_in_child)
 
 
-def shutdown(timeout: float = 2.0) -> None:
+def shutdown(timeout: float = SHUTDOWN_TIMEOUT_S) -> None:
     global _runtime
     rt, _runtime = _runtime, None
     if rt is not None:
