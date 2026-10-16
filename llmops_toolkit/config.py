@@ -15,3 +15,4 @@ class Settings(BaseSettings):
     api_key: str = ""
     capture_content: bool = False
     online_eval_sample: float = Field(default=0.0, ge=0.0, le=1.0)
+    queue_max: int = Field(default=10_000, ge=1)  # event buffer cap; oldest dropped when full

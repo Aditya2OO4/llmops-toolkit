@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from importlib.metadata import PackageNotFoundError, version
 
+from llmops_toolkit import _runtime
 from llmops_toolkit.config import Settings
 
 try:
@@ -12,7 +13,7 @@ try:
 except PackageNotFoundError:  # pragma: no cover
     __version__ = "0.0.0"
 
-__all__ = ["__version__", "get_settings", "init"]
+__all__ = ["__version__", "get_settings", "init", "span"]
 
 _log = logging.getLogger("llmops_toolkit")
 _settings: Settings = Settings.model_construct()
@@ -38,4 +39,11 @@ def init(service: str | None = None, env: str | None = None, **overrides: object
             _settings = Settings.model_construct()
         except Exception:  # noqa: BLE001
             pass
+    try:
+        _runtime.start(_settings)
+    except Exception:  # noqa: BLE001 - FR1
+        pass
     return _settings
+
+
+from llmops_toolkit.spans import span  # noqa: E402

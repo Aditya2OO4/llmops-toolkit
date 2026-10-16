@@ -23,6 +23,12 @@ Format: `date - phase - decision - reason`
 - 2026-10-16 - 2 - 429 is returned when the DB or Loki queue is >= 90% full; if the queue fills mid-request, rows are dropped silently (SDK already treats the server as best-effort).
 - 2026-10-16 - 2 - Server runs `alembic upgrade head` on startup (waits up to 60 s for the DB, then exits so compose --wait fails loudly).
 - 2026-10-16 - 2 - `psql` via `docker compose exec` in ci_stack_check.py to verify rows - keeps the script httpx-only.
+- 2026-10-16 - 3 - Owner kept the route heuristic as is (option 1) - cheap, 200-route cap bounds the rest.
+- 2026-10-16 - 3 - Public SDK API unchanged (init, span now; others later). Flush/shutdown are internal (`llmops_toolkit._runtime`) and run via atexit - API stays tiny.
+- 2026-10-16 - 3 - `LLMOPS_QUEUE_MAX` setting added (default 10000, the PHASES value). Empty `LLMOPS_URL` disables sending.
+- 2026-10-16 - 3 - httpx is imported lazily in the transport thread - keeps init() under the 50 ms FR1 budget.
+- 2026-10-16 - 3 - Retry policy: 429/5xx/connection errors retried up to 3 times (0.5 s, 1 s, 2 s backoff), other 4xx dropped without retry; on shutdown no retries/sleeps. Failures log one warning per kind per process (no log spam).
+- 2026-10-16 - 3 - `span()` marks the span `error` and records `attrs["error.type"]` on any exception, then re-raises it untouched.
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.

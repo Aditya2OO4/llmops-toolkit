@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 2 (ingest server). The SDK and instrumentation arrive in later phases.
+Status: Phase 3 (SDK core). FastAPI/Celery/LLM instrumentation arrives in later phases.
 
 ```bash
 python -m venv .venv
@@ -33,3 +33,16 @@ curl -X POST http://127.0.0.1:8765/v1/ingest   -H "Authorization: Bearer $LLMOPS
 # -> {"accepted":1,"rejected":0,"errors":[]}; then see celery_queue_depth at :8765/metrics
 ```
 Contract: `docs/EVENT_CONTRACT.md`. Metrics: `docs/METRICS.md`.
+
+## Use the SDK (Phase 3)
+```python
+import llmops_toolkit as lo
+
+lo.init(service="my-app", env="local")   # LLMOPS_URL / LLMOPS_API_KEY from env
+with lo.span("retrieve_docs", attrs={"k": 5}):
+    ...                                  # nested spans share one trace_id
+```
+Events are buffered (cap `LLMOPS_QUEUE_MAX`, default 10000; oldest dropped), batched every 1 s
+or 200 events, gzipped, retried on 429/5xx, and flushed at interpreter exit. A dead server never
+raises into or blocks your app. Set `LLMOPS_URL=` (empty) to disable sending.
+Try it: `LLMOPS_API_KEY=... python examples/demo_app/sdk_demo.py`.

@@ -94,6 +94,14 @@ def make_events(service: str) -> list[dict]:
     ]
 
 
+@pytest.fixture(autouse=True)
+def _sdk_clean():
+    yield
+    from llmops_toolkit import _runtime
+
+    _runtime.shutdown(0.5)
+
+
 @pytest.fixture
 def service() -> str:
     return f"svc-{uuid.uuid4().hex[:8]}"

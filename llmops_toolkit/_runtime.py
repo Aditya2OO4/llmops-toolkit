@@ -1,0 +1,80 @@
+"""Process-wide SDK runtime: buffer + transport. Internal; the public API is in __init__."""
+
+from __future__ import annotations
+
+import atexit
+import math
+from typing import Any
+
+from llmops_toolkit.buffer import EventBuffer
+from llmops_toolkit.config import Settings
+from llmops_toolkit.transport import Transport
+
+SPAN_KINDS = {"http_server", "http_client", "db", "redis", "task", "llm", "internal"}
+_runtime: Runtime | None = None
+_atexit_registered = False
+
+
+class Runtime:
+    def __init__(self, settings: Settings, client: Any = None) -> None:
+        from llmops_toolkit import __version__
+
+        self.settings = settings
+        self.buffer = EventBuffer(settings.queue_max)
+        self.transport = Transport(
+            settings.url, settings.api_key, self.buffer, client=client, sdk_version=__version__
+        )
+        self.transport.start()
+
+    def emit(self, event: dict[str, Any]) -> None:
+        event["service"] = self.settings.service
+        event["env"] = self.settings.env
+        self.buffer.put(event)
+        if len(self.buffer) >= self.transport.batch_size:
+            self.transport.wake()
+
+
+def start(settings: Settings, client: Any = None) -> None:
+    """(Re)start the runtime. An empty LLMOPS_URL disables sending."""
+    global _runtime, _atexit_registered
+    shutdown()
+    if not settings.url:
+        return
+    _runtime = Runtime(settings, client)
+    if not _atexit_registered:
+        atexit.register(shutdown)
+        _atexit_registered = True
+
+
+def shutdown(timeout: float = 2.0) -> None:
+    global _runtime
+    rt, _runtime = _runtime, None
+    if rt is not None:
+        rt.transport.shutdown(timeout)
+
+
+def get() -> Runtime | None:
+    return _runtime
+
+
+def emit(event: dict[str, Any]) -> None:
+    """Queue one event. Never raises, never blocks; a no-op before init()."""
+    try:
+        rt = _runtime
+        if rt is not None:
+            rt.emit(event)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def sanitize_attrs(attrs: dict[str, Any] | None) -> dict[str, Any]:
+    """Coerce to the contract: <=32 keys, values str(<=1024) | finite number | bool."""
+    out: dict[str, Any] = {}
+    for key, val in list((attrs or {}).items())[:32]:
+        if isinstance(val, bool) or (isinstance(val, (int, float)) and math.isfinite(val)):
+            out[str(key)] = val
+        elif isinstance(val, (int, float)):
+            continue
+        else:
+            out[str(key)] = str(val)[:1024]
+    return out

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import ci_phase1
 import ci_phase2
+import ci_phase3
 from ci_lib import summary
 
 
 def main() -> None:
     ci_phase1.run()
     ci_phase2.run()
+    ci_phase3.run()
     summary()
 
 
