@@ -1,0 +1,116 @@
+"""`instrument_fastapi(app)`: pure-ASGI middleware that records one http_server span per request.
+
+Pure ASGI (not BaseHTTPMiddleware) so contextvars set here are visible to the endpoint, to
+log records and to child spans. Nothing in here may break a request: all SDK work is guarded.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Iterable
+from typing import Any
+
+from llmops_toolkit import _runtime, context
+from llmops_toolkit.spans import Span
+
+log = logging.getLogger("llmops_toolkit")
+DEFAULT_EXCLUDE = ("/healthz", "/health", "/metrics")
+_HEADER = context.HEADER.encode()
+
+
+def _incoming_trace(scope: dict[str, Any]) -> tuple[str, str] | None:
+    for name, value in scope.get("headers") or []:
+        if name == _HEADER:
+            return context.parse_header(value.decode("latin-1"))
+    return None
+
+
+def _route_template(scope: dict[str, Any]) -> str:
+    route = scope.get("route")
+    path = getattr(route, "path_format", None) or getattr(route, "path", None)
+    return path if isinstance(path, str) and path else "unknown"
+
+
+class _Request:
+    """SDK-side state for one request. begin()/finish() never raise."""
+
+    def __init__(self, scope: dict[str, Any]) -> None:
+        self.span: Span | None = None
+        self._remote: context.Tokens | None = None
+        try:
+            remote = _incoming_trace(scope)
+            if remote:
+                self._remote = context.attach(*remote)  # continue the caller's trace
+            self.span = Span(scope.get("method", "GET"), "http_server", None).__enter__()
+        except Exception:  # noqa: BLE001
+            self.span = None
+
+    def trace_header(self) -> bytes | None:
+        sp = self.span
+        return f"{sp.trace_id}-{sp.span_id}".encode() if sp and sp.span_id else None
+
+    def finish(self, scope: dict[str, Any], status: int, exc: BaseException | None) -> None:
+        try:
+            sp = self.span
+            if sp is None:
+                return
+            method = scope.get("method", "GET")
+            route = _route_template(scope)
+            sp.name = f"{method} {route}"[:200]
+            sp.attrs.update({"http.route": route, "http.method": method, "http.status": status})
+            sp.status_error = status >= 500
+            sp.__exit__(type(exc) if exc else None, exc, None)
+        except Exception:  # noqa: BLE001
+            pass
+        finally:
+            if self._remote is not None:
+                try:
+                    context.detach(self._remote)
+                except Exception:  # noqa: BLE001
+                    pass
+
+
+class LlmopsMiddleware:
+    def __init__(self, app: Any, exclude_paths: Iterable[str] = DEFAULT_EXCLUDE) -> None:
+        self.app = app
+        self.exclude = frozenset(exclude_paths)
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope["type"] != "http" or scope.get("path") in self.exclude or _runtime.get() is None:
+            await self.app(scope, receive, send)
+            return
+        req = _Request(scope)
+        status = 500  # what the client sees if the app raises before responding
+        header = req.trace_header()
+
+        async def send_wrapper(message: dict[str, Any]) -> None:
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+                if header:
+                    headers = [*message.get("headers", []), (_HEADER, header)]
+                    message = {**message, "headers": headers}
+            await send(message)
+
+        exc: BaseException | None = None
+        try:
+            await self.app(scope, receive, send_wrapper)
+        except BaseException as e:
+            exc = e
+            raise
+        finally:
+            req.finish(scope, status, exc)
+
+
+def instrument_fastapi(app: Any, exclude_paths: Iterable[str] = DEFAULT_EXCLUDE) -> None:
+    """Add request spans to a FastAPI/Starlette app. Never raises; safe to call twice."""
+    try:
+        if getattr(app.state, "_llmops_instrumented", False):
+            return
+        app.add_middleware(LlmopsMiddleware, exclude_paths=tuple(exclude_paths))
+        app.state._llmops_instrumented = True
+    except Exception as exc:  # noqa: BLE001 - FR1
+        try:
+            log.warning("llmops: could not instrument app (%s)", exc)
+        except Exception:  # noqa: BLE001
+            pass

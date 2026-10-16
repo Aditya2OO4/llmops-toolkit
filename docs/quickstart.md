@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 3 (SDK core). FastAPI/Celery/LLM instrumentation arrives in later phases.
+Status: Phase 4 (FastAPI + logs + dashboards). Celery and LLM instrumentation arrive later.
 
 ```bash
 python -m venv .venv
@@ -46,3 +46,22 @@ Events are buffered (cap `LLMOPS_QUEUE_MAX`, default 10000; oldest dropped), bat
 or 200 events, gzipped, retried on 429/5xx, and flushed at interpreter exit. A dead server never
 raises into or blocks your app. Set `LLMOPS_URL=` (empty) to disable sending.
 Try it: `LLMOPS_API_KEY=... python examples/demo_app/sdk_demo.py`.
+
+## Instrument a FastAPI app (Phase 4)
+```python
+import logging
+import llmops_toolkit as lo
+from fastapi import FastAPI
+
+logging.basicConfig(level=logging.INFO)  # INFO records only reach the SDK if the root level allows
+lo.init(service="my-app", env="local")
+app = FastAPI()
+lo.instrument_fastapi(app)  # one span per request, route TEMPLATE as the label
+```
+- Each response carries `x-llmops-trace: <trace_id>-<span_id>`; an incoming header continues that trace.
+- `/healthz`, `/health` and `/metrics` are not traced (pass `exclude_paths=` to change).
+- Log records become `log` events with the request's `trace_id` (set `LLMOPS_CAPTURE_LOGS=false`
+  to disable, `LLMOPS_LOG_LEVEL` for the minimum level; the SDK's own logs are never forwarded).
+- Grafana (http://127.0.0.1:3000) has **LLMOps / Overview** and **LLMOps / Backend** with `service`
+  and `env` dropdowns. Run the demo: `uvicorn examples.demo_app.app:app` with `LLMOPS_API_KEY` set.
+- Dashboards are generated: edit `scripts/gen_dashboards.py`, run it, commit the JSON.

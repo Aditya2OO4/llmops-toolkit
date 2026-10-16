@@ -16,6 +16,7 @@ class Span:
         self.trace_id = ""
         self.span_id = ""
         self.parent_id: str | None = None
+        self.status_error = False  # set by instrumentors (e.g. HTTP 5xx) without an exception
         self._tokens: context.Tokens | None = None
         self._start_ts = 0.0
         self._t0 = 0.0
@@ -55,7 +56,7 @@ class Span:
                         "kind": self.kind,
                         "start_ts": self._start_ts,
                         "duration_ms": duration_ms,
-                        "status": "error" if exc_type is not None else "ok",
+                        "status": "error" if exc_type is not None or self.status_error else "ok",
                         "attrs": _runtime.sanitize_attrs(self.attrs),
                     }
                 )

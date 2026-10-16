@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -15,4 +17,6 @@ class Settings(BaseSettings):
     api_key: str = ""
     capture_content: bool = False
     online_eval_sample: float = Field(default=0.0, ge=0.0, le=1.0)
+    capture_logs: bool = True  # forward stdlib log records at/above log_level
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     queue_max: int = Field(default=10_000, ge=1)  # event buffer cap; oldest dropped when full

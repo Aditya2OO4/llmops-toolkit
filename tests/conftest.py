@@ -100,6 +100,13 @@ def _sdk_clean():
     from llmops_toolkit import _runtime
 
     _runtime.shutdown(0.5)
+    import logging
+
+    from llmops_toolkit.instrumentation.logs import LlmopsHandler
+
+    root = logging.getLogger()
+    for h in [h for h in root.handlers if isinstance(h, LlmopsHandler)]:
+        root.removeHandler(h)
 
 
 @pytest.fixture

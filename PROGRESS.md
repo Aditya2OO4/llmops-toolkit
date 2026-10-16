@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 3 done; awaiting "go" for Phase 4 Only the owner's "go" starts a phase.
+Current phase: 4 (built, awaiting green CI + owner approval). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -8,7 +8,7 @@ Current phase: 3 done; awaiting "go" for Phase 4 Only the owner's "go" starts a 
 | 1 Stack in a box | done | CI green; owner confirmed |
 | 2 Contract + ingest | done | CI green; owner confirmed |
 | 3 SDK core | done | CI green on dad9f71 (e7ed8e3 red only for ruff format); owner confirmed |
-| 4 FastAPI + logs + dashboards | todo | |
+| 4 FastAPI + logs + dashboards | in progress | local: 78 unit tests pass; ci_stack_check phase 4 all OK (uvicorn demo: span+log+metric, dashboards loaded); CI pending |
 | 5 Celery + infra spans | todo | |
 | 6 LLM layer | todo | |
 | 7 Trace page | todo | |
