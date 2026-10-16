@@ -59,6 +59,13 @@ Format: `date - phase - decision - reason`
 - 2026-10-16 - 7 - Grafana links use a browser-facing base URL: `LLMOPS_TRACE_UI_URL` (default http://127.0.0.1:8765) for the Loki derived field (env-interpolated in provisioning) and a hidden `traceui` constant baked into dashboards by the generator.
 - 2026-10-16 - 7 - New dashboard "LLMOps / Logs & Traces" (slowest requests, recent error spans, logs) per ARCHITECTURE 5.9. Backend dashboard moved to scripts/gen_backend_dashboard.py to keep modules < 300 lines.
 - 2026-10-16 - 7 - BUG FIX (SDK): exit flush budget raised 2 s -> 5 s (`_runtime.SHUTDOWN_TIMEOUT_S`). Found when the Phase 3 stack check lost a short script's spans on a loaded machine: the sender thread was still importing httpx (lazy) while the auto-instrument thread imported SQLAlchemy, and the 2 s budget expired. Shutdown returns as soon as the buffer is sent, so healthy apps exit just as fast. Regression test added.
+- 2026-10-16 - 8 - Evaluator settings resolve case `expect` first, then dataset-level params; an evaluator returns None (skipped, no event) when a case has nothing for it to check - avoids fake 1.0 scores.
+- 2026-10-16 - 8 - A target that raises scores 0 on every evaluator for that case (reason "target raised ..."); an evaluator that crashes scores 0 for that pair. The run never aborts mid-way.
+- 2026-10-16 - 8 - `schema_match` uses a small built-in JSON-Schema subset (type, enum, required, properties, items, minLength, minItems) instead of adding the jsonschema dependency.
+- 2026-10-16 - 8 - The runner passes the prompt version to the target via env `LLMOPS_PROMPT_VERSION` (target signature stays `callable(input)` as in ARCHITECTURE 5.7) and restores it afterwards.
+- 2026-10-16 - 8 - Results are also saved locally (`.llmops/evals/<dataset>/<run_id>.json|.md`, git-ignored) so Phase 9 `compare` has a baseline even offline. `llmops eval run` exits 2 if events could not be delivered (scores stay in the local file).
+- 2026-10-16 - 8 - "delta vs previous run" in the report is left to Phase 9 (`llmops eval compare`); Phase 8 report = per-evaluator means, pass rates, worst failures with trace ids.
+- 2026-10-16 - 8 - Demo eval target `examples/demo_app/pipeline.py` (retrieval + fake LLM + citations); prompt versions starting with "bad" are a deliberately degraded prompt for the Phase 9 gate.
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.

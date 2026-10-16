@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 7 (trace page). Evals arrive later.
+Status: Phase 8 (offline eval core). LLM-judge evals and the regression gate arrive next.
 
 ```bash
 python -m venv .venv
@@ -116,3 +116,32 @@ From Grafana: in **LLMOps / Logs & Traces** and **LLMOps / LLM** click a `trace_
 panel expand a line and click **Open trace**. If the browser reaches the server on another URL (e.g.
 prod), set `LLMOPS_TRACE_UI_URL` for Grafana and regenerate dashboards with the same variable
 (`python scripts/gen_dashboards.py`).
+
+## Offline evals (Phase 8)
+```bash
+pip install "llmops-toolkit[eval]"
+llmops eval run evals/example/research_assistant.yaml --prompt-version v1
+```
+A dataset is YAML: `name`, `target` (`module:function`, called with each case's `input`; sync or
+async), optional `service` and `prompt_version`, a list of `evaluators` and `cases`
+(`id`, `input`, `expect`). See `evals/example/research_assistant.yaml`.
+
+| evaluator | reads | passes when |
+|---|---|---|
+| `valid_json` | output | output is a dict/list or parses as JSON |
+| `citation_present` | `must_cite` (default true) | text has `[1]`, `(Author, 2020)` or a URL |
+| `keyword_match` | `contains`, `min_fraction` (default 1.0) | enough keywords appear (value = fraction found) |
+| `deny_list` | `words` (dataset) + `deny` (case) | none of them appear |
+| `latency_budget` | `max_latency_s` | case latency within budget (value = budget/latency if over) |
+| `schema_match` | `schema` (JSON-Schema subset) | output matches the schema |
+
+Settings come from the case's `expect` first, then from the evaluator's params in `evaluators`.
+An evaluator that has nothing to check for a case is skipped for that case.
+
+- The target sees the prompt version in `LLMOPS_PROMPT_VERSION`.
+- Each case runs inside a span, so every score's `trace_id` opens the case's trace page (with the
+  pipeline's LLM calls).
+- Output: a markdown report (means, pass rates, worst failures) on stdout, results in
+  `.llmops/evals/<dataset>/<run_id>.json|.md`, and `eval` events to the server (Postgres +
+  `llmops_eval_score` / `llmops_eval_pass_rate`). `--no-send` keeps it local.
+- Exit codes: 0 ok, 1 bad dataset/target, 2 scores could not be delivered to the server.

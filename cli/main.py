@@ -49,3 +49,7 @@ def down(volumes: bool = typer.Option(False, "--volumes", "-v", help="Also delet
     """Stop the local stack."""
     args = ["--profile", "demo", "down", *(["-v"] if volumes else [])]
     raise typer.Exit(subprocess.call(_compose_cmd(*args)))
+
+
+if __name__ == "__main__":
+    app()

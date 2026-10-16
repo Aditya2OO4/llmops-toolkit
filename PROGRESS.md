@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 8 IN PROGRESS (see sub-steps below). Only the owner's "go" starts a phase.
+Current phase: 8 (built, awaiting green CI + owner approval). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -12,7 +12,7 @@ Current phase: 8 IN PROGRESS (see sub-steps below). Only the owner's "go" starts
 | 5 Celery + infra spans | done | CI green on 7ae94a5; owner confirmed (8 s queue poll accepted) |
 | 6 LLM layer | done | CI green on 3955528; owner confirmed |
 | 7 Trace page | done | CI green on ea6a540; owner confirmed |
-| 8 Eval core | in progress | see Phase 8 sub-steps |
+| 8 Eval core | in progress | local: 170 unit tests + full ci_stack_check (9 phase-8 rows) OK; CI pending |
 | 9 Judge + RAG evals + gate | todo | |
 | 10 Eval -> dashboard | todo | |
 | 11 CLI | todo | |
@@ -26,8 +26,3 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 
 
 
-## Phase 8 sub-steps (resume here if the session was interrupted)
-- [x] llmops_toolkit/eval: dataset.py, evaluators (registry + 6 deterministic + mini JSON schema), runner.py, report.py
-- [x] CLI `llmops eval run`; examples/demo_app/pipeline.py; evals/example/research_assistant.yaml
-- [x] unit tests (tests/test_eval_*.py, 35 passing)
-- [ ] scripts/ci_phase8.py; full local stack check; docs; DECISIONS; push; green CI
