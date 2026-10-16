@@ -37,7 +37,9 @@ include = ["llmops_toolkit*", "llmops_server*", "cli*"]
 
 [tool.setuptools.package-data]
 llmops_toolkit = ["data/*.json"]
-llmops_server = ["migrations/*.py", "migrations/*.mako", "migrations/versions/*.py"]
+llmops_server = [
+    "migrations/*.py", "migrations/*.mako", "migrations/versions/*.py", "templates/*.html",
+]
 
 [tool.ruff]
 line-length = 100

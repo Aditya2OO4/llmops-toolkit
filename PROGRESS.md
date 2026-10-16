@@ -26,7 +26,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 
 
 ## Phase 7 sub-steps (resume here if the session was interrupted)
-- [ ] llmops_server/ui.py (+ templates/trace.html): waterfall, Loki logs by trace_id, LLM calls; 400/404
-- [ ] unit tests tests/test_ui.py (tree, escaping, Loki down, 404/400)
+- [x] llmops_server/ui.py (+ templates/trace.html): waterfall, Loki logs by trace_id, LLM calls; 400/404
+- [x] unit tests tests/test_ui.py (tree, escaping, Loki down, 404/400)
 - [ ] Grafana: Loki derived field -> trace page; Traces dashboard (slow traces + error spans, trace_id links); link on LLM recent calls
 - [ ] scripts/ci_phase7.py; full local stack check; docs; DECISIONS; push; green CI

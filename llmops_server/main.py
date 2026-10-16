@@ -15,6 +15,7 @@ from llmops_server.db import DbWriter, make_engine, migrate
 from llmops_server.ingest import router as ingest_router
 from llmops_server.loki import LokiClient
 from llmops_server.registry import REGISTRY
+from llmops_server.ui import router as ui_router
 
 log = logging.getLogger("llmops_server")
 
@@ -45,6 +46,7 @@ def create_app(
     app = FastAPI(title="llmops-server", lifespan=lifespan)
     app.state.settings = settings or ServerSettings()
     app.include_router(ingest_router)
+    app.include_router(ui_router)
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:

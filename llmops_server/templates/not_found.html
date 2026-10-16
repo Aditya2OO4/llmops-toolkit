@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace not found</title>
+{% include "_style.html" %}
+</head>
+<body>
+<main>
+  <h1>Trace not found</h1>
+  <p>No trace <code>{{ trace_id }}</code>: {{ reason }}.</p>
+  <p class="muted">Events arrive within a few seconds; spans are kept for 7 days.</p>
+</main>
+</body>
+</html>

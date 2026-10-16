@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace {{ trace_id[:8] }}</title>
+{% include "_style.html" %}
+</head>
+<body>
+<main>
+  <h1>{{ summary.root_name }}</h1>
+  <div class="muted">trace <code>{{ trace_id }}</code> &middot; started {{ started }}
+    &middot; {{ summary.services | join(", ") }}</div>
+
+  <div class="stats">
+    <div class="stat"><span class="muted">Duration</span><b>{{ "%.1f" | format(summary.total_ms) }} ms</b></div>
+    <div class="stat"><span class="muted">Spans</span><b>{{ summary.span_count }}</b></div>
+    <div class="stat"><span class="muted">Errors</span><b>{{ summary.error_count }}</b></div>
+    <div class="stat"><span class="muted">LLM calls</span><b>{{ summary.llm_count }}</b></div>
+    <div class="stat"><span class="muted">Tokens</span><b>{{ summary.tokens }}</b></div>
+    <div class="stat"><span class="muted">LLM cost</span><b>${{ "%.6f" | format(summary.cost_usd) }}</b></div>
+  </div>
+
+  <h2>Spans</h2>
+  <div class="scroll">
+  <table class="wf">
+    <tr><th>Span</th><th>Service</th><th>Duration</th><th style="width:45%">Timeline</th></tr>
+    {% for r in rows %}
+    <tr id="span-{{ r.span_id }}" class="k-{{ r.kind }} s-{{ r.status }}" data-span="{{ r.span_id }}">
+      <td>
+        <div class="name" style="padding-left: {{ r.depth * 16 }}px" title="{{ r.name }}">{{ r.name }}</div>
+        {% if r.attrs_items %}
+        <details style="padding-left: {{ r.depth * 16 }}px"><summary class="muted">{{ r.kind }} &middot; {{ r.attrs_items | length }} attrs</summary>
+          <table>{% for k, v in r.attrs_items %}<tr><td class="mono">{{ k }}</td><td class="mono"><pre>{{ v }}</pre></td></tr>{% endfor %}</table>
+        </details>
+        {% else %}<div class="muted" style="padding-left: {{ r.depth * 16 }}px">{{ r.kind }}</div>{% endif %}
+      </td>
+      <td class="muted">{{ r.service }}</td>
+      <td class="mono">{{ "%.1f" | format(r.duration_ms) }} ms</td>
+      <td><div class="track"><div class="bar" style="left: {{ r.left_pct }}%; width: {{ r.width_pct }}%"
+           title="+{{ "%.1f" | format(r.offset_ms) }} ms"></div></div></td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+
+  <h2>LLM calls</h2>
+  {% if llm_calls %}
+  <div class="scroll">
+  <table>
+    <tr><th>+ms</th><th>Model</th><th>Prompt</th><th>Tokens in / out</th><th>Cost</th><th>Latency</th><th>TTFT</th><th>Error</th></tr>
+    {% for c in llm_calls %}
+    <tr data-llm-call="{{ c.span_id }}">
+      <td class="mono">{{ "%.1f" | format(c.offset_ms) }}</td>
+      <td><a href="#span-{{ c.span_id }}">{{ c.provider }}/{{ c.model }}</a></td>
+      <td>{{ c.prompt_version or "" }}</td>
+      <td class="mono">{{ c.input_tokens }} / {{ c.output_tokens }}</td>
+      <td class="mono">${{ "%.6f" | format(c.cost_usd) }}</td>
+      <td class="mono">{{ "%.0f" | format(c.latency_ms) }} ms</td>
+      <td class="mono">{% if c.ttft_ms is not none %}{{ "%.0f" | format(c.ttft_ms) }} ms{% endif %}</td>
+      <td class="lvl-ERROR">{{ c.error or "" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}<p class="muted">No LLM calls in this trace.</p>{% endif %}
+
+  <h2>Logs</h2>
+  {% if logs_error %}<p class="notice">{{ logs_error }}</p>{% endif %}
+  {% if logs %}
+  <div class="scroll">
+  <table>
+    <tr><th>+ms</th><th>Level</th><th>Logger</th><th>Message</th><th>Span</th></tr>
+    {% for l in logs %}
+    <tr data-log>
+      <td class="mono">{{ "%.1f" | format(l.offset_ms) }}</td>
+      <td class="lvl-{{ l.level }}">{{ l.level }}</td>
+      <td class="muted">{{ l.logger }}</td>
+      <td><pre>{{ l.msg }}</pre></td>
+      <td>{% if l.span_name %}<a href="#span-{{ l.span_id }}">{{ l.span_name }}</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% elif not logs_error %}<p class="muted">No logs with this trace id.</p>{% endif %}
+</main>
+</body>
+</html>

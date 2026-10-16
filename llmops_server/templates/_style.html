@@ -1,0 +1,32 @@
+<style>
+  :root { --bg:#fff; --fg:#1d2330; --muted:#6b7385; --line:#e3e6ec; --card:#f6f7f9;
+          --ok:#3b7dd8; --err:#d64545; --llm:#8a4fd1; --db:#2f9e72; --task:#c98a1b; --client:#4aa3b8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171d; --fg:#e4e7ee; --muted:#959cad; --line:#2a2f3a; --card:#1b1f27; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px; background:var(--bg); color:var(--fg);
+         font:14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { max-width:1200px; margin:0 auto; }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:15px; margin:28px 0 8px; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size:12.5px; }
+  .muted { color:var(--muted); }
+  .stats { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 10px; }
+  .stat b { display:block; font-size:15px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; color:var(--muted); font-size:12px; }
+  .wf td { padding:3px 8px; }
+  .name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:380px; }
+  .track { position:relative; height:16px; background:var(--card); border-radius:3px; min-width:240px; }
+  .bar { position:absolute; top:2px; height:12px; border-radius:2px; background:var(--ok); }
+  .k-llm .bar { background:var(--llm); } .k-db .bar { background:var(--db); }
+  .k-task .bar { background:var(--task); } .k-http_client .bar { background:var(--client); }
+  .s-error .bar { background:var(--err); } .s-error .name { color:var(--err); }
+  details summary { cursor:pointer; } details table { margin:4px 0 8px; font-size:12.5px; }
+  .lvl-ERROR, .lvl-CRITICAL { color:var(--err); font-weight:600; } .lvl-WARNING { color:var(--task); }
+  .notice { background:var(--card); border-left:3px solid var(--task); padding:8px 12px; }
+  .scroll { overflow-x:auto; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; }
+</style>
