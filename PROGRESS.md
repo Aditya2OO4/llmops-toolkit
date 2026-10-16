@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 5 (built, awaiting green CI + owner approval). Only the owner's "go" starts a phase.
+Current phase: 6 IN PROGRESS (see sub-steps below). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -9,8 +9,8 @@ Current phase: 5 (built, awaiting green CI + owner approval). Only the owner's "
 | 2 Contract + ingest | done | CI green; owner confirmed |
 | 3 SDK core | done | CI green on dad9f71 (e7ed8e3 red only for ruff format); owner confirmed |
 | 4 FastAPI + logs + dashboards | done | CI green on 5299aaa; owner confirmed |
-| 5 Celery + infra spans | in progress | local: 99 unit tests + full ci_stack_check (22 phase 4-5 rows incl. one trace http->publish->task->db, prefork worker) OK; CI pending |
-| 6 LLM layer | todo | |
+| 5 Celery + infra spans | done | CI green on 7ae94a5; owner confirmed (8 s queue poll accepted) |
+| 6 LLM layer | in progress | see Phase 6 sub-steps |
 | 7 Trace page | todo | |
 | 8 Eval core | todo | |
 | 9 Judge + RAG evals + gate | todo | |
@@ -23,3 +23,10 @@ Current phase: 5 (built, awaiting green CI + owner approval). Only the owner's "
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
+
+## Phase 6 sub-steps (resume here if the session was interrupted)
+- [ ] pricing.py + data/prices.json; instrumentation/llm_usage.py (usage/text extractors, error classifier); instrumentation/llm.py (track_llm: sync/async/stream/async-stream)
+- [ ] unit tests (tests/test_llm.py, test_pricing.py, test_fake_llm.py)
+- [ ] examples/fake_llm (OpenAI-compatible: usage, SSE stream, 429, timeout, bad json) + compose service in `demo` profile
+- [ ] demo app /llm endpoint; LLM dashboard (gen_dashboards.py -> llm.json, incl. Postgres TTFT panel)
+- [ ] scripts/ci_phase6.py; run full stack check locally; docs; DECISIONS; push; wait for green CI

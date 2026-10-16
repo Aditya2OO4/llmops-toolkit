@@ -43,6 +43,7 @@ Format: `date - phase - decision - reason`
 - 2026-10-16 - 5 - httpx/SQLAlchemy are auto-patched from a background thread at init() (imports are too slow for the 50 ms budget). `LLMOPS_AUTO_INSTRUMENT=false` disables. SQL text only with capture_content; URLs recorded without query string.
 - 2026-10-16 - 5 - Redis + demo worker live in a compose `demo` profile (CI uses `--profile demo`; `llmops up --demo`); the default `llmops up` stays lean. `llmops down` always includes the profile.
 - 2026-10-16 - 5 - Celery signals are process-global: `instrument_celery` affects every Celery app in the process (documented).
+- 2026-10-16 - 6 - Owner accepted the 8 s queue poll interval (Phase 5 decision) by approving Phase 5.
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.
