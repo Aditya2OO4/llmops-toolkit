@@ -291,6 +291,45 @@
     },
     {
       "type": "timeseries",
+      "title": "Celery tasks by state",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (task, state) (rate(celery_task_total{service=\"$service\",env=\"$env\"}[$__rate_interval]))",
+          "legendFormat": "{{task}} {{state}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "timeseries",
       "title": "Celery queue depth",
       "description": "",
       "datasource": {
@@ -326,7 +365,7 @@
           "placement": "bottom"
         }
       },
-      "id": 7
+      "id": 8
     }
   ]
 }

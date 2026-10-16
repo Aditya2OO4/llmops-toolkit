@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 4 (FastAPI + logs + dashboards). Celery and LLM instrumentation arrive later.
+Status: Phase 5 (Celery + infra spans). LLM tracking and evals arrive later.
 
 ```bash
 python -m venv .venv
@@ -65,3 +65,21 @@ lo.instrument_fastapi(app)  # one span per request, route TEMPLATE as the label
 - Grafana (http://127.0.0.1:3000) has **LLMOps / Overview** and **LLMOps / Backend** with `service`
   and `env` dropdowns. Run the demo: `uvicorn examples.demo_app.app:app` with `LLMOPS_API_KEY` set.
 - Dashboards are generated: edit `scripts/gen_dashboards.py`, run it, commit the JSON.
+
+## Celery, Redis, httpx and SQLAlchemy (Phase 5)
+```python
+celery_app = Celery("my-app", broker="redis://localhost:6379/0")
+lo.init(service="my-app")  # call in BOTH the API and the worker process
+lo.instrument_celery(celery_app)  # publish span, header propagation, task span + events
+```
+- The trace continues from the HTTP request into the worker through the `x-llmops-trace` task header.
+  Spans inside the task (SQLAlchemy statements, httpx calls) nest under the task span.
+- With a Redis broker, queue depth (`LLEN`) is polled every `LLMOPS_QUEUE_POLL_INTERVAL` seconds
+  (default 8) and shown as `celery_queue_depth`. Priority-suffixed queues are not counted.
+- httpx and SQLAlchemy are patched automatically when installed (`LLMOPS_AUTO_INSTRUMENT=false` to
+  turn off). They only record inside an active trace. SQL text is only recorded with
+  `LLMOPS_CAPTURE_CONTENT=true`; URLs are recorded without query strings.
+- Prefork workers are supported: the SDK restarts its sender thread after `fork()`.
+- Install extras: `pip install "llmops-toolkit[celery]"`.
+- Demo: `llmops up --demo` adds Redis and a demo worker; then run the demo API (see above) and open
+  `/enqueue/5`. Set `LLMOPS_REDIS_PORT` if 6379 is taken.

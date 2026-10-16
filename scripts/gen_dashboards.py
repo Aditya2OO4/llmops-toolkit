@@ -249,6 +249,18 @@ def backend() -> dict[str, Any]:
             ),
             panel(
                 "timeseries",
+                "Celery tasks by state",
+                [
+                    target(
+                        f"sum by (task, state) (rate(celery_task_total{{{SEL}}}[{RI}]))",
+                        "{{task}} {{state}}",
+                    )
+                ],
+                (0, 24, 24, 8),
+                "ops",
+            ),
+            panel(
+                "timeseries",
                 "Celery queue depth",
                 [target(f"celery_queue_depth{{{SEL}}}", "{{queue}}")],
                 (16, 16, 8, 8),

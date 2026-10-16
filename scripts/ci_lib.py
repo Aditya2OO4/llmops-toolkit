@@ -33,7 +33,16 @@ GRAFANA = os.getenv("GRAFANA_URL", f"http://127.0.0.1:{os.getenv('LLMOPS_GRAFANA
 LOKI = os.getenv("LOKI_URL", f"http://127.0.0.1:{os.getenv('LLMOPS_LOKI_PORT', '3100')}")
 API_KEY = os.getenv("LLMOPS_API_KEY", "")
 GRAFANA_AUTH = ("admin", os.getenv("LLMOPS_GRAFANA_ADMIN_PASSWORD", "admin"))
-COMPOSE = ["docker", "compose", "--env-file", ".env", "-f", "docker/docker-compose.yml"]
+COMPOSE = [
+    "docker",
+    "compose",
+    "--env-file",
+    ".env",
+    "-f",
+    "docker/docker-compose.yml",
+    "--profile",
+    "demo",
+]
 TIMEOUT_S = float(os.getenv("CHECK_TIMEOUT_S", "120"))
 
 results: list[tuple[str, str]] = []
