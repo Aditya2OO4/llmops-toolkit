@@ -22,6 +22,7 @@ from cli import stack
 
 DATASET = Path("evals/example/research_assistant.yaml")
 APP = "examples.demo_app.app:app"
+APP_LOG = Path(".llmops/demo-app.log")
 DASHBOARDS = ("overview", "backend", "llm", "traces", "evals")
 EXIT_REGRESSION = 3
 
@@ -78,14 +79,18 @@ def _wait_ready(base: str, proc: subprocess.Popen, timeout: float = 30) -> bool:
 def send_traffic(env: dict[str, str], rounds: int) -> tuple[int, str]:
     """Run the demo app and send the plan. Returns (number of unexpected results, a trace id)."""
     port = _free_port()
+    APP_LOG.parent.mkdir(parents=True, exist_ok=True)
+    log = APP_LOG.open("w", encoding="utf-8")  # the app's own logs stay out of the terminal
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", APP, "--port", str(port), "--log-level", "warning"],
         env=env,
+        stdout=log,
+        stderr=subprocess.STDOUT,
     )
     base, bad, trace = f"http://127.0.0.1:{port}", 0, ""
     try:
         if not _wait_ready(base, proc):
-            typer.secho("error: the demo app did not start", fg="red", err=True)
+            typer.secho(f"error: the demo app did not start, see {APP_LOG}", fg="red", err=True)
             return 1, ""
         for path, expected in plan(rounds):
             try:
@@ -106,6 +111,7 @@ def send_traffic(env: dict[str, str], rounds: int) -> tuple[int, str]:
             proc.wait(10)
         except subprocess.TimeoutExpired:
             proc.kill()
+        log.close()
 
 
 def run_evals(env: dict[str, str]) -> bool:

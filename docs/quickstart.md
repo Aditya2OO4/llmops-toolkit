@@ -27,7 +27,7 @@ prints the lines to add plus the env vars (with the API key from `.env`). It wri
 ```python
 import llmops_toolkit as lo
 
-lo.init(service="my-app")        # never raises; reads LLMOPS_* env vars
+lo.init(service="my-app")  # never raises; reads LLMOPS_* env vars
 lo.instrument_fastapi(app)
 ```
 Then run the app, send a request, and `llmops doctor --service my-app`.

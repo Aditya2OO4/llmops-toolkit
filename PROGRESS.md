@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 11 in progress (owner said go 2026-10-17). Only the owner's "go" starts a phase.
+Current phase: 11 built, awaiting CI + owner approval (owner said go 2026-10-17). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -24,11 +24,12 @@ Current phase: 11 in progress (owner said go 2026-10-17). Only the owner's "go" 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Phase 11 sub-steps
-- [ ] server GET /v1/services (auth, in-memory since start)
-- [ ] CLI: .env bootstrap in `up`, compose file lookup, `init`, `doctor`, `demo`
-- [ ] unit tests
-- [ ] ci.yml `cli` job (clean checkout: up --demo, demo, doctor, dashboard query) + scripts/ci_phase11.py
-- [ ] docs, local checks, CI green on the final phase-11 commit
+- [x] server GET /v1/services (auth, in-memory since start)
+- [x] CLI: .env bootstrap in `up`, compose file lookup, `init`, `doctor`, `demo`
+- [x] unit tests
+- [x] ci.yml `cli` job (clean checkout: up, demo, doctor, dashboard query) + scripts/ci_phase11.py
+- [x] docs; local stack check green (phases 1-11) + clean-clone simulation of the `cli` job green (2026-10-17)
+- [ ] CI green on the final phase-11 commit + owner approval
 
 ## Resume notes (checkpoint 2026-10-16, end of session)
 - State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.

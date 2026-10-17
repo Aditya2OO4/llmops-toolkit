@@ -34,12 +34,6 @@ def check_config(url: str, key: str) -> list[Result]:
     out.append(
         Result("LLMOPS_API_KEY", OK, "set") if key else Result("LLMOPS_API_KEY", FAIL, "not set")
     )
-    service = os.getenv("LLMOPS_SERVICE", "")
-    out.append(
-        Result("LLMOPS_SERVICE", OK, service)
-        if service
-        else Result("LLMOPS_SERVICE", WARN, "not set (pass init(service=...) in the app)")
-    )
     return out
 
 
