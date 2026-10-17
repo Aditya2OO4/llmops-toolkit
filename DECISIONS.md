@@ -76,6 +76,11 @@ Format: `date - phase - decision - reason`
 - 2026-10-17 - 9 - Fake LLM judge mode: models containing "judge" score 1 + 4 x word overlap (answer words in <context> for faithfulness, question words in the answer for relevance). Deterministic, no keys.
 - 2026-10-17 - 9 - Demo pipeline output adds `retrieved` (doc ids) and `contexts` (passages); the degraded `bad*` prompt still retrieves but ignores the context. Example case "Why does chunking matter?" became "What is chunking?" (the toy judge would penalise "matter"). The vector-db case marks "embedding" relevant too, so recall_at_k shows a real miss (mean 0.9).
 - 2026-10-17 - 9 - `helpfulness` (listed in ARCHITECTURE 5.7) is not built: PHASES (higher precedence) names only faithfulness and relevance.
+- 2026-10-17 - 10 - Owner approved Phase 9 (CI green on 24d5215).
+- 2026-10-17 - 10 - Evals dashboard mixes sources: Prometheus for current score/pass rate per evaluator @ prompt_version (the frozen gauges hold only the latest offline run per version), Postgres for the per-run trend, regressions, worst cases and runs (full history).
+- 2026-10-17 - 10 - The dashboard's regressions table compares each evaluator's run mean with the previous offline run of the same service/env (SQL window `lag`), threshold from a dashboard textbox (default 0.05, same as the CLI gate). `eval_runs` has no dataset column, so two datasets under one service are compared with each other; docs say to give each dataset its own `service`. Adding a dataset column would be a schema change - listed under Ideas.
+- 2026-10-17 - 10 - CI runs every Evals panel query through Grafana's /api/ds/query (template variables substituted) and asserts the data-bearing panels return rows, plus the bad-v1 faithfulness regression row and failed cases with trace_ids - stronger than "the JSON loads".
+- 2026-10-17 - 10 - New unit test: every committed dashboard JSON equals the generator output (catches hand edits / forgotten regeneration) and Postgres panels filter on $service and $env.
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.
@@ -87,3 +92,4 @@ Format: `date - phase - decision - reason`
 ## Ideas (not in scope, do not build)
 - Server-side baseline for `llmops eval compare` (latest run of a dataset/prompt_version from Postgres via an API) - useful when CI has no local results file.
 - `helpfulness` judge rubric and per-dataset custom rubrics.
+- `dataset` column on `eval_runs` (and a dashboard dropdown) so several datasets per service get separate trends/regressions.

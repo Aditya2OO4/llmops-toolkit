@@ -55,6 +55,7 @@ extend-immutable-calls = ["typer.Argument", "typer.Option", "pathlib.Path"]
 "scripts/gen_dashboards.py" = ["E501"]  # long PromQL strings
 "scripts/gen_llm_dashboard.py" = ["E501"]
 "scripts/gen_backend_dashboard.py" = ["E501"]
+"scripts/gen_evals_dashboard.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

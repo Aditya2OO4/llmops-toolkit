@@ -201,12 +201,13 @@ def overview() -> dict[str, Any]:
 
 def main() -> None:
     from gen_backend_dashboard import backend
+    from gen_evals_dashboard import evals
     from gen_llm_dashboard import llm
     from gen_traces_dashboard import traces
 
     OUT.mkdir(parents=True, exist_ok=True)
     dashboards = (("overview", overview()), ("backend", backend()), ("llm", llm()))
-    for name, dash in (*dashboards, ("traces", traces())):
+    for name, dash in (*dashboards, ("traces", traces()), ("evals", evals())):
         (OUT / f"{name}.json").write_text(json.dumps(dash, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {OUT / (name + '.json')}")
 

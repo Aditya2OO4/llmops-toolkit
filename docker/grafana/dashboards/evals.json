@@ -1,0 +1,471 @@
+{
+  "uid": "llmops-evals",
+  "title": "LLMOps / Evals",
+  "tags": [
+    "llmops"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "traceui",
+        "type": "constant",
+        "hide": 2,
+        "query": "http://127.0.0.1:8765",
+        "current": {
+          "text": "http://127.0.0.1:8765",
+          "value": "http://127.0.0.1:8765"
+        }
+      },
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values({__name__=~\"http_requests_total|llm_requests_total|celery_task_total|llmops_eval_score\"}, service)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values({__name__=~\"http_requests_total|llm_requests_total|celery_task_total|llmops_eval_score\"}, service)",
+          "refId": "var-service"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": false,
+        "multi": false
+      },
+      {
+        "name": "env",
+        "label": "Env",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values({__name__=~\"http_requests_total|llm_requests_total|celery_task_total|llmops_eval_score\",service=\"$service\"}, env)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values({__name__=~\"http_requests_total|llm_requests_total|celery_task_total|llmops_eval_score\",service=\"$service\"}, env)",
+          "refId": "var-env"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "includeAll": false,
+        "multi": false
+      },
+      {
+        "name": "threshold",
+        "label": "Regression threshold",
+        "type": "textbox",
+        "query": "0.05",
+        "current": {
+          "text": "0.05",
+          "value": "0.05"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Latest offline score (mean)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg(llmops_eval_score{service=\"$service\",env=\"$env\",mode=\"offline\"})",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Pass rate (mean)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg(llmops_eval_pass_rate{service=\"$service\",env=\"$env\",mode=\"offline\"})",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Eval runs",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS runs FROM eval_runs r WHERE r.service = '$service' AND r.env = '$env' AND $__timeFilter(r.started_at)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": ""
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Regressions",
+      "description": "Evaluator means that dropped more than $threshold vs the previous run.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS regressions FROM (WITH per_run AS (SELECT r.run_id, r.prompt_version, r.git_sha, r.mode, r.started_at, s.evaluator, avg(s.value) AS mean, avg(CASE WHEN s.passed THEN 1.0 ELSE 0.0 END) AS pass_rate, count(*) AS n FROM eval_runs r JOIN eval_scores s ON s.run_id = r.run_id WHERE r.service = '$service' AND r.env = '$env' AND $__timeFilter(r.started_at) GROUP BY 1, 2, 3, 4, 5, 6), ranked AS (SELECT *, lag(mean) OVER w AS prev_mean, lag(prompt_version) OVER w AS prev_version FROM per_run WHERE mode = 'offline' WINDOW w AS (PARTITION BY evaluator ORDER BY started_at)) SELECT started_at AS \"time\", evaluator, prev_version AS baseline_version, prompt_version, round(prev_mean::numeric, 3) AS baseline, round(mean::numeric, 3) AS score, round((mean - prev_mean)::numeric, 3) AS delta, run_id FROM ranked WHERE prev_mean - mean > $threshold ORDER BY started_at DESC, delta) AS x"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": ""
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "title": "Score per evaluator and prompt_version",
+      "description": "Offline: mean of the latest run per prompt_version. Online: 15 min window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "llmops_eval_score{service=\"$service\",env=\"$env\"}",
+          "legendFormat": "{{evaluator}} @ {{prompt_version}} ({{mode}})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "title": "Pass rate per evaluator and prompt_version",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "llmops_eval_pass_rate{service=\"$service\",env=\"$env\"}",
+          "legendFormat": "{{evaluator}} @ {{prompt_version}} ({{mode}})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "timeseries",
+      "title": "Score trend per run (offline)",
+      "description": "One point per run: mean score per evaluator @ prompt_version.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH per_run AS (SELECT r.run_id, r.prompt_version, r.git_sha, r.mode, r.started_at, s.evaluator, avg(s.value) AS mean, avg(CASE WHEN s.passed THEN 1.0 ELSE 0.0 END) AS pass_rate, count(*) AS n FROM eval_runs r JOIN eval_scores s ON s.run_id = r.run_id WHERE r.service = '$service' AND r.env = '$env' AND $__timeFilter(r.started_at) GROUP BY 1, 2, 3, 4, 5, 6) SELECT started_at AS \"time\", evaluator || ' @ ' || prompt_version AS metric, mean FROM per_run WHERE mode = 'offline' ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 7
+    },
+    {
+      "type": "table",
+      "title": "Regressions vs previous run",
+      "description": "Consecutive offline runs of this service/env, per evaluator.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH per_run AS (SELECT r.run_id, r.prompt_version, r.git_sha, r.mode, r.started_at, s.evaluator, avg(s.value) AS mean, avg(CASE WHEN s.passed THEN 1.0 ELSE 0.0 END) AS pass_rate, count(*) AS n FROM eval_runs r JOIN eval_scores s ON s.run_id = r.run_id WHERE r.service = '$service' AND r.env = '$env' AND $__timeFilter(r.started_at) GROUP BY 1, 2, 3, 4, 5, 6), ranked AS (SELECT *, lag(mean) OVER w AS prev_mean, lag(prompt_version) OVER w AS prev_version FROM per_run WHERE mode = 'offline' WINDOW w AS (PARTITION BY evaluator ORDER BY started_at)) SELECT started_at AS \"time\", evaluator, prev_version AS baseline_version, prompt_version, round(prev_mean::numeric, 3) AS baseline, round(mean::numeric, 3) AS score, round((mean - prev_mean)::numeric, 3) AS delta, run_id FROM ranked WHERE prev_mean - mean > $threshold ORDER BY started_at DESC, delta LIMIT 50"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": ""
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 8
+    },
+    {
+      "type": "table",
+      "title": "Worst cases (failed scores)",
+      "description": "Click a trace_id for the case's spans, LLM and judge calls.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT s.ts AS \"time\", r.prompt_version, s.evaluator, s.case_id, round(s.value::numeric, 3) AS value, s.reason, s.trace_id FROM eval_scores s JOIN eval_runs r ON r.run_id = s.run_id WHERE r.service = '$service' AND r.env = '$env' AND $__timeFilter(s.ts) AND NOT s.passed ORDER BY s.value, s.ts DESC LIMIT 50"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": ""
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open trace",
+                    "url": "${traceui}/ui/traces/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "id": 9
+    },
+    {
+      "type": "table",
+      "title": "Runs",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH per_run AS (SELECT r.run_id, r.prompt_version, r.git_sha, r.mode, r.started_at, s.evaluator, avg(s.value) AS mean, avg(CASE WHEN s.passed THEN 1.0 ELSE 0.0 END) AS pass_rate, count(*) AS n FROM eval_runs r JOIN eval_scores s ON s.run_id = r.run_id WHERE r.service = '$service' AND r.env = '$env' AND $__timeFilter(r.started_at) GROUP BY 1, 2, 3, 4, 5, 6) SELECT started_at AS \"time\", run_id, prompt_version, mode, left(git_sha, 12) AS git_sha, max(n) AS cases, round(avg(mean)::numeric, 3) AS mean_score, round(avg(pass_rate)::numeric, 3) AS pass_rate FROM per_run GROUP BY 1, 2, 3, 4, 5 ORDER BY 1 DESC LIMIT 50"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": ""
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 10
+    }
+  ]
+}

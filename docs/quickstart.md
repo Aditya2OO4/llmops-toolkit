@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 9 (LLM-judge + retrieval evals, regression gate). The Evals dashboard arrives next.
+Status: Phase 10 (Evals dashboard). The `llmops init/doctor/demo` CLI arrives next.
 
 ```bash
 python -m venv .venv
@@ -179,3 +179,22 @@ recent earlier run). The gate fails (exit 3) when any evaluator's mean drops by 
 `--threshold` (default 0.05, env `LLMOPS_EVAL_THRESHOLD`). Evaluators present on only one side are
 shown but never fail it. In CI, commit a baseline results JSON and pass its path. The failing run's
 scores are still saved and sent, so the dashboard shows the drop.
+
+## Evals dashboard (Phase 10)
+Grafana **LLMOps / Evals** (same `service` / `env` dropdowns, plus a **Regression threshold** box,
+default 0.05):
+
+| panel | source | shows |
+|---|---|---|
+| Latest offline score / Pass rate | Prometheus | mean over evaluators of the latest run per prompt_version |
+| Eval runs / Regressions | Postgres | runs in the time range; evaluator drops beyond the threshold |
+| Score / pass rate per evaluator and prompt_version | Prometheus `llmops_eval_score`, `llmops_eval_pass_rate` | one line per `evaluator @ prompt_version (mode)` |
+| Score trend per run (offline) | Postgres | one point per run - the full history (Prometheus keeps only the latest run per version) |
+| Regressions vs previous run | Postgres | per evaluator, each run's mean vs the previous offline run of the service/env |
+| Worst cases (failed scores) | Postgres | lowest failed scores with reason; click `trace_id` for the case's trace |
+| Runs | Postgres | run_id, prompt_version, git sha, cases, mean score, pass rate |
+
+Try it: run the example dataset with `-p v1`, then `-p bad-v1`, and open the dashboard. The
+regressions table compares consecutive runs per evaluator within one service/env, so give each
+dataset its own `service` if you evaluate several.
+
