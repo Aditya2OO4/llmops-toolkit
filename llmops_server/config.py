@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,3 +14,6 @@ class ServerSettings(BaseSettings):
     api_key: str = ""  # empty means every ingest request is rejected (401)
     writer_queue_max: int = 50_000
     loki_queue_max: int = 20_000
+    retention_spans_days: float = Field(default=7, gt=0)  # spans older than this are deleted
+    retention_days: float = Field(default=90, gt=0)  # llm_calls, tasks, eval rows
+    retention_interval_s: float = Field(default=86_400, ge=0)  # 0 disables the in-server job

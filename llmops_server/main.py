@@ -16,6 +16,7 @@ from llmops_server.db import DbWriter, make_engine, migrate
 from llmops_server.ingest import router as ingest_router
 from llmops_server.loki import LokiClient
 from llmops_server.registry import REGISTRY
+from llmops_server.retention import RetentionJob
 from llmops_server.services import ServiceTracker
 from llmops_server.services import router as services_router
 from llmops_server.ui import router as ui_router
@@ -39,9 +40,14 @@ def create_app(
         app.state.loki = LokiClient(cfg.loki_url, max_queue=cfg.loki_queue_max, client=client)
         app.state.writer.start()
         app.state.loki.start()
+        retention = RetentionJob(
+            engine, cfg.retention_spans_days, cfg.retention_days, cfg.retention_interval_s
+        )
+        retention.start()
         try:
             yield
         finally:
+            retention.stop()
             app.state.loki.stop()
             app.state.writer.stop()
             engine.dispose()

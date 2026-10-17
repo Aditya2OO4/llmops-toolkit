@@ -104,3 +104,36 @@ jobs:
       - name: Stop stack
         if: ${{ always() }}
         run: llmops down -v
+
+  prod:
+    # Phase 14: the production compose (Caddy TLS, private Postgres/Prometheus/Loki, alert rules).
+    if: ${{ needs.detect.outputs.has_compose == 'true' }}
+    needs: [detect, unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install httpx
+      - name: Use CI production values
+        run: cp .env.prod.ci .env.prod
+      - name: Start production stack
+        run: docker compose --env-file .env.prod -f docker/docker-compose.prod.yml up -d --build --wait --wait-timeout 180
+      - name: Production checks
+        run: python scripts/ci_prod_check.py
+      - name: Dump logs on failure
+        if: ${{ failure() }}
+        run: docker compose --env-file .env.prod -f docker/docker-compose.prod.yml logs --no-color > prod-logs.txt
+      - name: Upload logs on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-logs
+          path: prod-logs.txt
+      - name: Stop stack
+        if: ${{ always() }}
+        run: docker compose --env-file .env.prod -f docker/docker-compose.prod.yml down -v

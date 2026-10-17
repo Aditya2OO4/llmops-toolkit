@@ -130,7 +130,10 @@ def client(tmp_path, loki_calls):
         return httpx.Response(204)
 
     settings = ServerSettings(
-        db_url=f"sqlite:///{tmp_path / 'test.db'}", loki_url="http://loki.test", api_key=API_KEY
+        db_url=f"sqlite:///{tmp_path / 'test.db'}",
+        loki_url="http://loki.test",
+        api_key=API_KEY,
+        retention_interval_s=0,  # tests use 2025 timestamps; retention tested on its own
     )
     app = create_app(settings, loki_transport=httpx.MockTransport(handler))
     with TestClient(app) as c:

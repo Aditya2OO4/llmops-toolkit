@@ -1,0 +1,55 @@
+# llmops-toolkit alert rules (Prometheus). Loaded by the dev and the prod stack.
+# Thresholds are starting points: edit the numbers here, then reload Prometheus
+# (`docker compose ... restart prometheus`). Routing (email, Slack, ...) is done by an
+# Alertmanager or by Grafana alerting on top of these rules - see docs/prod-deploy.md.
+groups:
+  - name: llmops
+    rules:
+      - alert: LlmopsHighErrorRate
+        # more than 5% of requests are 5xx, with at least some traffic (0.1 req/s)
+        expr: |
+          (
+            sum by (service, env) (rate(http_requests_total{status_class="5xx"}[5m]))
+            /
+            sum by (service, env) (rate(http_requests_total[5m]))
+          ) > 0.05
+          and sum by (service, env) (rate(http_requests_total[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $labels.service }} ({{ $labels.env }}): {{ $value | humanizePercentage }} of requests fail"
+          description: Open LLMOps / Logs & Traces for the recent error spans.
+
+      - alert: LlmopsLlmCostSpike
+        # last hour costs more than 3x the hourly average of the last day, and more than $1
+        expr: |
+          sum by (service, env) (increase(llm_cost_usd_total[1h]))
+            > 3 * sum by (service, env) (increase(llm_cost_usd_total[1d])) / 24
+          and sum by (service, env) (increase(llm_cost_usd_total[1h])) > 1
+        for: 15m
+        labels:
+          severity: warn
+        annotations:
+          summary: "{{ $labels.service }} ({{ $labels.env }}): LLM spend ${{ $value | printf \"%.2f\" }} in the last hour"
+          description: Check LLMOps / LLM (cost by model and by prompt_version).
+
+      - alert: LlmopsEvalScoreDrop
+        # live (online) eval mean is 20% below its level over the previous day
+        expr: |
+          avg by (service, env, evaluator) (avg_over_time(llmops_eval_score{mode="online"}[30m]))
+            < 0.8 * avg by (service, env, evaluator) (avg_over_time(llmops_eval_score{mode="online"}[1d] offset 30m))
+        for: 15m
+        labels:
+          severity: warn
+        annotations:
+          summary: "{{ $labels.service }} ({{ $labels.env }}): online {{ $labels.evaluator }} score dropped to {{ $value | printf \"%.2f\" }}"
+          description: Compare prompt versions in LLMOps / Evals; worst cases link to their traces.
+
+      - alert: LlmopsIngestDown
+        expr: up{job="llmops-server"} == 0
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: llmops ingest server is down (apps keep running; their events are dropped)

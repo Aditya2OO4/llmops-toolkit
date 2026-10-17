@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 13 built, awaiting CI + owner approval (owner said go 2026-10-17). Only the owner's "go" starts a phase.
+Current phase: 14 built, awaiting CI + owner approval (owner said go 2026-10-17). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -17,19 +17,19 @@ Current phase: 13 built, awaiting CI + owner approval (owner said go 2026-10-17)
 | 10 Eval -> dashboard | done | CI green on 8ac13ed; owner confirmed |
 | 11 CLI | done | CI green on 7e27e0b (unit, stack, cli); owner confirmed |
 | 12 Online eval | done | CI green on 3eb9207; owner confirmed |
-| 13 Prove generality | in progress | see sub-steps below |
-| 14 Prod story | todo | |
+| 13 Prove generality | done | CI green on b204efc; owner confirmed (example services, not the real repos) |
+| 14 Prod story | in progress | see sub-steps below |
 | 15 Polish | todo | |
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
-## Phase 13 sub-steps
-- [x] examples/jobboard (FastAPI + SQLite + LLM) and examples/research_agent (async script, calls jobboard)
-- [x] opt-in trace propagation for httpx (LLMOPS_PROPAGATE_HOSTS)
-- [x] unit tests
-- [x] scripts/ci_phase13.py (both in /v1/services + Prometheus, distinct labels, no server restart, one cross-service trace)
-- [x] docs
-- [ ] CI green on the final phase-13 commit + owner approval (local stack run skipped: 0.2 GB free RAM)
+## Phase 14 sub-steps
+- [x] alert rules (error spike, cost spike, score drop, server down), loaded in dev + prod
+- [x] retention job (server thread + `python -m llmops_server.retention --once`)
+- [x] Caddy (TLS, public paths only), docker-compose.prod.yml, prod Loki config, .env.prod.example
+- [x] unit tests (retention, compose/Caddy/rules lint)
+- [x] ci.yml `prod` job + scripts/ci_prod_check.py; docs/prod-deploy.md
+- [ ] CI green on the final phase-14 commit + owner approval
 
 ## Resume notes (checkpoint 2026-10-16, end of session)
 - State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.

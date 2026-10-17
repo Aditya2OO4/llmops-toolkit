@@ -98,6 +98,7 @@ services:
     image: prom/prometheus:v2.54.1
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - promdata:/prometheus
     ports: ["127.0.0.1:${LLMOPS_PROMETHEUS_PORT:-9090}:9090"]
     depends_on:

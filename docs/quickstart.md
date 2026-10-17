@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 13 (two independent services on one stack). Next: the production setup.
+Status: Phase 14 (production setup: docs/prod-deploy.md). Next: polish and packaging.
 
 Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
 
@@ -262,4 +262,10 @@ LLMOPS_PROPAGATE_HOSTS=jobboard,api.internal:8080   # host or host:port, comma-s
 ```
 Calls to those hosts carry `x-llmops-trace`, and the called service (with `instrument_fastapi`)
 continues the trace. The trace page then shows both services' spans in one waterfall.
+
+## Production (Phase 14)
+See [prod-deploy.md](prod-deploy.md): `docker/docker-compose.prod.yml` with Caddy (automatic
+HTTPS, only the SDK endpoints public), Grafana and the trace page on loopback (SSH tunnel),
+no host ports for Postgres/Prometheus/Loki, alert rules (`docker/prometheus/alerts.yml`, also
+loaded by the dev stack) and data retention (`python -m llmops_server.retention --once`).
 
