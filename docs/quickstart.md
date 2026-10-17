@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 12 (online eval). Next: proving it on two independent services.
+Status: Phase 13 (two independent services on one stack). Next: the production setup.
 
 Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
 
@@ -241,4 +241,25 @@ LLMOps / Evals lines with `(online)` (15-minute rolling mean), and the Runs tabl
   scoring, so the judge's CPU work does not slow requests. CI measures the added request latency
   with sample=1.0 against sample=0 (interleaved requests): about 0 ms.
 - `llmops demo` runs the demo app with `LLMOPS_ONLINE_EVAL_SAMPLE=1.0` and the fake judge.
+
+## Several services on one stack (Phase 13)
+Nothing in the stack is per-service: point any number of apps at the same `LLMOPS_URL` with
+different `LLMOPS_SERVICE` names and they show up as separate entries in every dashboard's
+**Service** dropdown and in `llmops doctor`. Two independent examples prove it in CI:
+
+| example | kind | instrumented with |
+|---|---|---|
+| `examples/jobboard/app.py` | FastAPI + SQLite (SQLAlchemy) + LLM `/match` | `init()`, `instrument_fastapi`, `track_llm` |
+| `examples/research_agent/agent.py` | plain asyncio script, no web framework, calls jobboard | `init()`, `span`, `track_llm` on an async stream |
+
+Both read their service name only from `LLMOPS_SERVICE`.
+
+### One trace across services
+By default the SDK never adds its trace header to outgoing httpx requests, so trace ids don't
+leak to LLM providers or other third parties. List your own services to opt in:
+```bash
+LLMOPS_PROPAGATE_HOSTS=jobboard,api.internal:8080   # host or host:port, comma-separated
+```
+Calls to those hosts carry `x-llmops-trace`, and the called service (with `instrument_fastapi`)
+continues the trace. The trace page then shows both services' spans in one waterfall.
 

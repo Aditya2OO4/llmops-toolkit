@@ -81,6 +81,7 @@ class LeafSpan:
         self.kind = kind
         self.trace_id, self.parent_id = context.current()
         self.active = self.trace_id is not None and _runtime.get() is not None
+        self.span_id = context.new_span_id() if self.active else ""  # known up front: propagation
         self._start_ts = time.time()
         self._t0 = time.perf_counter()
 
@@ -93,7 +94,7 @@ class LeafSpan:
                 {
                     "type": "span",
                     "trace_id": self.trace_id,
-                    "span_id": context.new_span_id(),
+                    "span_id": self.span_id,
                     "parent_id": self.parent_id,
                     "name": str(name)[:200] or "span",
                     "kind": self.kind,

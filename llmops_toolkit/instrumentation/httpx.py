@@ -1,7 +1,9 @@
 """Outgoing httpx calls become `http_client` leaf spans (only inside an active trace).
 
-The SDK's own ingest requests are skipped. We do not inject the trace header into outgoing
-requests: that would leak trace ids to third-party APIs (LLM providers etc.).
+The SDK's own ingest requests are skipped. The trace header is injected ONLY for hosts listed
+in LLMOPS_PROPAGATE_HOSTS (your own services, e.g. "jobboard,api.internal:8080"), so trace ids
+never leak to third-party APIs (LLM providers etc.). The called service, if instrumented,
+continues the trace with the client span as parent.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from typing import Any
 
 import httpx
 
+from llmops_toolkit import context
 from llmops_toolkit.spans import LeafSpan
 
 _patched = False
@@ -18,6 +21,28 @@ _patched = False
 
 def _is_sdk_request(request: httpx.Request) -> bool:
     return "x-llmops-sdk" in request.headers
+
+
+_hosts_cache: tuple[str, frozenset[str]] = ("", frozenset())
+
+
+def _propagate(leaf: LeafSpan, request: httpx.Request) -> None:
+    """Add the trace header if the target host (or host:port) is opted in. Never raises."""
+    global _hosts_cache
+    try:
+        from llmops_toolkit import get_settings
+
+        raw = get_settings().propagate_hosts
+        if not raw:
+            return
+        if raw != _hosts_cache[0]:
+            _hosts_cache = (raw, frozenset(h.strip().lower() for h in raw.split(",") if h.strip()))
+        url = request.url
+        host = (url.host or "").lower()
+        if host in _hosts_cache[1] or f"{host}:{url.port}" in _hosts_cache[1]:
+            request.headers[context.HEADER] = f"{leaf.trace_id}-{leaf.span_id}"
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _end(
@@ -49,6 +74,7 @@ def instrument() -> None:
         leaf = LeafSpan("http_client")
         if not leaf.active or _is_sdk_request(request):
             return sync_send(self, request, *args, **kwargs)
+        _propagate(leaf, request)
         try:
             response = sync_send(self, request, *args, **kwargs)
         except BaseException as exc:
@@ -62,6 +88,7 @@ def instrument() -> None:
         leaf = LeafSpan("http_client")
         if not leaf.active or _is_sdk_request(request):
             return await async_send(self, request, *args, **kwargs)
+        _propagate(leaf, request)
         try:
             response = await async_send(self, request, *args, **kwargs)
         except BaseException as exc:

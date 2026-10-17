@@ -100,6 +100,11 @@ Format: `date - phase - decision - reason`
 - 2026-10-17 - 12 - Judge HTTP: one reused httpx.Client per process (was httpx.post = a new client + TLS context per call, ~13 ms CPU each). Matters for online eval and speeds up offline runs.
 - 2026-10-17 - 12 - Refactor: stream proxies moved from instrumentation/llm.py (was 326 lines, over the 300-line rule) to instrumentation/llm_stream.py. No behaviour change.
 - 2026-10-17 - 12 - `llmops demo` turns online eval on (sample 1.0, fake judge) so the Evals dashboard shows online lines too.
+- 2026-10-17 - 13 - Owner approved Phase 12 (CI green on 3eb9207).
+- 2026-10-17 - 13 - The owner's two real projects are not available to the agent (scanning folders outside the repo was denied), so Phase 13 uses PHASES' fallback: two independent example services, `examples/jobboard` (FastAPI + SQLite + LLM) and `examples/research_agent` (asyncio script without a web framework, async streaming LLM). Both use only the public API and take their name from LLMOPS_SERVICE; a unit test enforces the public-API-only rule. Wiring the real repos stays open if the owner provides access.
+- 2026-10-17 - 13 - Revisited the Phase 5 decision on outgoing trace headers: opt-in `LLMOPS_PROPAGATE_HOSTS` (host or host:port list). Only listed hosts get `x-llmops-trace` (trace id + the http_client span id as parent); default empty, so nothing leaks to third parties. LeafSpan now picks its span id at creation so the header can name it.
+- 2026-10-17 - 13 - "No infra change" is checked in CI as: same ingest server process before and after (`/v1/services` `since` unchanged), no compose/config edits between the services, and both visible as distinct `service` labels in Prometheus and in Grafana's dropdown.
+- 2026-10-17 - 13 - Local stack run skipped: the dev machine had 0.2 GB free RAM (other Docker projects running) and Claude Code had already killed a stack run for low memory in Phase 12. Unit tests ran locally; the stack checks are verified by CI only.
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.

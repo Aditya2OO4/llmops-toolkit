@@ -25,3 +25,4 @@ class Settings(BaseSettings):
     auto_instrument: bool = True  # patch httpx / SQLAlchemy when installed
     queue_poll_interval: float = Field(default=8.0, gt=0)  # seconds; 8+1 flush+5 scrape <= 15 (FR3)
     queue_max: int = Field(default=10_000, ge=1)  # event buffer cap; oldest dropped when full
+    propagate_hosts: str = ""  # comma-separated host[:port] that get the trace header (httpx)

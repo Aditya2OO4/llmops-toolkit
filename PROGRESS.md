@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 12 built, awaiting CI + owner approval (owner said go 2026-10-17). Only the owner's "go" starts a phase.
+Current phase: 13 built, awaiting CI + owner approval (owner said go 2026-10-17). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -16,21 +16,20 @@ Current phase: 12 built, awaiting CI + owner approval (owner said go 2026-10-17)
 | 9 Judge + RAG evals + gate | done | CI green on 24d5215; owner confirmed |
 | 10 Eval -> dashboard | done | CI green on 8ac13ed; owner confirmed |
 | 11 CLI | done | CI green on 7e27e0b (unit, stack, cli); owner confirmed |
-| 12 Online eval | in progress | see sub-steps below |
-| 13 Prove generality | todo | |
+| 12 Online eval | done | CI green on 3eb9207; owner confirmed |
+| 13 Prove generality | in progress | see sub-steps below |
 | 14 Prod story | todo | |
 | 15 Polish | todo | |
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
-## Phase 12 sub-steps
-- [x] llmops_toolkit/online.py (sampler, bounded queue, worker thread, no recursion, fork/exit safe)
-- [x] track_llm hooks (sync, async, streams); settings LLMOPS_ONLINE_EVAL_EVALUATORS / _QUEUE_MAX
-- [x] unit tests (off-path latency, trace linkage, no recursion, overflow)
-- [x] scripts/ci_phase12.py (online scores tied to traces; interleaved latency test < 5 ms or < 3%)
-- [x] docs, `llmops demo` enables online eval
-- [x] local: full stack check green on an earlier phase-12 version (116 OK); phase-12 checks re-run 3x after the fixes (all OK). The final full local re-run was killed by low memory, so CI is the full check.
-- [ ] CI green on the final phase-12 commit + owner approval
+## Phase 13 sub-steps
+- [x] examples/jobboard (FastAPI + SQLite + LLM) and examples/research_agent (async script, calls jobboard)
+- [x] opt-in trace propagation for httpx (LLMOPS_PROPAGATE_HOSTS)
+- [x] unit tests
+- [x] scripts/ci_phase13.py (both in /v1/services + Prometheus, distinct labels, no server restart, one cross-service trace)
+- [x] docs
+- [ ] CI green on the final phase-13 commit + owner approval (local stack run skipped: 0.2 GB free RAM)
 
 ## Resume notes (checkpoint 2026-10-16, end of session)
 - State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.
