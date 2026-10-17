@@ -1,31 +1,50 @@
 # Quickstart
 
-Status: Phase 10 (Evals dashboard). The `llmops init/doctor/demo` CLI arrives next.
+Status: Phase 11 (CLI). Online eval (sampled live scoring) arrives next.
 
+Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
+
+## Three commands to a populated dashboard (needs Docker)
 ```bash
-python -m venv .venv
-pip install -e ".[dev,cli,server,eval]"
-llmops version
+python -m venv .venv && pip install -e ".[dev,cli,server,eval]"
+llmops up        # first run writes .env with random passwords + API key, then starts the stack
+llmops demo      # demo app + traffic + example evals; prints dashboard links
+llmops doctor    # server reachable, key accepted, events arriving
 ```
+Grafana: http://127.0.0.1:3000 (user `admin`, password `LLMOPS_GRAFANA_ADMIN_PASSWORD` in `.env`).
+Ingest server: http://127.0.0.1:8765. `llmops down` stops it (`-v` deletes data). If a host port is
+taken, set `LLMOPS_POSTGRES_PORT`, `LLMOPS_GRAFANA_PORT`, `LLMOPS_SERVER_PORT`,
+`LLMOPS_PROMETHEUS_PORT` or `LLMOPS_LOKI_PORT` in `.env` (see `.env.example` for all settings).
+
+## Add it to your app
+```bash
+llmops init path/to/your/project
+```
+It scans the project (dependency files and `.py` sources, skipping virtualenvs) for FastAPI, Celery
+and OpenAI / Groq / Anthropic / Gemini SDKs, finds `app = FastAPI()` / `Celery()` lines, and
+prints the lines to add plus the env vars (with the API key from `.env`). It writes nothing:
 
 ```python
 import llmops_toolkit as lo
 
-lo.init(service="my-app", env="local")  # never raises; reads LLMOPS_* env vars
+lo.init(service="my-app")        # never raises; reads LLMOPS_* env vars
+lo.instrument_fastapi(app)
 ```
+Then run the app, send a request, and `llmops doctor --service my-app`.
 
-Copy `.env.example` to `.env` and adjust. All configuration is via `LLMOPS_*` env vars.
+## CLI reference
+| command | does | exit codes |
+|---|---|---|
+| `llmops up [--demo]` | start the stack (`--demo` adds Redis, Celery worker, fake LLM); creates `.env` if missing | compose's |
+| `llmops down [-v]` | stop it (`-v` also deletes data) | compose's |
+| `llmops init [PATH] [--service]` | detect frameworks, print snippet + env | 0, 1 bad path |
+| `llmops doctor [--service] [--max-age]` | config, server, API key, events per service/env (via `GET /v1/services`), Prometheus/Grafana for a local server | 0 ok (warnings allowed), 1 a check failed |
+| `llmops demo [--rounds] [--no-up] [--no-evals]` | demo app + traffic + v1/bad-v1 evals | 0, 1 something unexpected |
+| `llmops eval run` / `compare` | see below | 0, 1, 2, 3 |
+| `llmops version` | installed version | 0 |
 
-## Start the local stack (needs Docker)
-```bash
-cp .env.example .env        # set LLMOPS_POSTGRES_PASSWORD and LLMOPS_GRAFANA_ADMIN_PASSWORD
-llmops up                   # Postgres, Prometheus, Loki, Grafana, ingest server
-python scripts/ci_stack_check.py   # verifies every service and datasource
-llmops down                 # add -v to delete data
-```
-Grafana: http://127.0.0.1:3000 (user `admin`). Ingest server: http://127.0.0.1:8765.
-If a host port is taken, set `LLMOPS_POSTGRES_PORT`, `LLMOPS_GRAFANA_PORT`, `LLMOPS_SERVER_PORT`,
-`LLMOPS_PROMETHEUS_PORT` or `LLMOPS_LOKI_PORT` in `.env`.
+`llmops up/down/demo` use `docker/docker-compose.yml` of the checkout (or `LLMOPS_COMPOSE_FILE`).
+`GET /v1/services` (API key required) lists service/env pairs seen since the server started.
 
 ## Send an event (Phase 2)
 ```bash

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import uuid
 
 import httpx
@@ -96,7 +97,10 @@ def make_events(service: str) -> list[dict]:
 
 @pytest.fixture(autouse=True)
 def _sdk_clean():
+    environ = dict(os.environ)  # CLI commands load .env into os.environ; undo that
     yield
+    os.environ.clear()
+    os.environ.update(environ)
     from llmops_toolkit import _runtime
 
     _runtime.shutdown(0.5)

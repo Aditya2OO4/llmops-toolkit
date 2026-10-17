@@ -1,24 +1,21 @@
-"""llmops CLI entry point."""
+"""llmops CLI entry point: up, down, init, doctor, demo, eval run|compare, version."""
 
 from __future__ import annotations
-
-import subprocess
-from pathlib import Path
 
 import typer
 
 import llmops_toolkit
+from cli import stack
+from cli.demo import demo
+from cli.doctor import doctor
 from cli.eval_cmd import eval_app
+from cli.init_cmd import init
 
 app = typer.Typer(help="llmops-toolkit: monitoring and evaluation for LLM backends.")
 app.add_typer(eval_app, name="eval")
-
-
-def _compose_cmd(*args: str) -> list[str]:
-    cmd = ["docker", "compose"]
-    if Path(".env").exists():
-        cmd += ["--env-file", ".env"]
-    return [*cmd, "-f", "docker/docker-compose.yml", *args]
+app.command()(init)
+app.command()(doctor)
+app.command()(demo)
 
 
 @app.callback()
@@ -34,21 +31,19 @@ def version() -> None:
 
 @app.command()
 def up(
-    demo: bool = typer.Option(False, "--demo", help="Also start Redis + demo Celery worker."),
+    demo: bool = typer.Option(False, "--demo", help="Also start Redis, Celery worker, fake LLM."),
 ) -> None:
-    """Start the local stack (Postgres, Prometheus, Loki, Grafana, ingest server)."""
-    profile = ["--profile", "demo"] if demo else []
-    code = subprocess.call(
-        _compose_cmd(*profile, "up", "-d", "--build", "--wait", "--wait-timeout", "180")
-    )
-    raise typer.Exit(code)
+    """Start the local stack (Postgres, Prometheus, Loki, Grafana, ingest server).
+
+    Creates `.env` with random passwords and API key on first run.
+    """
+    raise typer.Exit(stack.up(demo=demo))
 
 
 @app.command()
 def down(volumes: bool = typer.Option(False, "--volumes", "-v", help="Also delete data.")) -> None:
     """Stop the local stack."""
-    args = ["--profile", "demo", "down", *(["-v"] if volumes else [])]
-    raise typer.Exit(subprocess.call(_compose_cmd(*args)))
+    raise typer.Exit(stack.down(volumes))
 
 
 if __name__ == "__main__":

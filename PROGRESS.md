@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 10 in progress (owner said go 2026-10-17). Only the owner's "go" starts a phase.
+Current phase: 11 in progress (owner said go 2026-10-17). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -14,8 +14,8 @@ Current phase: 10 in progress (owner said go 2026-10-17). Only the owner's "go" 
 | 7 Trace page | done | CI green on ea6a540; owner confirmed |
 | 8 Eval core | done | CI green on 617cbae; owner confirmed |
 | 9 Judge + RAG evals + gate | done | CI green on 24d5215; owner confirmed |
-| 10 Eval -> dashboard | in progress | see sub-steps below |
-| 11 CLI | todo | |
+| 10 Eval -> dashboard | done | CI green on 8ac13ed; owner confirmed |
+| 11 CLI | in progress | see sub-steps below |
 | 12 Online eval | todo | |
 | 13 Prove generality | todo | |
 | 14 Prod story | todo | |
@@ -23,12 +23,12 @@ Current phase: 10 in progress (owner said go 2026-10-17). Only the owner's "go" 
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
-## Phase 10 sub-steps
-- [x] scripts/gen_evals_dashboard.py -> docker/grafana/dashboards/evals.json
-- [x] unit tests (committed JSON == generator, panel sanity)
-- [x] scripts/ci_phase10.py (both prompt_version series in Prometheus, dashboard loads, every panel query runs)
-- [x] docs, local stack check green (all phases 1-10, 2026-10-17)
-- [ ] CI green on the final phase-10 commit + owner approval
+## Phase 11 sub-steps
+- [ ] server GET /v1/services (auth, in-memory since start)
+- [ ] CLI: .env bootstrap in `up`, compose file lookup, `init`, `doctor`, `demo`
+- [ ] unit tests
+- [ ] ci.yml `cli` job (clean checkout: up --demo, demo, doctor, dashboard query) + scripts/ci_phase11.py
+- [ ] docs, local checks, CI green on the final phase-11 commit
 
 ## Resume notes (checkpoint 2026-10-16, end of session)
 - State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.

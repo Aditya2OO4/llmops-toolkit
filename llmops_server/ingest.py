@@ -80,6 +80,7 @@ async def ingest(request: Request) -> JSONResponse:
             if len(errors) < MAX_ERRORS_REPORTED:
                 errors.append({"index": index, "reason": exc.detail})
     route(accepted, state.writer, state.loki)
+    state.services.record(accepted)
     return JSONResponse(
         status_code=202,
         content={

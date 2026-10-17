@@ -1,8 +1,9 @@
-"""llmops ingest server: POST /v1/ingest, /healthz, /metrics."""
+"""llmops ingest server: POST /v1/ingest, GET /v1/services, /healthz, /metrics, /ui."""
 
 from __future__ import annotations
 
 import logging
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -15,6 +16,8 @@ from llmops_server.db import DbWriter, make_engine, migrate
 from llmops_server.ingest import router as ingest_router
 from llmops_server.loki import LokiClient
 from llmops_server.registry import REGISTRY
+from llmops_server.services import ServiceTracker
+from llmops_server.services import router as services_router
 from llmops_server.ui import router as ui_router
 
 log = logging.getLogger("llmops_server")
@@ -45,7 +48,10 @@ def create_app(
 
     app = FastAPI(title="llmops-server", lifespan=lifespan)
     app.state.settings = settings or ServerSettings()
+    app.state.services = ServiceTracker()
+    app.state.started_at = time.time()
     app.include_router(ingest_router)
+    app.include_router(services_router)
     app.include_router(ui_router)
 
     @app.get("/healthz")

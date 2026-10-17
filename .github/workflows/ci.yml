@@ -67,3 +67,40 @@ jobs:
       - name: Stop stack
         if: ${{ always() }}
         run: docker compose --env-file .env -f docker/docker-compose.yml --profile demo down -v
+
+  cli:
+    # Phase 11: a clean checkout (no .env, no .env.ci) to a populated dashboard with the CLI only.
+    if: ${{ needs.detect.outputs.has_compose == 'true' }}
+    needs: [detect, unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,cli,server,eval]"
+      - name: Clean checkout has no .env
+        run: test ! -f .env
+      - name: llmops up
+        run: llmops up
+      - name: llmops demo
+        run: llmops demo
+      - name: llmops doctor
+        run: llmops doctor --service demo
+      - name: Dashboards populated
+        run: python scripts/ci_cli_check.py
+      - name: Dump logs on failure
+        if: ${{ failure() }}
+        run: docker compose --env-file .env -f docker/docker-compose.yml --profile demo logs --no-color > cli-stack-logs.txt
+      - name: Upload logs on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-stack-logs
+          path: cli-stack-logs.txt
+      - name: Stop stack
+        if: ${{ always() }}
+        run: llmops down -v
