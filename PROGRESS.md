@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 8 done; next is Phase 9 (waits for the owner's "go"). Only the owner's "go" starts a phase.
+Current phase: 9 in progress (owner said go 2026-10-17). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -13,7 +13,7 @@ Current phase: 8 done; next is Phase 9 (waits for the owner's "go"). Only the ow
 | 6 LLM layer | done | CI green on 3955528; owner confirmed |
 | 7 Trace page | done | CI green on ea6a540; owner confirmed |
 | 8 Eval core | done | CI green on 617cbae; owner confirmed |
-| 9 Judge + RAG evals + gate | todo | |
+| 9 Judge + RAG evals + gate | in progress | see sub-steps below |
 | 10 Eval -> dashboard | todo | |
 | 11 CLI | todo | |
 | 12 Online eval | todo | |
@@ -22,6 +22,16 @@ Current phase: 8 done; next is Phase 9 (waits for the owner's "go"). Only the ow
 | 15 Polish | todo | |
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
+
+## Phase 9 sub-steps
+- [x] judge evaluators (faithfulness, relevance), JudgeSettings (LLMOPS_JUDGE_*), metadata on span + results JSON
+- [x] retrieval evaluators (recall_at_k, context_precision)
+- [x] compare module + `llmops eval compare` + `eval run --baseline/--threshold` (exit 3)
+- [x] fake LLM judge mode; demo pipeline returns retrieved/contexts; example dataset extended
+- [x] unit tests (judge, retrieval, compare, CLI gate, demo scenario offline)
+- [x] scripts/ci_phase9.py (gate passes on v1, FAILS on bad-v1, compare exit 3, judge metadata in Postgres)
+- [x] local stack check green (all phases 1-9, Docker Desktop, 2026-10-17)
+- [ ] CI green on the final phase-9 commit + owner approval
 
 ## Resume notes (checkpoint 2026-10-16, end of session)
 - State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.

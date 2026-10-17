@@ -1,7 +1,8 @@
 """Run a dataset: call the target per case inside a span, score it, emit `eval` events.
 
-Each case runs inside `eval <dataset>/<case>` so the scores share a trace_id with the spans
-and LLM calls the target produced (click from a score to the trace page).
+Each case (target call + scoring) runs inside `eval <dataset>/<case>` so the scores share a
+trace_id with the spans and LLM calls the target and the judge produced (click from a score to
+the trace page).
 """
 
 from __future__ import annotations
@@ -148,12 +149,13 @@ def run(
                 except Exception as exc:  # noqa: BLE001 - a failing case is a result, not a crash
                     error = f"{type(exc).__name__}: {exc}"
                 latency = time.perf_counter() - t0
-            cr = CaseResult(case.id, output, latency, error, sp.trace_id)
-            for spec in dataset.evaluators:
-                score = _score(spec.name, spec.params, case, output, latency, error)
-                if score is not None:
-                    cr.scores[spec.name] = score
-                    _emit(result, cr, spec.name, score)
+                cr = CaseResult(case.id, output, latency, error, sp.trace_id)
+                # scored inside the case span so judge calls land in the same trace
+                for spec in dataset.evaluators:
+                    score = _score(spec.name, spec.params, case, output, latency, error)
+                    if score is not None:
+                        cr.scores[spec.name] = score
+                        _emit(result, cr, spec.name, score)
             result.cases.append(cr)
             if on_case:
                 on_case(cr)

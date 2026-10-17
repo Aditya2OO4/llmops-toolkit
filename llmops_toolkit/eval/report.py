@@ -26,7 +26,13 @@ def to_dict(result: RunResult) -> dict[str, Any]:
                 "error": c.error,
                 "trace_id": c.trace_id,
                 "scores": {
-                    name: {"value": s.value, "passed": s.passed, "reason": s.reason, "raw": s.raw}
+                    name: {
+                        "value": s.value,
+                        "passed": s.passed,
+                        "reason": s.reason,
+                        "raw": s.raw,
+                        **({"meta": s.meta} if s.meta else {}),
+                    }
                     for name, s in c.scores.items()
                 },
             }
@@ -48,6 +54,26 @@ def to_markdown(result: RunResult, max_failures: int = 20) -> str:
     ]
     for name, s in result.summary().items():
         lines.append(f"| {name} | {s['mean']:.3f} | {s['pass_rate']:.0%} | {int(s['n'])} |")
+    judges = sorted(
+        {
+            (
+                m["judge.provider"],
+                m["judge.model"],
+                name,
+                m["judge.rubric_version"],
+                m["judge.prompt_hash"],
+            )
+            for c in result.cases
+            for name, sc in c.scores.items()
+            if (m := sc.meta) and "judge.model" in m
+        }
+    )
+    if judges:
+        lines += [
+            "",
+            "Judge: "
+            + "; ".join(f"`{n}` {p}/{m} rubric v{v} hash {h}" for p, m, n, v, h in judges),
+        ]
     failures = sorted(
         ((c, name, s) for c in result.cases for name, s in c.scores.items() if not s.passed),
         key=lambda item: item[2].value,

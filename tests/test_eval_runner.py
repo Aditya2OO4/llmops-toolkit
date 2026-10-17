@@ -81,7 +81,7 @@ def test_resolve_target_errors():
 
 def test_example_dataset_in_repo_is_valid():
     ds = ds_mod.load("evals/example/research_assistant.yaml")
-    assert ds.service == "demo" and len(ds.cases) >= 5 and len(ds.evaluators) == 6
+    assert ds.service == "demo" and len(ds.cases) >= 5 and len(ds.evaluators) == 10
 
 
 # ---- runner -----------------------------------------------------------------------------

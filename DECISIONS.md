@@ -66,6 +66,16 @@ Format: `date - phase - decision - reason`
 - 2026-10-16 - 8 - Results are also saved locally (`.llmops/evals/<dataset>/<run_id>.json|.md`, git-ignored) so Phase 9 `compare` has a baseline even offline. `llmops eval run` exits 2 if events could not be delivered (scores stay in the local file).
 - 2026-10-16 - 8 - "delta vs previous run" in the report is left to Phase 9 (`llmops eval compare`); Phase 8 report = per-evaluator means, pass rates, worst failures with trace ids.
 - 2026-10-16 - 8 - Demo eval target `examples/demo_app/pipeline.py` (retrieval + fake LLM + citations); prompt versions starting with "bad" are a deliberately degraded prompt for the Phase 9 gate.
+- 2026-10-17 - 9 - Judge metadata (provider, model, rubric version, rubric prompt hash) is stored WITHOUT an event-contract change: on a `judge <evaluator>` span in the case trace (`spans.attrs`, joinable to `eval_scores` by trace_id), in the results JSON (`meta`) and in the report. The prompt hash is sha256 of system prompt + rubric template (16 hex chars), so it changes whenever the judge prompt changes.
+- 2026-10-17 - 9 - Scoring now runs inside the case span (was after it) so judge spans and judge LLM calls share the case trace_id. `latency_s` still measures only the target.
+- 2026-10-17 - 9 - Judge config: `LLMOPS_JUDGE_PROVIDER/BASE_URL/MODEL/API_KEY/TIMEOUT_S/MAX_RETRIES`; default Groq (`https://api.groq.com/openai/v1`, llama-3.3-70b-versatile) as in ARCHITECTURE, key falls back to `<PROVIDER>_API_KEY` (e.g. GROQ_API_KEY) - shortest setup. The default URL is an overridable pydantic-settings default, not a hardcoded call. Temperature 0; JSON reply parsed with a digit fallback; 429/5xx retried twice.
+- 2026-10-17 - 9 - A judge that fails (unreachable, unparseable) scores 0 like any crashing evaluator, so the gate fails loudly instead of passing on missing data.
+- 2026-10-17 - 9 - Judge LLM calls are tracked with `prompt_version` = `judge-<rubric>-v<version>` (bounded set) so their cost is visible and separable in the LLM dashboard.
+- 2026-10-17 - 9 - Gate = any evaluator mean drops by MORE than `--threshold` (default 0.05, env LLMOPS_EVAL_THRESHOLD; equal is allowed). Evaluators present on one side only are reported, never fail. Exit 3 = regression (1 = bad input, 2 = undelivered scores; regression wins if both). Baselines come from local results JSON (path, run_id or `latest`); a server-side baseline lookup is not built.
+- 2026-10-17 - 9 - The CI gate runs inside scripts/ci_phase9.py (asserts exit == 3 and "GATE FAILED", not just != 0) plus a positive control (v1 vs v1 must exit 0), so a gate that always fails cannot pass CI.
+- 2026-10-17 - 9 - Fake LLM judge mode: models containing "judge" score 1 + 4 x word overlap (answer words in <context> for faithfulness, question words in the answer for relevance). Deterministic, no keys.
+- 2026-10-17 - 9 - Demo pipeline output adds `retrieved` (doc ids) and `contexts` (passages); the degraded `bad*` prompt still retrieves but ignores the context. Example case "Why does chunking matter?" became "What is chunking?" (the toy judge would penalise "matter"). The vector-db case marks "embedding" relevant too, so recall_at_k shows a real miss (mean 0.9).
+- 2026-10-17 - 9 - `helpfulness` (listed in ARCHITECTURE 5.7) is not built: PHASES (higher precedence) names only faithfulness and relevance.
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.
@@ -75,4 +85,5 @@ Format: `date - phase - decision - reason`
 (none open)
 
 ## Ideas (not in scope, do not build)
-(none yet)
+- Server-side baseline for `llmops eval compare` (latest run of a dataset/prompt_version from Postgres via an API) - useful when CI has no local results file.
+- `helpfulness` judge rubric and per-dataset custom rubrics.

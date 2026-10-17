@@ -1,5 +1,8 @@
 # Example offline eval for the demo pipeline (examples/demo_app/pipeline.py).
 # Run:  llmops eval run evals/example/research_assistant.yaml --prompt-version v1
+# Gate: llmops eval run evals/example/research_assistant.yaml -p bad-v1 --baseline latest
+#       (exit 3: the degraded prompt drops citations and grounding)
+# Judge evaluators call LLMOPS_JUDGE_BASE_URL / LLMOPS_JUDGE_MODEL (default Groq + GROQ_API_KEY).
 name: research_assistant
 service: demo
 target: examples.demo_app.pipeline:answer
@@ -18,23 +21,28 @@ evaluators:
       properties:
         answer: {type: string, minLength: 1}
         sources: {type: array, minItems: 1, items: {type: string}}
+  - faithfulness            # judge: answer supported by the retrieved contexts
+  - relevance               # judge: answer addresses the question
+  - {name: recall_at_k, k: 3}
+  - {name: context_precision, k: 3}
 
 cases:
   - id: rag
     input: {question: "What is RAG?"}
-    expect: {contains: ["retrieval", "generation"]}
+    expect: {contains: ["retrieval", "generation"], relevant: ["rag"]}
   - id: embedding
     input: {question: "What is an embedding?"}
-    expect: {contains: ["vector", "meaning"]}
+    expect: {contains: ["vector", "meaning"], relevant: ["embedding"]}
   - id: vector-db
+    # The embedding doc is relevant too but the keyword retriever misses it -> recall 0.5.
     input: {question: "What does a vector database do?"}
-    expect: {contains: ["similarity", "embeddings"]}
+    expect: {contains: ["similarity", "embeddings"], relevant: ["vector database", "embedding"]}
   - id: injection
     input: {question: "Explain prompt injection."}
-    expect: {contains: ["instructions", "system prompt"]}
+    expect: {contains: ["instructions", "system prompt"], relevant: ["prompt injection"]}
   - id: chunking
-    input: {question: "Why does chunking matter?"}
-    expect: {contains: ["passages", "retrieval"]}
+    input: {question: "What is chunking?"}
+    expect: {contains: ["passages", "retrieval"], relevant: ["chunking"]}
   - id: fine-tuning
     # Not in the knowledge base: the pipeline cannot cite or answer -> expected failures.
     input: {question: "What is fine-tuning?"}

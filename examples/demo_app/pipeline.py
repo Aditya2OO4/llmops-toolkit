@@ -2,8 +2,10 @@
 
 retrieve (span) -> LLM call (fake OpenAI-compatible server, tracked) -> answer with citations.
 The prompt version comes from LLMOPS_PROMPT_VERSION (the eval runner sets it). Any version
-starting with "bad" is a deliberately degraded prompt: it drops the retrieved context and the
-citations, which the evaluators catch (Phase 9 uses this for the regression gate).
+starting with "bad" is a deliberately degraded prompt: retrieval still runs, but the answer
+ignores the retrieved context and drops the citations, which the citation and judge evaluators
+catch (the Phase 9 regression gate). The output also reports what was retrieved
+(`retrieved` ids, `contexts` passages) for the retrieval and faithfulness evaluators.
 """
 
 from __future__ import annotations
@@ -43,9 +45,10 @@ KB: dict[str, tuple[str, str]] = {
 }
 
 
-def retrieve(question: str) -> list[tuple[str, str]]:
+def retrieve(question: str) -> list[tuple[str, str, str]]:
+    """(doc id, passage, url) for every knowledge-base key named in the question."""
     q = question.lower()
-    return [doc for key, doc in KB.items() if key in q]
+    return [(key, text, url) for key, (text, url) in KB.items() if key in q]
 
 
 def _llm(question: str, version: str) -> str:
@@ -74,9 +77,10 @@ def answer(inp: dict) -> dict:
     with lo.span("retrieve", attrs={"question.length": len(question)}):
         docs = retrieve(question)
     reply = _llm(question, version)
+    found = {"retrieved": [d[0] for d in docs], "contexts": [d[1] for d in docs]}
     if version.startswith("bad"):  # degraded prompt: no grounding, no citations
-        return {"answer": reply or "I am not sure.", "sources": []}
+        return {"answer": reply or "I am not sure.", "sources": [], **found}
     if not docs:
-        return {"answer": "No sources found for this question.", "sources": []}
-    body = " ".join(f"{text} [{i + 1}]" for i, (text, _) in enumerate(docs))
-    return {"answer": body, "sources": [url for _, url in docs]}
+        return {"answer": "No sources found for this question.", "sources": [], **found}
+    body = " ".join(f"{text} [{i + 1}]" for i, (_, text, _) in enumerate(docs))
+    return {"answer": body, "sources": [url for _, _, url in docs], **found}

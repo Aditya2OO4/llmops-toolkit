@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 8 (offline eval core). LLM-judge evals and the regression gate arrive next.
+Status: Phase 9 (LLM-judge + retrieval evals, regression gate). The Evals dashboard arrives next.
 
 ```bash
 python -m venv .venv
@@ -144,4 +144,38 @@ An evaluator that has nothing to check for a case is skipped for that case.
 - Output: a markdown report (means, pass rates, worst failures) on stdout, results in
   `.llmops/evals/<dataset>/<run_id>.json|.md`, and `eval` events to the server (Postgres +
   `llmops_eval_score` / `llmops_eval_pass_rate`). `--no-send` keeps it local.
-- Exit codes: 0 ok, 1 bad dataset/target, 2 scores could not be delivered to the server.
+- Exit codes: 0 ok, 1 bad dataset/target/baseline, 2 scores could not be delivered to the server,
+  3 regression versus `--baseline` (see below).
+
+### LLM-as-judge and retrieval evaluators (Phase 9)
+| evaluator | reads | passes when |
+|---|---|---|
+| `faithfulness` | output `contexts` (or case `expect.context`), `min_score` (default 4) | judge scores 1-5 that every claim is supported by the context |
+| `relevance` | case input `question`, `min_score` (default 4) | judge scores 1-5 that the answer addresses the question |
+| `recall_at_k` | output `retrieved` ids, `expect.relevant`, `k` (default 5), `min_recall` (default 1.0) | share of relevant ids in the top k |
+| `context_precision` | same, `min_precision` (default 0.5) | rank-aware precision of the top k (relevant docs ranked first score higher) |
+
+Judge scores are stored normalised (`value = (score - 1) / 4`) with the 1-5 score in `raw`. The judge
+is any OpenAI-compatible endpoint:
+
+```bash
+export GROQ_API_KEY=...                    # default judge: Groq, llama-3.3-70b-versatile
+# or: LLMOPS_JUDGE_PROVIDER=openai LLMOPS_JUDGE_BASE_URL=https://api.openai.com/v1 #     LLMOPS_JUDGE_MODEL=gpt-4o-mini LLMOPS_JUDGE_API_KEY=...
+```
+Every judge score records the judge provider/model, rubric version and rubric prompt hash: in the
+results JSON (`scores.<evaluator>.meta`), in the report's "Judge:" line, and on a `judge <evaluator>`
+span in the case's trace (`spans.attrs`). Judge calls are tracked LLM calls (cost shows in the LLM
+dashboard with `prompt_version` `judge-<rubric>-v<version>`). If the judge is unreachable the score is
+0, so the gate fails loudly rather than passing silently.
+
+### Regression gate
+```bash
+llmops eval run evals/example/research_assistant.yaml -p v1                      # baseline
+llmops eval run evals/example/research_assistant.yaml -p bad-v1 --baseline latest  # exit 3
+llmops eval compare .llmops/evals/research_assistant/<base>.json .llmops/evals/research_assistant/<new>.json
+```
+`--baseline` takes a results JSON path, a run_id in `.llmops/evals/<dataset>/`, or `latest` (the most
+recent earlier run). The gate fails (exit 3) when any evaluator's mean drops by more than
+`--threshold` (default 0.05, env `LLMOPS_EVAL_THRESHOLD`). Evaluators present on only one side are
+shown but never fail it. In CI, commit a baseline results JSON and pass its path. The failing run's
+scores are still saved and sent, so the dashboard shows the drop.

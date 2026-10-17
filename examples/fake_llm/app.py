@@ -7,6 +7,9 @@ Markers anywhere in the message text select a behaviour:
   [429]      -> HTTP 429 rate-limit error (with Retry-After)
   [timeout]  -> sleep 5 s before answering (clients with a short timeout fail)
   [badjson]  -> HTTP 200 with a body that is not JSON
+A model name containing "judge" acts as a deterministic LLM judge: it reads the
+<question>/<context>/<answer> tags of the rubric prompt and replies {"score": 1-5, "reason"}
+from word overlap (answer words found in the context, or question words found in the answer).
 `"stream": true` returns server-sent events: a role chunk after ~0.2 s (time to first token),
 one chunk per word, a finish chunk, and (with stream_options.include_usage) a usage chunk.
 """
@@ -15,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from collections.abc import AsyncIterator
 from typing import Any
@@ -28,6 +32,37 @@ TOKEN_DELAY_S = 0.05
 TIMEOUT_SLEEP_S = 5.0
 
 app = FastAPI(title="fake-llm")
+
+_WORD = re.compile(r"[a-z0-9]+")
+_STOP = set(
+    "the a an and or of to in on is are was be it its this that what why how does do with for "
+    "as by from not can".split()
+)
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in _WORD.findall(text.lower()) if len(w) > 2 and w not in _STOP}
+
+
+def _tag(text: str, name: str) -> str | None:
+    match = re.search(rf"<{name}>(.*?)</{name}>", text, re.S)
+    return match.group(1) if match else None
+
+
+def judge_reply(text: str) -> str:
+    """Faithfulness when a <context> is present, else relevance; score = 1 + 4 * overlap."""
+    question, context, answer = _tag(text, "question"), _tag(text, "context"), _tag(text, "answer")
+    if context is not None:
+        claims, support, what = _words(answer or ""), _words(context), "answer words in context"
+    else:
+        claims, support, what = (
+            _words(question or ""),
+            _words(answer or ""),
+            "question words answered",
+        )
+    overlap = len(claims & support) / len(claims) if claims else 0.0
+    score = 1 + round(4 * overlap)
+    return json.dumps({"score": score, "reason": f"fake judge: {overlap:.0%} {what}"})
 
 
 def _chunk(model: str, delta: dict[str, Any], finish: str | None = None) -> dict[str, Any]:
@@ -55,7 +90,8 @@ async def chat(request: Request) -> Response:
     model = body.get("model", "fake-model")
     text = " ".join(str(m.get("content", "")) for m in body.get("messages", []))
     prompt_tokens = len(text.split())
-    completion_tokens = len(REPLY.split())
+    reply = judge_reply(text) if "judge" in str(model) else REPLY
+    completion_tokens = len(reply.split())
     usage = {
         "prompt_tokens": prompt_tokens,
         "completion_tokens": completion_tokens,
@@ -83,7 +119,7 @@ async def chat(request: Request) -> Response:
                 "choices": [
                     {
                         "index": 0,
-                        "message": {"role": "assistant", "content": REPLY},
+                        "message": {"role": "assistant", "content": reply},
                         "finish_reason": "stop",
                     }
                 ],
@@ -96,7 +132,7 @@ async def chat(request: Request) -> Response:
     async def events() -> AsyncIterator[str]:
         await asyncio.sleep(FIRST_TOKEN_DELAY_S)
         yield _sse(_chunk(model, {"role": "assistant", "content": ""}))
-        for word in REPLY.split():
+        for word in reply.split():
             yield _sse(_chunk(model, {"content": word + " "}))
             await asyncio.sleep(TOKEN_DELAY_S)
         yield _sse(_chunk(model, {}, "stop"))

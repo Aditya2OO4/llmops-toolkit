@@ -10,6 +10,7 @@ import ci_phase5
 import ci_phase6
 import ci_phase7
 import ci_phase8
+import ci_phase9
 from ci_lib import summary
 
 
@@ -22,6 +23,7 @@ def main() -> None:
     ci_phase6.run()
     ci_phase7.run()
     ci_phase8.run()
+    ci_phase9.run()
     summary()
 
 

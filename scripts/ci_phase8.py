@@ -24,15 +24,20 @@ EVALUATORS = (
 )
 
 
-def _run_eval(prompt_version: str) -> subprocess.CompletedProcess:
+def _run_eval(prompt_version: str, *extra: str) -> subprocess.CompletedProcess:
+    fake_llm = f"http://127.0.0.1:{FAKE_LLM_PORT}/v1"
     env = {
         **os.environ,
         "LLMOPS_URL": SERVER,
         "LLMOPS_API_KEY": API_KEY,
         "LLMOPS_ENV": "ci",
-        "LLMOPS_DEMO_LLM_BASE_URL": f"http://127.0.0.1:{FAKE_LLM_PORT}/v1",
+        "LLMOPS_DEMO_LLM_BASE_URL": fake_llm,
+        # Phase 9 judge evaluators: the fake LLM, never a real provider in CI
+        "LLMOPS_JUDGE_PROVIDER": "fake",
+        "LLMOPS_JUDGE_MODEL": "fake-judge",
+        "LLMOPS_JUDGE_BASE_URL": fake_llm,
     }
-    cmd = [sys.executable, "-m", "cli.main", "eval", "run", DATASET, "-p", prompt_version]
+    cmd = [sys.executable, "-m", "cli.main", "eval", "run", DATASET, "-p", prompt_version, *extra]
     return subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=180)
 
 

@@ -53,3 +53,20 @@ def test_stream_with_and_without_usage_chunk(client):
     words = [json.loads(e)["choices"][0]["delta"].get("content") for e in with_usage[1:-3]]
     assert "".join(w for w in words if w).strip() == "this is a fake reply"
     assert not any("usage" in json.loads(e) for e in events() if e != "[DONE]")
+
+
+def judge(client, content):
+    body = {"model": "fake-judge", "messages": [{"role": "user", "content": content}]}
+    data = client.post("/v1/chat/completions", json=body).json()
+    assert data["usage"]["completion_tokens"] > 0
+    return json.loads(data["choices"][0]["message"]["content"])
+
+
+def test_judge_model_scores_by_overlap(client):
+    q = "<question>What is RAG?</question>"
+    ctx = q + "<context>RAG combines retrieval and generation</context>"
+    good = judge(client, ctx + "<answer>RAG combines retrieval and generation [1]</answer>")
+    assert good["score"] == 5 and good["reason"].startswith("fake judge")
+    assert judge(client, ctx + "<answer>no clue whatsoever</answer>")["score"] == 1
+    assert judge(client, q + "<answer>RAG is neat</answer>")["score"] == 5  # relevance
+    assert post(client, ctx).json()["choices"][0]["message"]["content"] == fake.REPLY

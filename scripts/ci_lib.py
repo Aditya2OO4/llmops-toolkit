@@ -76,6 +76,6 @@ def check(name: str, fn: Callable[[], str | None]) -> None:
 
 
 def summary() -> None:
-    print(f"\n{'CHECK':<46}RESULT")
+    print(f"\n{'CHECK':<50}RESULT")
     for name, res in results:
-        print(f"{name:<46}{res}")
+        print(f"{name:<50}{res}")
