@@ -16,7 +16,9 @@ class Settings(BaseSettings):
     url: str = "http://localhost:8765"
     api_key: str = ""
     capture_content: bool = False
-    online_eval_sample: float = Field(default=0.0, ge=0.0, le=1.0)
+    online_eval_sample: float = Field(default=0.0, ge=0.0, le=1.0)  # share of LLM calls scored
+    online_eval_evaluators: str = "relevance"  # comma-separated registry names
+    online_eval_queue_max: int = Field(default=100, ge=1)  # pending samples; extra are dropped
     capture_logs: bool = True  # forward stdlib log records at/above log_level
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     pricing_file: str = ""  # JSON price table merged over the built-in one

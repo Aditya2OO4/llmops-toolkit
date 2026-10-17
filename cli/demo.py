@@ -1,8 +1,9 @@
 """`llmops demo`: fill every dashboard with sample data.
 
 Makes sure the stack runs with the demo profile (fake LLM, Redis, Celery worker), starts the
-example FastAPI app, sends mixed traffic (requests, errors, LLM calls, streams, Celery tasks),
-then runs the example eval with prompt v1 and the degraded bad-v1 (the gate must catch it).
+example FastAPI app with online eval on, sends mixed traffic (requests, errors, LLM calls,
+streams, Celery tasks), then runs the example eval with prompt v1 and the degraded bad-v1 (the
+gate must catch it).
 Needs the llmops-toolkit checkout (examples/ and evals/).
 """
 
@@ -40,6 +41,8 @@ def demo_env(u: dict[str, str]) -> dict[str, str]:
         "LLMOPS_ENV": os.getenv("LLMOPS_ENV", "local"),
         "LLMOPS_DEMO_LLM_BASE_URL": u["fake_llm"],
         "LLMOPS_DEMO_REDIS_URL": u["redis"],
+        # score every live LLM call of the demo app (online eval, judge = fake LLM)
+        "LLMOPS_ONLINE_EVAL_SAMPLE": os.getenv("LLMOPS_ONLINE_EVAL_SAMPLE", "1.0"),
         "LLMOPS_JUDGE_PROVIDER": "fake",
         "LLMOPS_JUDGE_MODEL": "fake-judge",
         "LLMOPS_JUDGE_BASE_URL": u["fake_llm"],

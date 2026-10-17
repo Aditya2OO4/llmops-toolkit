@@ -16,18 +16,38 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from llmops_toolkit import _runtime, context, get_settings, pricing
+from llmops_toolkit import _runtime, context, get_settings, online, pricing
+from llmops_toolkit.instrumentation.llm_stream import _AsyncStream, _SyncStream
 from llmops_toolkit.instrumentation.llm_usage import classify_error, extract_text, extract_usage
 
 log = logging.getLogger("llmops_toolkit")
 _warned: set[str] = set()
-_CLOSED = (GeneratorExit, asyncio.CancelledError)
 
 
 def _warn_once(key: str, msg: str) -> None:
     if key not in _warned:
         _warned.add(key)
         log.warning(msg)
+
+
+def _question(args: tuple, kwargs: dict) -> str:
+    """The user's text for online evaluators: the last user message, a prompt, or a str arg."""
+    messages = kwargs.get("messages")
+    if messages is None:
+        messages = next((a for a in args if isinstance(a, list)), None)
+    if isinstance(messages, list):
+        for m in reversed(messages):
+            if isinstance(m, dict) and m.get("role", "user") == "user":
+                content = m.get("content")
+                if isinstance(content, list):  # multi-part content
+                    content = " ".join(
+                        str(p.get("text", "")) for p in content if isinstance(p, dict)
+                    )
+                return str(content or "")[:4096]
+    prompt = kwargs.get("prompt")
+    if prompt is None:
+        prompt = next((a for a in args if isinstance(a, str)), "")
+    return str(prompt)[:4096]
 
 
 def _prompt_text(args: tuple, kwargs: dict) -> str | None:
@@ -47,6 +67,8 @@ class _Call:
         self.start_ts, self.t0 = time.time(), time.perf_counter()
         self.done = False
         self._tokens: context.Tokens | None = None
+        self.sample = False  # picked for online eval (decided before the call runs)
+        self.question = ""
 
     def attach(self) -> None:
         """Make this call the current span while the provider function runs, so the HTTP/DB
@@ -131,126 +153,17 @@ class _Call:
                 "error": error,
             }
         )
-
-
-class _StreamTracker:
-    """Proxy around a provider stream (sync or async). Iterates exactly like the original."""
-
-    def __init__(self, inner: Any, call: _Call) -> None:
-        self._inner, self._call = inner, call
-        self._usage: tuple[int, int] | None = None
-        self._first_chunk: float | None = None
-        self._first_text: float | None = None
-        self._parts: list[str] = []
-        self._capture = bool(get_settings().capture_content)
-
-    def _observe(self, chunk: Any) -> None:
-        try:
-            now = time.perf_counter()
-            if self._first_chunk is None:
-                self._first_chunk = now
-            text = extract_text(chunk)
-            if text:
-                if self._first_text is None:
-                    self._first_text = now
-                if self._capture and sum(map(len, self._parts)) < 4096:
-                    self._parts.append(text)
-            self._usage = extract_usage(chunk) or self._usage
-        except Exception:  # noqa: BLE001
-            pass
-
-    def _finish(self, exc: BaseException | None) -> None:
-        try:
-            if self._call.done:
-                return
-            error = None if exc is None or isinstance(exc, _CLOSED) else classify_error(exc)
-            first = self._first_text if self._first_text is not None else self._first_chunk
-            ttft = None if first is None else (first - self._call.t0) * 1000
-            self._call.finish(self._usage, error, True, ttft, "".join(self._parts))
-        except Exception:  # noqa: BLE001
-            pass
-
-    def __getattr__(self, name: str) -> Any:  # delegate everything else (e.g. .response)
-        if name.startswith("_"):
-            raise AttributeError(name)
-        return getattr(self._inner, name)
-
-    def __del__(self) -> None:  # a stream the caller abandoned without closing
-        self._finish(None)
-
-
-class _SyncStream(_StreamTracker):
-    def __init__(self, inner: Any, call: _Call) -> None:
-        super().__init__(inner, call)
-        self._it = iter(inner)
-
-    def __iter__(self) -> _SyncStream:
-        return self
-
-    def __next__(self) -> Any:
-        try:
-            chunk = next(self._it)
-        except StopIteration:
-            self._finish(None)
-            raise
-        except BaseException as exc:
-            self._finish(exc)
-            raise
-        self._observe(chunk)
-        return chunk
-
-    def close(self) -> None:
-        self._finish(None)
-        if hasattr(self._inner, "close"):
-            self._inner.close()
-
-    def __enter__(self) -> _SyncStream:
-        if hasattr(self._inner, "__enter__"):
-            self._inner.__enter__()
-        return self
-
-    def __exit__(self, *exc_info: Any) -> Any:
-        self._finish(exc_info[1])
-        if hasattr(self._inner, "__exit__"):
-            return self._inner.__exit__(*exc_info)
-        return None
-
-
-class _AsyncStream(_StreamTracker):
-    def __init__(self, inner: Any, call: _Call) -> None:
-        super().__init__(inner, call)
-        self._it = inner.__aiter__()
-
-    def __aiter__(self) -> _AsyncStream:
-        return self
-
-    async def __anext__(self) -> Any:
-        try:
-            chunk = await self._it.__anext__()
-        except StopAsyncIteration:
-            self._finish(None)
-            raise
-        except BaseException as exc:
-            self._finish(exc)
-            raise
-        self._observe(chunk)
-        return chunk
-
-    async def aclose(self) -> None:
-        self._finish(None)
-        if hasattr(self._inner, "aclose"):
-            await self._inner.aclose()
-
-    async def __aenter__(self) -> _AsyncStream:
-        if hasattr(self._inner, "__aenter__"):
-            await self._inner.__aenter__()
-        return self
-
-    async def __aexit__(self, *exc_info: Any) -> Any:
-        self._finish(exc_info[1])
-        if hasattr(self._inner, "__aexit__"):
-            return await self._inner.__aexit__(*exc_info)
-        return None
+        if self.sample and error is None and response:
+            online.submit(
+                online.Job(
+                    self.trace_id,
+                    self.span_id,
+                    self.question,
+                    response,
+                    self.version,
+                    latency_ms / 1000,
+                )
+            )
 
 
 def _begin(
@@ -259,6 +172,8 @@ def _begin(
     try:
         capture = get_settings().capture_content
         call = _Call(provider, model, version, _prompt_text(args, kwargs) if capture else None)
+        if online.should_sample():
+            call.sample, call.question = True, _question(args, kwargs)
         call.attach()
         return call
     except Exception:  # noqa: BLE001
@@ -284,7 +199,7 @@ def _succeeded(call: _Call | None, result: Any) -> Any:
             return _AsyncStream(result, call)
         if hasattr(result, "__next__"):
             return _SyncStream(result, call)
-        text = extract_text(result) if get_settings().capture_content else None
+        text = extract_text(result) if get_settings().capture_content or call.sample else None
         call.finish(extract_usage(result), None, False, None, text)
     except Exception:  # noqa: BLE001
         pass

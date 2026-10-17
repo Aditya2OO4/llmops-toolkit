@@ -98,6 +98,21 @@ def _api_key(s: JudgeSettings) -> str:
     return s.api_key or os.getenv(f"{s.provider.upper()}_API_KEY", "")
 
 
+_clients: dict[int, Any] = {}
+
+
+def _client() -> Any:
+    """One HTTP client per process: creating one costs ~13 ms CPU (TLS context), which online
+    eval would otherwise burn per sample while the host app's request threads wait on the GIL."""
+    import httpx
+
+    pid = os.getpid()
+    if pid not in _clients:
+        _clients.clear()  # after fork(), never reuse the parent's connections
+        _clients[pid] = httpx.Client()
+    return _clients[pid]
+
+
 def _post(s: JudgeSettings, body: dict[str, Any]) -> dict[str, Any]:
     import httpx
 
@@ -106,7 +121,7 @@ def _post(s: JudgeSettings, body: dict[str, Any]) -> dict[str, Any]:
     for attempt in range(s.max_retries + 1):
         retry = attempt < s.max_retries
         try:
-            resp = httpx.post(url, json=body, headers=headers, timeout=s.timeout_s)
+            resp = _client().post(url, json=body, headers=headers, timeout=s.timeout_s)
         except httpx.TransportError:
             if not retry:
                 raise

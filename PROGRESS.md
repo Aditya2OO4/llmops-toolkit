@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 11 built, awaiting CI + owner approval (owner said go 2026-10-17). Only the owner's "go" starts a phase.
+Current phase: 12 built, awaiting CI + owner approval (owner said go 2026-10-17). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -15,21 +15,22 @@ Current phase: 11 built, awaiting CI + owner approval (owner said go 2026-10-17)
 | 8 Eval core | done | CI green on 617cbae; owner confirmed |
 | 9 Judge + RAG evals + gate | done | CI green on 24d5215; owner confirmed |
 | 10 Eval -> dashboard | done | CI green on 8ac13ed; owner confirmed |
-| 11 CLI | in progress | see sub-steps below |
-| 12 Online eval | todo | |
+| 11 CLI | done | CI green on 7e27e0b (unit, stack, cli); owner confirmed |
+| 12 Online eval | in progress | see sub-steps below |
 | 13 Prove generality | todo | |
 | 14 Prod story | todo | |
 | 15 Polish | todo | |
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
-## Phase 11 sub-steps
-- [x] server GET /v1/services (auth, in-memory since start)
-- [x] CLI: .env bootstrap in `up`, compose file lookup, `init`, `doctor`, `demo`
-- [x] unit tests
-- [x] ci.yml `cli` job (clean checkout: up, demo, doctor, dashboard query) + scripts/ci_phase11.py
-- [x] docs; local stack check green (phases 1-11) + clean-clone simulation of the `cli` job green (2026-10-17)
-- [ ] CI green on the final phase-11 commit + owner approval
+## Phase 12 sub-steps
+- [x] llmops_toolkit/online.py (sampler, bounded queue, worker thread, no recursion, fork/exit safe)
+- [x] track_llm hooks (sync, async, streams); settings LLMOPS_ONLINE_EVAL_EVALUATORS / _QUEUE_MAX
+- [x] unit tests (off-path latency, trace linkage, no recursion, overflow)
+- [x] scripts/ci_phase12.py (online scores tied to traces; interleaved latency test < 5 ms or < 3%)
+- [x] docs, `llmops demo` enables online eval
+- [x] local: full stack check green on an earlier phase-12 version (116 OK); phase-12 checks re-run 3x after the fixes (all OK). The final full local re-run was killed by low memory, so CI is the full check.
+- [ ] CI green on the final phase-12 commit + owner approval
 
 ## Resume notes (checkpoint 2026-10-16, end of session)
 - State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.

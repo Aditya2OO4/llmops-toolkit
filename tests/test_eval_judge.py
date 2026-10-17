@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -28,7 +30,8 @@ def fake_llm(monkeypatch):
         calls.append({"url": url, "json": json, "headers": headers or {}})
         return client.post("/v1/chat/completions", json=json)
 
-    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx, "post", post)  # the demo pipeline
+    monkeypatch.setattr(judge, "_client", lambda: SimpleNamespace(post=post))  # the judge
     monkeypatch.setenv("LLMOPS_JUDGE_PROVIDER", "fake")
     monkeypatch.setenv("LLMOPS_JUDGE_MODEL", "fake-judge")
     monkeypatch.setenv("LLMOPS_JUDGE_BASE_URL", "http://fake/v1")
@@ -123,7 +126,7 @@ def test_judge_retries_429_then_succeeds(monkeypatch):
         resp.request = httpx.Request("POST", url)
         return resp
 
-    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(judge, "_client", lambda: SimpleNamespace(post=post))
     monkeypatch.setattr(judge.time, "sleep", lambda s: None)
     monkeypatch.setenv("GROQ_API_KEY", "gsk-test")
     score = judge.ask_judge("relevance", {"question": "q", "answer": "a"})
@@ -135,7 +138,7 @@ def test_judge_failure_scores_zero_in_a_run(monkeypatch):
     def down(*a, **k):
         raise httpx.ConnectError("refused")
 
-    monkeypatch.setattr(httpx, "post", down)
+    monkeypatch.setattr(judge, "_client", lambda: SimpleNamespace(post=down))
     monkeypatch.setattr(judge.time, "sleep", lambda s: None)
     ds = ds_mod.parse(
         {
@@ -170,3 +173,11 @@ def test_context_precision_is_rank_aware():
     assert late.value == pytest.approx((1 / 2 + 2 / 3) / 2) and "x" in late.reason
     assert precision(ctx({"retrieved": []}, expect=rel)).value == 0.0
     assert precision(ctx({"retrieved": ["x"]}, expect=rel)).value == 0.0
+
+
+def test_judge_reuses_one_http_client_per_process():
+    judge._clients.clear()
+    first = judge._client()
+    assert judge._client() is first
+    judge._clients.clear()
+    assert judge._client() is not first

@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 11 (CLI). Online eval (sampled live scoring) arrives next.
+Status: Phase 12 (online eval). Next: proving it on two independent services.
 
 Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
 
@@ -216,4 +216,29 @@ default 0.05):
 Try it: run the example dataset with `-p v1`, then `-p bad-v1`, and open the dashboard. The
 regressions table compares consecutive runs per evaluator within one service/env, so give each
 dataset its own `service` if you evaluate several.
+
+## Online eval: score live LLM calls (Phase 12)
+```bash
+LLMOPS_ONLINE_EVAL_SAMPLE=0.05            # score 5% of calls (default 0 = off)
+LLMOPS_ONLINE_EVAL_EVALUATORS=relevance   # comma-separated evaluator names (default relevance)
+GROQ_API_KEY=...                          # the judge (see LLMOPS_JUDGE_* above)
+```
+Every `@lo.track_llm` call is sampled when it starts. A sampled call that succeeds (streams too,
+scored on the full text) goes to a bounded queue (`LLMOPS_ONLINE_EVAL_QUEUE_MAX`, default 100;
+extra samples are dropped) and one background thread scores it, so **the request never waits for
+the judge**. Scores are `eval` events with `mode=online`, the request's `trace_id` and
+`case_id` = the LLM call's span id; the judge's span and call appear in the same trace. Dashboards:
+LLMOps / Evals lines with `(online)` (15-minute rolling mean), and the Runs table
+(`online-<service>-<prompt_version>-<day>`).
+
+- Evaluators get the last user message as the question and the reply text as the answer.
+  Evaluators that need expectations (`keyword_match`, `recall_at_k`, ...) skip online calls.
+- The prompt and reply are sent to the judge endpoint (even with `LLMOPS_CAPTURE_CONTENT=false`);
+  only scores and the judge's one-line reason are stored.
+- An evaluator that fails is skipped (one warning), not scored 0: there is no gate online.
+- Pending samples get up to 2 s at process exit; calls made by the judge are never sampled.
+- With `instrument_fastapi`, the scorer waits until no request is in flight (max 0.5 s) before
+  scoring, so the judge's CPU work does not slow requests. CI measures the added request latency
+  with sample=1.0 against sample=0 (interleaved requests): about 0 ms.
+- `llmops demo` runs the demo app with `LLMOPS_ONLINE_EVAL_SAMPLE=1.0` and the fake judge.
 

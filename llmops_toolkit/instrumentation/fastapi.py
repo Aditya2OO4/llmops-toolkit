@@ -10,7 +10,7 @@ import logging
 from collections.abc import Iterable
 from typing import Any
 
-from llmops_toolkit import _runtime, context
+from llmops_toolkit import _runtime, context, online
 from llmops_toolkit.spans import Span
 
 log = logging.getLogger("llmops_toolkit")
@@ -93,12 +93,14 @@ class LlmopsMiddleware:
             await send(message)
 
         exc: BaseException | None = None
+        online.in_flight.enter()  # online eval waits for idle before scoring
         try:
             await self.app(scope, receive, send_wrapper)
         except BaseException as e:
             exc = e
             raise
         finally:
+            online.in_flight.exit()
             req.finish(scope, status, exc)
 
 

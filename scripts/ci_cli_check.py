@@ -20,6 +20,7 @@ def main() -> None:
         ("celery tasks", f'celery_task_total{{{SEL},state="success"}}'),
         ("eval score v1", f'llmops_eval_score{{{SEL},prompt_version="v1"}}'),
         ("eval score bad-v1", f'llmops_eval_score{{{SEL},prompt_version="bad-v1"}}'),
+        ("online eval score", f'llmops_eval_score{{{SEL},mode="online"}}'),
     ):
         check(f"populated: {name}", _prom_via_grafana(expr))
     ci_phase10.VARS["$env"] = "local"
