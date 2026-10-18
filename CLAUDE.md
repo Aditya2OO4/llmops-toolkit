@@ -14,9 +14,12 @@ on Prometheus, Loki, PostgreSQL and Grafana.
 5. `docs/CI_GATES.md` - what CI must prove, and how
 6. `AGENTS.md` - hard rules and known traps
 7. `PROGRESS.md`, `DECISIONS.md` - current state and decision log
+- `docs/PRODUCT_UX.md` - what the product UI is and why (principles P1-P10)
+- `docs/DESIGN_SYSTEM.md`, `docs/UI_ARCHITECTURE.md`, `docs/UI_API.md`, `docs/INSIGHTS.md`, `docs/UI_PHASES.md` - UI build details and phase order
 
 If two documents disagree, the precedence is: EVENT_CONTRACT / METRICS >
 PHASES > ARCHITECTURE > everything else. Report the conflict; do not silently pick.
+`UI_API.md` is a frozen contract like `EVENT_CONTRACT.md`; `PRODUCT_UX.md` principles outrank visual preferences.
 
 ## Operating mode
 - The owner does NOT run the stack locally. **GitHub Actions is the acceptance
@@ -62,3 +65,12 @@ the end of every phase. Update `PROGRESS.md` and `DECISIONS.md` in the same comm
 4. Decisions and deviations (with reasons)
 5. Risks and known issues
 6. Plan for the next phase and anything needed from the owner
+
+## UI work
+- The product is an answer-first UI for beginners, not a Grafana skin. Read `docs/PRODUCT_UX.md` before touching `ui/`.
+- Skills in `.claude/skills/`: **llmops-ui-design** (use while building any UI) and **llmops-ui-review** (run before reporting a UI phase;
+  it renders screenshots and you must look at them). Invoke them by name if they do not trigger on their own.
+- The owner reviews UI through the GitHub Pages demo (mock data, all scenarios) and the `ui-screenshots` CI artifact.
+- Order of work mixes backend and U-phases: follow `docs/UI_PHASES.md` Section 1. Existing working backend is not rewritten.
+- UI commands (once `ui/` exists): `cd ui && npm ci && npm run dev:mock`;
+  full check: `npm run typecheck && npm run lint && npm run lint:copy && npm test -- --run && npm run build && npm run e2e && npm run shots`.

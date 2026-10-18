@@ -46,3 +46,16 @@
   DECISIONS.md and an issue to revisit.
 - **Make it exist first, optimize later,** but never loosen a frozen contract
   to move faster.
+
+## UI track (2026-10-18)
+14. UI work: use the `llmops-ui-design` skill while building and the `llmops-ui-review` skill before reporting.
+    The product is an answer-first UI for beginners (`docs/PRODUCT_UX.md`). Do not turn it into a generic dashboard,
+    and do not make Grafana the primary UI.
+15. UI contracts: `docs/UI_API.md` (frozen after U0 approval), copy only in `ui/src/copy/en.ts`, tokens only from `tokens.css`.
+16. Adoption rule: working backend code and green CI gates are never removed or rewritten for the UI track. Add, then simplify last (U7).
+
+Traps
+- GitHub Actions job-level `if:` cannot use `hashFiles`; gate optional jobs through a `detect` job.
+- The SPA fallback at `/` must not shadow existing routes (`/v1`, `/api`, `/metrics`, `/healthz`, any existing trace page route).
+- Look at screenshots with the Read tool; never claim a screen "looks right" without looking.
+- Self-host fonts and scripts in the UI; no third-party CDNs.

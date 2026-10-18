@@ -114,3 +114,12 @@ not published, and alert rules load without errors.
 ## Phase 15 - Polish
 **Build:** README with GIF and screenshots, `docs/why-not-otel.md`, PyPI packaging, license, changelog.
 **Acceptance:** `python -m build` succeeds, `twine check` passes, a fresh venv install runs `llmops version`.
+
+## Amendments (2026-10-18, UI track) - additive; they never remove working code
+- Phase 1 compose: unchanged until U7, which introduces profiles (core / advanced) behind CI that tests both modes.
+- Phase 2 ingest: ingest contract unchanged. U0 adds rollup tables (with backfill) and a Postgres copy of logs, written in the same batched write.
+- Phases 4 and 10 Grafana dashboards: leave as built; no further polish. The product UI is the primary view; Grafana is linked from Advanced.
+- Phase 7 trace page: stays as built. U4 builds the product's request story and `GET /api/v1/requests/{trace_id}`; U7 asks the owner whether to retire the old page.
+- Phases 11, 14, 15 (if not yet built): CLI also gets `llmops backfill` (U0) and `llmops up --advanced` (U7); Phase 14 covers UI auth (`LLMOPS_UI_AUTH=password`);
+  the published Docker image includes the UI build.
+- Build order across backend and UI phases: `docs/UI_PHASES.md` Section 1.

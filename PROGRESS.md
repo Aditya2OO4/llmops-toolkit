@@ -20,6 +20,17 @@ Current phase: 14 built, awaiting CI + owner approval (owner said go 2026-10-17)
 | 13 Prove generality | done | CI green on b204efc; owner confirmed (example services, not the real repos) |
 | 14 Prod story | in progress | see sub-steps below |
 | 15 Polish | todo | |
+| - | U-audit Adoption audit (no code) | done | docs/ui-review/adoption-audit.md; owner said go 2026-10-18 |
+| - | U0 UI foundations | todo | |
+| - | U1 Setup and first run | todo | |
+| - | U2 Overview | todo | |
+| - | U3 Needs attention (insights engine) | todo | |
+| - | U4 Requests and request story | todo | |
+| - | U5 AI usage | todo | |
+| - | U6 Quality and changes | todo | |
+| - | U7 Polish and simplify the default stack | todo | |
+
+Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 

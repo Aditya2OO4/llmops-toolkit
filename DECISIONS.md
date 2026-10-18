@@ -113,6 +113,15 @@ Format: `date - phase - decision - reason`
 - 2026-10-17 - 14 - Retention: llmops_server/retention.py deletes spans > 7 d and llm_calls/tasks/eval_scores > 90 d, then eval_runs with no scores left (ARCHITECTURE 5.3 numbers, configurable). Runs in the server at start and daily (LLMOPS_RETENTION_INTERVAL_S, 0 = off) and as `python -m llmops_server.retention --once` for cron. Loki (7 d, compactor) and Prometheus (30 d) retention are set in the prod compose.
 - 2026-10-17 - 14 - `.gitignore` now ignores `.env.*` (except the example/CI files): before this, a real `.env.prod` would have been committable.
 - 2026-10-17 - 14 - Local verification: promtool (config + 4 rules), `caddy validate`, `loki -verify-config` and `docker compose config` were run with one-off containers. The full prod stack was NOT started locally (0.2 GB free RAM); CI's new `prod` job is the end-to-end check.
+- 2026-10-18 - product-ui - The product UI is a purpose-built React app served by llmops-server; Grafana becomes an optional advanced view - owner decision (Grafana alone is too intimidating for beginners).
+- 2026-10-18 - product-ui - UI track is additive to the existing backend; compose profiles and any trace-page retirement are deferred to U7 - avoid breaking green CI.
+- 2026-10-18 - product-ui - UI reads PostgreSQL rollups (backfilled) and a Postgres copy of logs, not Prometheus/Loki - keeps PromQL/LogQL out of the beginner path.
+- 2026-10-18 - product-ui - Insights engine is rule-based and deterministic in v1 (no LLM) - explainable, testable, free.
+- 2026-10-18 - product-ui - A mock build with fixture scenarios is published to GitHub Pages - owner reviews the UI without running anything.
+- 2026-10-18 - product-ui - UI track files were unpacked from `ui-track/` into the repo root with no-overwrite copy; no path conflicted (UI_TRACK_ADOPTION.md was already at the root, byte-identical).
+- 2026-10-18 - product-ui - Owner sent an updated package (`ui-track (1)`): docs/PRODUCT_UX.md gains Section 0 "Owner's intent" (the wrapper test) and the llmops-ui-review skill gains a wrapper-test checklist item; both replaced the earlier copies (owner instruction). All other files identical.
+- 2026-10-18 - product-ui - GitHub Pages demo confirmed: owner has GitHub Pro, so Pages works on the private repo (the demo site is public, mock data only).
+- 2026-10-18 - product-ui - CI check (adoption step 4): `ci.yml` already gates `stack`/`cli`/`prod` through a `detect` job and has no job-level `hashFiles`, so it was not touched. `ui.yml` added as provided.
 
 ## Deviations from ARCHITECTURE.md / contracts
 - Additive columns beyond ARCHITECTURE 5.8 (not contract changes): `env` on llm_calls/tasks/eval_runs; `streaming` on llm_calls; `queue` on tasks; `raw`, `ts` and a surrogate `id` on eval_scores. Needed to filter by env and store contract fields.

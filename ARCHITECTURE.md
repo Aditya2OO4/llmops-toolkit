@@ -336,3 +336,9 @@ are the differentiators.
 2. Two real services on one dashboard via the dropdown, no infra changes to add the second.
 3. Demonstrated story: prompt change -> eval drops -> CI fails -> dashboard shows regression with traces.
 4. Same app works against local and remote server by changing only `LLMOPS_URL`.
+
+## Appendix: Product UI (added 2026-10-18)
+The product is an answer-first UI built by us (purpose-built React app served by `llmops-server` at `/`, reading a read API at `/api/v1`
+backed by PostgreSQL rollups). Grafana remains available as an advanced view. Where this file says Grafana is the UI, the UI docs take
+precedence: `docs/PRODUCT_UX.md`, `docs/UI_ARCHITECTURE.md`, `docs/UI_API.md`, `docs/INSIGHTS.md`, `docs/UI_PHASES.md`.
+Existing backend behavior and contracts (`docs/EVENT_CONTRACT.md`, `docs/METRICS.md`) are unchanged.

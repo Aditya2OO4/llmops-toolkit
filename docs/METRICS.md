@@ -6,6 +6,8 @@ computed in-process from ingested events. Prometheus scrapes only this endpoint.
 Every metric carries `service` and `env` labels unless noted. Never add
 trace_id, user text, raw URL paths or any other unbounded value as a label.
 
+The product UI does NOT read these metrics (it reads PostgreSQL rollups, see `docs/UI_ARCHITECTURE.md`). This endpoint feeds Grafana and external Prometheus users.
+
 | Metric | Type | Extra labels | Derived from |
 |---|---|---|---|
 | http_requests_total | counter | route, method, status_class (2xx/3xx/4xx/5xx) | span kind=http_server |

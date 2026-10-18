@@ -42,3 +42,12 @@ grafana datasource postgres   OK
 ## How the agent reports evidence
 Paste the final summary table and the Actions run name/URL. If the agent cannot
 reach GitHub, say so and list the exact job names the owner should look at.
+
+## UI gates (2026-10-18)
+The UI track has its own workflow, `.github/workflows/ui.yml`, so the existing backend workflow is untouched. Jobs:
+`detect` (gates on `ui/package.json`), `ui` (typecheck, eslint, `lint:copy`, vitest, generated API types up to date, build, bundle budget),
+`ui-e2e` (Playwright with axe on the mock build; screenshots uploaded as artifact `ui-screenshots`),
+`pages` (on `main` only: publishes the mock-data demo; owner enables Pages once: Settings -> Pages -> Source: GitHub Actions).
+The existing stack job additionally proves, from U0 on: `GET /` returns the UI HTML, `GET /api/v1/apps` returns 200, and old routes still respond.
+From U7: `scripts/ci_stack_check.py --mode core` and `--mode advanced` both pass.
+Evidence for UI phases = green `ui` and `ui-e2e` jobs, the `ui-screenshots` artifact, and the Pages demo link.

@@ -1,0 +1,98 @@
+# UI read API v1 (FROZEN once U0 is approved)
+
+Read-only JSON API consumed by the product UI. The ingest API (`docs/EVENT_CONTRACT.md`) is separate and unchanged.
+FastAPI generates OpenAPI from the Pydantic models; `ui/src/api/types.ts` is generated from it
+(`npm run gen:api`), and CI fails if the generated file is out of date. UI fixtures are typed with the same
+types, so a mock can never drift from the server.
+
+## Conventions
+- Base path `/api/v1`. All responses JSON. Times are epoch seconds (float, UTC); the UI formats them locally.
+- Money is USD (number). Durations in the API are milliseconds, named `*_ms`. Ratios are 0..1 (`*_ratio`).
+- Query params shared by app endpoints: `env` (default: the app's most recently active env),
+  `range` in `1h | 6h | 24h | 7d` (default `24h`).
+- Percentile-like values come from histogram buckets and carry `"approx": true`.
+- Errors: `{"error": {"code": "not_found" | "bad_request" | "unauthorized" | "server_error", "message": "plain sentence"}}`.
+- Auth: none in local mode. With `LLMOPS_UI_AUTH=password` the UI uses a session cookie (Phase 14). The API never accepts the ingest key.
+- Every list endpoint takes `limit` (default 20, max 100) and returns `{"items": [...], "next_cursor": string|null}`.
+- Responses are cache-friendly: `Cache-Control: no-store` for summary/insights/setup, `max-age=15` for series.
+
+## Endpoints
+
+| Method and path | Purpose | Screen |
+|---|---|---|
+| GET `/apps` | apps and environments seen, last event time, state (`ok`/`attention`/`critical`/`silent`) | switcher, redirect logic |
+| GET `/setup/status` | server URL, masked API key hint, `events_total`, `first_event_at`, `apps_seen` | Setup |
+| GET `/apps/{app}/summary` | verdict, pulse, vitals, top insights, recent changes | Overview |
+| GET `/apps/{app}/series?metric=` | time series for one metric (below) | charts |
+| GET `/apps/{app}/insights?status=open\|resolved` | findings (shape in `docs/INSIGHTS.md`) | Needs attention |
+| POST `/apps/{app}/insights/{id}/snooze` | snooze 24 h (the only write; body-less) | Needs attention |
+| GET `/apps/{app}/requests?tab=failed\|slowest\|recent&route=` | request list | Requests |
+| GET `/requests/{trace_id}` | the request story | Request story |
+| GET `/apps/{app}/ai` | breakdown by model and prompt version, expensive requests | AI usage |
+| GET `/apps/{app}/quality/versions` | prompt versions with run counts and scores | Quality |
+| GET `/apps/{app}/quality/compare?a=&b=` | per-check before/after, worst cases | Quality |
+| GET `/apps/{app}/changes` | prompt version / first-seen-version events for markers | Overview, charts |
+| GET `/advanced` | component health and links | Advanced |
+
+`series` metrics: `requests`, `failed_requests`, `typical_ms`, `slow_ms`, `ai_cost_usd`, `ai_tokens`, `quality`.
+Returns `{"metric","unit","step_s","points":[[ts, value], ...], "usual": [[ts, low, high], ...]|null, "markers":[{"ts","label"}]}`.
+
+## Key shapes
+
+### GET /apps/{app}/summary
+```json
+{
+  "app": "job-hunter", "env": "prod", "range": "24h", "generated_at": 1760000600.0,
+  "verdict": {"level": "attention", "top_insight_id": "ins_01J...", "silent_minutes": null},
+  "requests_total": 1240,
+  "pulse": {"minutes": [{"ts": 1759997000, "requests": 41, "failed": 0, "slow": false}, "... 60 items ..."],
+            "summary": {"normal": 57, "failing": 2, "slow": 1, "silent": 0}},
+  "vitals": {
+    "reliability": {"ok_ratio": 0.992, "previous_ok_ratio": 0.989, "requests": 1240},
+    "speed": {"typical_ms": 800, "slow_ms": 3100, "usual_typical_ms": 700, "usual_slow_ms": 2900, "approx": true},
+    "ai_spend": {"cost_usd": 1.42, "per_request_usd": 0.0041, "usual_cost_usd": 1.10, "calls": 1180},
+    "quality": {"score": 87, "previous_score": 89, "version": "v4", "previous_version": "v3", "kind": "test_run"}
+  },
+  "insights": [ /* top 3 open, non-snoozed findings */ ],
+  "changes": [{"ts": 1759999000, "kind": "prompt_version", "label": "Prompt version v4 started being used"}]
+}
+```
+`vitals.quality` is `null` when no eval data exists. Every vital has the value plus its comparison so the UI never
+computes business logic.
+
+### GET /requests/{trace_id}
+```json
+{
+  "trace_id": "4bf9...", "app": "job-hunter", "env": "prod", "started_at": 1760000000.12,
+  "total_ms": 2400, "outcome": "ok", "http": {"method": "POST", "route": "/apply", "status": 200},
+  "headline": {"ai_ms": 2100, "ai_share": 0.875, "model": "llama-3.3-70b", "provider": "groq"},
+  "ai": {"calls": 1, "input_tokens": 812, "output_tokens": 240, "cost_usd": 0.0004},
+  "steps": [{"span_id": "...", "parent_id": null, "offset_ms": 0, "duration_ms": 2400, "kind": "http_server",
+             "label": "Your app received the request", "detail": "POST /apply", "status": "ok"}],
+  "logs": [{"ts": 1760000001.2, "offset_ms": 1080, "level": "INFO", "message": "scored resume"}],
+  "raw": {"spans": [ /* full span events */ ]}
+}
+```
+`label` is the final user-facing text (server maps `kind` through the glossary so the UI and the API agree).
+
+### GET /apps/{app}/quality/compare?a=v3&b=v4
+```json
+{"a": {"version": "v3", "run_id": "r1", "cases": 40, "kind": "test_run"}, "b": {"version": "v4", "run_id": "r2", "cases": 40, "kind": "test_run"},
+ "checks": [{"evaluator": "faithfulness", "label": "Sticks to the sources", "a": 89, "b": 84, "change": -5, "verdict": "worse"}],
+ "worse_cases": [{"case_id": "q17", "evaluator": "faithfulness", "a": 100, "b": 25, "input": null, "output": null, "trace_id": null}]}
+```
+`input`/`output` are `null` unless content capture was on when the run happened. `verdict` is `better|same|worse`;
+"same" means within +/- 2 points.
+
+### GET /setup/status
+```json
+{"server_url": "http://localhost:8765", "api_key_hint": "dev-...me", "events_total": 0, "first_event_at": null,
+ "apps_seen": [], "version": "0.3.0"}
+```
+The full API key is shown on Setup only when `LLMOPS_UI_AUTH=none`; otherwise the hint plus where to find it.
+
+## Contract tests (required)
+- Each endpoint has a Pydantic response model and a golden JSON example in `docs/ui-api-examples/`.
+- A server test loads each example and validates it against the model; a UI test loads the same file as a fixture.
+- The `healthy`, `degraded`, `cost-spike`, `quality-regression`, `silent`, `empty` and `error` scenarios exist
+  for every endpoint the screens use.

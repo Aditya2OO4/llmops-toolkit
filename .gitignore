@@ -15,3 +15,10 @@ build/
 *.db
 .DS_Store
 .llmops/
+
+node_modules/
+ui/dist/
+ui/shots/
+ui/playwright-report/
+ui/test-results/
+llmops_server/static/
