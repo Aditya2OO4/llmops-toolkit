@@ -21,7 +21,7 @@ Current phase: 14 built, awaiting CI + owner approval (owner said go 2026-10-17)
 | 14 Prod story | in progress | see sub-steps below |
 | 15 Polish | todo | |
 | - | U-audit Adoption audit (no code) | done | docs/ui-review/adoption-audit.md; owner said go 2026-10-18 |
-| - | U0 UI foundations | in progress | built; awaiting CI (ci, ui) + owner review of screenshots / Pages demo |
+| - | U0 UI foundations | in progress | CI green on 8d120e1 (ci: unit, stack, cli, prod; ui: ui, ui-e2e, pages); awaiting owner approval |
 | - | U1 Setup and first run | todo | |
 | - | U2 Overview | todo | |
 | - | U3 Needs attention (insights engine) | todo | |
@@ -41,7 +41,8 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] UI served at / (404-fallback, old routes untouched, CSP); Dockerfile multi-stage
 - [x] ui/ scaffold: tokens, shell, copy, API + mock client, 7 scenarios, lint:copy, check-tokens, vitest, e2e + axe, shots
 - [x] UI review round 1 + 2 (docs/ui-review/U0.md)
-- [ ] CI green (`ci`: unit, stack incl. ci_ui0, cli, prod; `ui`: ui, ui-e2e, pages) + owner approval
+- [x] CI green on 8d120e1 (`ci`: unit, stack incl. ci_ui0, cli, prod; `ui`: ui, ui-e2e, pages); Pages demo live
+- [ ] owner approval
 
 ## Phase 14 sub-steps
 - [x] alert rules (error spike, cost spike, score drop, server down), loaded in dev + prod
