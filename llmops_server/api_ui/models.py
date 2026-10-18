@@ -1,0 +1,160 @@
+"""Response models of the UI read API (docs/UI_API.md).
+
+The OpenAPI schema and ui/src/api/types.ts are generated from these models.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+Range = Literal["1h", "6h", "24h", "7d"]
+AppState = Literal["ok", "attention", "critical", "silent"]
+VerdictLevel = Literal["ok", "attention", "critical", "silent", "no_data"]
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ErrorBody(_Model):
+    code: Literal["not_found", "bad_request", "unauthorized", "server_error"]
+    message: str
+
+
+class ErrorResponse(_Model):
+    error: ErrorBody
+
+
+class AppItem(_Model):
+    app: str
+    env: str  # most recently active environment
+    envs: list[str]
+    last_event_at: float
+    state: AppState
+
+
+class AppsResponse(_Model):
+    items: list[AppItem]
+    next_cursor: str | None = None
+
+
+class SetupStatus(_Model):
+    server_url: str
+    api_key_hint: str | None
+    api_key: str | None  # full key only in local mode (no UI auth)
+    events_total: int
+    first_event_at: float | None
+    apps_seen: list[str]
+    version: str
+
+
+class Verdict(_Model):
+    level: VerdictLevel
+    top_insight_id: str | None = None
+    silent_minutes: int | None = None
+
+
+class PulseMinute(_Model):
+    ts: float
+    requests: int
+    failed: int
+    slow: bool
+
+
+class PulseSummary(_Model):
+    normal: int
+    failing: int
+    slow: int
+    silent: int
+
+
+class Pulse(_Model):
+    minutes: list[PulseMinute]
+    summary: PulseSummary
+
+
+class Reliability(_Model):
+    ok_ratio: float | None
+    previous_ok_ratio: float | None
+    requests: int
+
+
+class Speed(_Model):
+    typical_ms: float | None
+    slow_ms: float | None
+    usual_typical_ms: float | None
+    usual_slow_ms: float | None
+    approx: bool = True
+
+
+class AiSpend(_Model):
+    cost_usd: float
+    per_request_usd: float | None
+    usual_cost_usd: float | None
+    calls: int
+
+
+class Quality(_Model):
+    score: float
+    previous_score: float | None
+    version: str
+    previous_version: str | None
+    kind: Literal["test_run", "live_sample"]
+
+
+class Vitals(_Model):
+    reliability: Reliability
+    speed: Speed
+    ai_spend: AiSpend
+    quality: Quality | None
+
+
+class InsightLink(_Model):
+    kind: Literal["requests", "logs", "ai", "quality"]
+    label: str
+    query: dict[str, str]
+
+
+class InsightEvidence(_Model):
+    numbers: dict[str, float]
+    links: list[InsightLink]
+
+
+class Insight(_Model):
+    """docs/INSIGHTS.md Section 2. Produced from phase U3 on; summaries carry [] until then."""
+
+    id: str
+    rule_id: str
+    app: str
+    env: str
+    severity: Literal["action", "look", "fyi"]
+    status: Literal["open", "resolved"]
+    first_seen: float
+    last_seen: float
+    snoozed_until: float | None
+    title: str
+    why_it_matters: str
+    what_to_check: list[str]
+    evidence: InsightEvidence
+    how_decided: str
+
+
+class Change(_Model):
+    ts: float
+    kind: Literal["prompt_version", "app_version"]
+    label: str
+
+
+class Summary(_Model):
+    app: str
+    env: str
+    range: Range
+    generated_at: float
+    verdict: Verdict
+    requests_total: int
+    pulse: Pulse
+    vitals: Vitals
+    insights: list[Insight]
+    changes: list[Change]

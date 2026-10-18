@@ -1,0 +1,54 @@
+.verdict {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  max-width: var(--prose);
+}
+
+.headline {
+  font-size: var(--fs-verdict);
+  line-height: var(--lh-verdict);
+  font-weight: var(--fw-strong);
+  letter-spacing: var(--tracking-large);
+}
+
+.detail {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--muted);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-top: var(--s2);
+  padding: 0 var(--s5);
+  border-radius: var(--r-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+
+.bone {
+  display: block;
+  border-radius: var(--r-control);
+  background: var(--press);
+}
+
+.boneBadge {
+  width: calc(var(--s8) + var(--s5));
+  height: var(--lh-small);
+}
+
+.boneHeadline {
+  width: min(100%, calc(var(--content) * 0.6));
+  height: var(--lh-verdict);
+}
+
+.boneDetail {
+  width: min(100%, calc(var(--content) * 0.45));
+  height: var(--lh-lead);
+}

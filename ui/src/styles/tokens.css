@@ -1,0 +1,126 @@
+/* Design tokens (docs/DESIGN_SYSTEM.md). The only file allowed to hold raw colors and sizes. */
+
+:root {
+  /* color, light */
+  --bg: #f6f7f4;
+  --surface: #ffffff;
+  --ink: #16181a;
+  --muted: #5a6168;
+  --line: #dce0da;
+  --accent: #0b6b5d;
+  --good: #1a7548;
+  --warn: #8f5b00;
+  --bad: #b02a2a;
+  --info: #2a5aa0;
+  --on-accent: #ffffff;
+
+  /* tints: 8% of a status color over the surface; hover 4% / press 8% ink */
+  --tint-good: color-mix(in srgb, var(--good) 8%, var(--surface));
+  --tint-warn: color-mix(in srgb, var(--warn) 8%, var(--surface));
+  --tint-bad: color-mix(in srgb, var(--bad) 8%, var(--surface));
+  --tint-info: color-mix(in srgb, var(--info) 8%, var(--surface));
+  --hover: color-mix(in srgb, var(--ink) 4%, transparent);
+  --press: color-mix(in srgb, var(--ink) 8%, transparent);
+
+  /* type */
+  --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --fs-small: 0.8125rem; /* 13px */
+  --lh-small: 1.125rem; /* 18px */
+  --fs-body: 0.9375rem; /* 15px */
+  --lh-body: 1.375rem; /* 22px */
+  --fs-lead: 1.0625rem; /* 17px */
+  --lh-lead: 1.625rem; /* 26px */
+  --fs-section: 1.375rem; /* 22px */
+  --lh-section: 1.875rem; /* 30px */
+  --fs-title: 1.75rem; /* 28px */
+  --lh-title: 2.125rem; /* 34px */
+  --fs-verdict: 2.75rem; /* 44px */
+  --lh-verdict: 3rem; /* 48px */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-strong: 600;
+  --tracking-large: -0.01em;
+  --prose: 68ch;
+
+  /* space scale: 4 8 12 16 24 32 48 72 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+
+  /* shape */
+  --r-control: 8px;
+  --r-panel: 14px;
+  --r-tick: 2px;
+  --r-pill: 999px;
+  --hairline: 1px;
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.12);
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* layout */
+  --rail: 232px;
+  --content: 960px;
+  --gutter: 40px;
+  --tabbar: 64px;
+  --tap: 44px;
+  --hit: 24px;
+  --icon: 20px;
+  --icon-small: 16px;
+  --icon-stroke: 1.75;
+
+  /* motion */
+  --motion-fast: 120ms;
+  --motion-tick: 200ms;
+  --ease: ease-out;
+}
+
+@media (max-width: 639.98px) {
+  :root {
+    --gutter: 16px;
+    --fs-verdict: 1.75rem; /* 28px */
+    --lh-verdict: 2.125rem; /* 34px */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101213;
+    --surface: #181b1c;
+    --ink: #ecefea;
+    --muted: #9aa29f;
+    --line: #2a2f30;
+    --accent: #4fc3ae;
+    --good: #52c48a;
+    --warn: #e3b04b;
+    --bad: #f0746b;
+    --info: #7aa7e8;
+    --on-accent: #101213;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #101213;
+  --surface: #181b1c;
+  --ink: #ecefea;
+  --muted: #9aa29f;
+  --line: #2a2f30;
+  --accent: #4fc3ae;
+  --good: #52c48a;
+  --warn: #e3b04b;
+  --bad: #f0746b;
+  --info: #7aa7e8;
+  --on-accent: #101213;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-tick: 0ms;
+  }
+}

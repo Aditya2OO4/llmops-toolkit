@@ -1,0 +1,919 @@
+{
+  "components": {
+    "schemas": {
+      "AiSpend": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "per_request_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Request Usd"
+          },
+          "usual_cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Cost Usd"
+          }
+        },
+        "required": [
+          "cost_usd",
+          "per_request_usd",
+          "usual_cost_usd",
+          "calls"
+        ],
+        "title": "AiSpend",
+        "type": "object"
+      },
+      "AppItem": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "envs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Envs",
+            "type": "array"
+          },
+          "last_event_at": {
+            "title": "Last Event At",
+            "type": "number"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "attention",
+              "critical",
+              "silent"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "env",
+          "envs",
+          "last_event_at",
+          "state"
+        ],
+        "title": "AppItem",
+        "type": "object"
+      },
+      "AppsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AppItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AppsResponse",
+        "type": "object"
+      },
+      "Change": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "prompt_version",
+              "app_version"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ts",
+          "kind",
+          "label"
+        ],
+        "title": "Change",
+        "type": "object"
+      },
+      "ErrorBody": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "not_found",
+              "bad_request",
+              "unauthorized",
+              "server_error"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "Insight": {
+        "additionalProperties": false,
+        "description": "docs/INSIGHTS.md Section 2. Produced from phase U3 on; summaries carry [] until then.",
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/InsightEvidence"
+          },
+          "first_seen": {
+            "title": "First Seen",
+            "type": "number"
+          },
+          "how_decided": {
+            "title": "How Decided",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_seen": {
+            "title": "Last Seen",
+            "type": "number"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "action",
+              "look",
+              "fyi"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "snoozed_until": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snoozed Until"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "what_to_check": {
+            "items": {
+              "type": "string"
+            },
+            "title": "What To Check",
+            "type": "array"
+          },
+          "why_it_matters": {
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rule_id",
+          "app",
+          "env",
+          "severity",
+          "status",
+          "first_seen",
+          "last_seen",
+          "snoozed_until",
+          "title",
+          "why_it_matters",
+          "what_to_check",
+          "evidence",
+          "how_decided"
+        ],
+        "title": "Insight",
+        "type": "object"
+      },
+      "InsightEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/InsightLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "numbers": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Numbers",
+            "type": "object"
+          }
+        },
+        "required": [
+          "numbers",
+          "links"
+        ],
+        "title": "InsightEvidence",
+        "type": "object"
+      },
+      "InsightLink": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "requests",
+              "logs",
+              "ai",
+              "quality"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Query",
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "query"
+        ],
+        "title": "InsightLink",
+        "type": "object"
+      },
+      "Pulse": {
+        "additionalProperties": false,
+        "properties": {
+          "minutes": {
+            "items": {
+              "$ref": "#/components/schemas/PulseMinute"
+            },
+            "title": "Minutes",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PulseSummary"
+          }
+        },
+        "required": [
+          "minutes",
+          "summary"
+        ],
+        "title": "Pulse",
+        "type": "object"
+      },
+      "PulseMinute": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "slow": {
+            "title": "Slow",
+            "type": "boolean"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ts",
+          "requests",
+          "failed",
+          "slow"
+        ],
+        "title": "PulseMinute",
+        "type": "object"
+      },
+      "PulseSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "failing": {
+            "title": "Failing",
+            "type": "integer"
+          },
+          "normal": {
+            "title": "Normal",
+            "type": "integer"
+          },
+          "silent": {
+            "title": "Silent",
+            "type": "integer"
+          },
+          "slow": {
+            "title": "Slow",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "normal",
+          "failing",
+          "slow",
+          "silent"
+        ],
+        "title": "PulseSummary",
+        "type": "object"
+      },
+      "Quality": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "test_run",
+              "live_sample"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "previous_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Score"
+          },
+          "previous_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Version"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "score",
+          "previous_score",
+          "version",
+          "previous_version",
+          "kind"
+        ],
+        "title": "Quality",
+        "type": "object"
+      },
+      "Reliability": {
+        "additionalProperties": false,
+        "properties": {
+          "ok_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ok Ratio"
+          },
+          "previous_ok_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Ok Ratio"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok_ratio",
+          "previous_ok_ratio",
+          "requests"
+        ],
+        "title": "Reliability",
+        "type": "object"
+      },
+      "SetupStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key"
+          },
+          "api_key_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key Hint"
+          },
+          "apps_seen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Apps Seen",
+            "type": "array"
+          },
+          "events_total": {
+            "title": "Events Total",
+            "type": "integer"
+          },
+          "first_event_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Event At"
+          },
+          "server_url": {
+            "title": "Server Url",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_url",
+          "api_key_hint",
+          "api_key",
+          "events_total",
+          "first_event_at",
+          "apps_seen",
+          "version"
+        ],
+        "title": "SetupStatus",
+        "type": "object"
+      },
+      "Speed": {
+        "additionalProperties": false,
+        "properties": {
+          "approx": {
+            "default": true,
+            "title": "Approx",
+            "type": "boolean"
+          },
+          "slow_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slow Ms"
+          },
+          "typical_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical Ms"
+          },
+          "usual_slow_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Slow Ms"
+          },
+          "usual_typical_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Typical Ms"
+          }
+        },
+        "required": [
+          "typical_ms",
+          "slow_ms",
+          "usual_typical_ms",
+          "usual_slow_ms"
+        ],
+        "title": "Speed",
+        "type": "object"
+      },
+      "Summary": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "number"
+          },
+          "insights": {
+            "items": {
+              "$ref": "#/components/schemas/Insight"
+            },
+            "title": "Insights",
+            "type": "array"
+          },
+          "pulse": {
+            "$ref": "#/components/schemas/Pulse"
+          },
+          "range": {
+            "enum": [
+              "1h",
+              "6h",
+              "24h",
+              "7d"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "requests_total": {
+            "title": "Requests Total",
+            "type": "integer"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "vitals": {
+            "$ref": "#/components/schemas/Vitals"
+          }
+        },
+        "required": [
+          "app",
+          "env",
+          "range",
+          "generated_at",
+          "verdict",
+          "requests_total",
+          "pulse",
+          "vitals",
+          "insights",
+          "changes"
+        ],
+        "title": "Summary",
+        "type": "object"
+      },
+      "Verdict": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "enum": [
+              "ok",
+              "attention",
+              "critical",
+              "silent",
+              "no_data"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "silent_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Silent Minutes"
+          },
+          "top_insight_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Insight Id"
+          }
+        },
+        "required": [
+          "level"
+        ],
+        "title": "Verdict",
+        "type": "object"
+      },
+      "Vitals": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_spend": {
+            "$ref": "#/components/schemas/AiSpend"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Quality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reliability": {
+            "$ref": "#/components/schemas/Reliability"
+          },
+          "speed": {
+            "$ref": "#/components/schemas/Speed"
+          }
+        },
+        "required": [
+          "reliability",
+          "speed",
+          "ai_spend",
+          "quality"
+        ],
+        "title": "Vitals",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "llmops UI read API",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/apps": {
+      "get": {
+        "operationId": "list_apps_api_v1_apps_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "List Apps"
+      }
+    },
+    "/api/v1/apps/{app}/summary": {
+      "get": {
+        "operationId": "app_summary_api_v1_apps__app__summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          },
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d"
+              ],
+              "title": "Range",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "App Summary"
+      }
+    },
+    "/api/v1/setup/status": {
+      "get": {
+        "operationId": "setup_status_api_v1_setup_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Setup Status"
+      }
+    }
+  }
+}

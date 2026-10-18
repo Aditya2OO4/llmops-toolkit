@@ -8,15 +8,20 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Engine, create_engine, text
+from sqlalchemy import Engine, create_engine, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from llmops_server.models import TABLES
+from llmops_server.models_ui import logs, route_rollups
+from llmops_server.rollups import Rollups, RouteCap
 from llmops_server.worker import BatchWorker
 
 log = logging.getLogger("llmops_server")
 Row = tuple[str, dict]  # (table name, column values)
+WRITE_TABLES = {name: model.__table__ for name, model in TABLES.items()} | {"logs": logs}
+# Tables with a natural unique key: a retried event is not inserted twice, so not counted twice.
+DEDUPE_KEYS = {"spans": ("trace_id", "span_id"), "eval_scores": ("run_id", "case_id", "evaluator")}
 
 
 def make_engine(url: str) -> Engine:
@@ -54,23 +59,46 @@ class DbWriter(BatchWorker):
         super().__init__(max_queue=max_queue, batch_size=500, flush_s=0.5)
         self.engine = engine
         self._insert = {"postgresql": pg_insert, "sqlite": sqlite_insert}.get(engine.dialect.name)
+        self._route_cap = RouteCap(self._stored_routes)
+
+    def _stored_routes(self, service: str) -> list[str]:
+        stmt = select(route_rollups.c.route).where(route_rollups.c.service == service).distinct()
+        with self.engine.connect() as conn:
+            return list(conn.execute(stmt).scalars())
 
     def process(self, batch: list[Row]) -> None:
         grouped: dict[str, list[dict]] = {}
         seen_runs: set[str] = set()
+        runs: dict[str, dict] = {}
         for table, row in batch:
             if table == "eval_runs":  # one row per run_id per batch
+                runs[row["run_id"]] = row
                 if row["run_id"] in seen_runs:
                     continue
                 seen_runs.add(row["run_id"])
             grouped.setdefault(table, []).append(row)
+        rollups = Rollups(self._route_cap) if self._insert else None
         with self.engine.begin() as conn:
-            for table in ("eval_runs", "spans", "llm_calls", "tasks", "eval_scores"):
+            for table in ("eval_runs", "spans", "llm_calls", "tasks", "eval_scores", "logs"):
                 rows = grouped.get(table)
                 if not rows:
                     continue
-                model = TABLES[table].__table__
+                model = WRITE_TABLES[table]
                 if self._insert is None:
                     conn.execute(model.insert(), rows)
-                else:  # duplicates (SDK retries) are ignored, not errors
-                    conn.execute(self._insert(model).on_conflict_do_nothing(), rows)
+                    continue
+                stmt = self._insert(model).on_conflict_do_nothing()  # SDK retries are ignored
+                dedupe = DEDUPE_KEYS.get(table)
+                if dedupe:  # count only rows actually inserted, so rollups equal raw totals
+                    stmt = stmt.returning(*(model.c[k] for k in dedupe))
+                    inserted = {tuple(r) for r in conn.execute(stmt, rows)}
+                    rows = [r for r in rows if tuple(r[k] for k in dedupe) in inserted]
+                else:
+                    conn.execute(stmt, rows)
+                for row in rows:
+                    if table == "eval_scores" and row["run_id"] in runs:
+                        run = runs[row["run_id"]]
+                        row = {**row, "service": run["service"], "env": run["env"]}
+                    rollups.add(table, row)
+            if rollups is not None and not rollups.empty():
+                rollups.upsert(conn)

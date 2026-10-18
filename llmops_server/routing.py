@@ -115,7 +115,24 @@ def to_rows(e: Event) -> list[Row]:
                 },
             ),
         ]
-    return []  # log -> Loki, queue -> metrics only
+    if isinstance(e, LogEvent):  # Postgres copy for the product UI; the Loki push is unchanged
+        return [
+            (
+                "logs",
+                {
+                    "ts": _dt(e.ts),
+                    "service": e.service,
+                    "env": e.env,
+                    "level": e.level,
+                    "trace_id": e.trace_id,
+                    "span_id": e.span_id,
+                    "logger": e.logger,
+                    "msg": e.msg,
+                    "fields": e.fields,
+                },
+            )
+        ]
+    return []  # queue -> metrics only
 
 
 def route(events: list[Event], writer: DbWriter, loki: LokiClient) -> None:

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "server_error",
+    "message": "The llmops server is not reachable."
+  }
+}

@@ -1,0 +1,33 @@
+"""Write docs/ui-api/openapi.json: the OpenAPI schema of the UI read API (/api/v1 only).
+
+ui/ generates its TypeScript types from this file (`npm run gen:api`), so the UI build needs no
+running server. tests/test_ui_api.py fails when the committed file is out of date.
+    python scripts/export_ui_openapi.py
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from fastapi import FastAPI
+
+from llmops_server.api_ui.router import router
+
+OUT = Path(__file__).resolve().parent.parent / "docs" / "ui-api" / "openapi.json"
+
+
+def schema() -> dict:
+    app = FastAPI(title="llmops UI read API", version="1")
+    app.include_router(router)
+    return app.openapi()
+
+
+def render() -> str:
+    return json.dumps(schema(), indent=2, sort_keys=True) + "\n"
+
+
+if __name__ == "__main__":
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(render(), encoding="utf-8", newline="\n")
+    print(f"wrote {OUT}")

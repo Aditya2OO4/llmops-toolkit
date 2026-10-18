@@ -1,0 +1,16 @@
+{
+  "apps": {
+    "items": [],
+    "next_cursor": null
+  },
+  "setup": {
+    "server_url": "http://localhost:8765",
+    "api_key_hint": "dev-...me",
+    "api_key": "dev-demo-key-not-real-me",
+    "events_total": 0,
+    "first_event_at": null,
+    "apps_seen": [],
+    "version": "0.1.0"
+  },
+  "summaries": {}
+}

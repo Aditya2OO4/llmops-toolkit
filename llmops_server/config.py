@@ -17,3 +17,6 @@ class ServerSettings(BaseSettings):
     retention_spans_days: float = Field(default=7, gt=0)  # spans older than this are deleted
     retention_days: float = Field(default=90, gt=0)  # llm_calls, tasks, eval rows
     retention_interval_s: float = Field(default=86_400, ge=0)  # 0 disables the in-server job
+    retention_logs_days: float = Field(default=7, gt=0)  # Postgres logs copy (product UI)
+    retention_rollups_days: float = Field(default=90, gt=0)  # UI rollup tables
+    ui_dir: str = ""  # built UI (index.html + assets); empty = llmops_server/static

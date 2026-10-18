@@ -1,4 +1,4 @@
-"""llmops ingest server: POST /v1/ingest, GET /v1/services, /healthz, /metrics, /ui."""
+"""llmops server: /v1/ingest, /v1/services, /healthz, /metrics, /ui, /api/v1, product UI at /."""
 
 from __future__ import annotations
 
@@ -6,11 +6,15 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
+from llmops_server.api_ui import spa
+from llmops_server.api_ui.router import router as api_ui_router
+from llmops_server.backfill import backfill_if_empty
 from llmops_server.config import ServerSettings
 from llmops_server.db import DbWriter, make_engine, migrate
 from llmops_server.ingest import router as ingest_router
@@ -34,6 +38,10 @@ def create_app(
             log.warning("LLMOPS_API_KEY is not set: every ingest request will get 401")
         migrate(cfg.db_url)
         engine = make_engine(cfg.db_url)
+        try:  # first start after upgrading: fill the UI rollups from existing data
+            backfill_if_empty(engine)
+        except Exception as exc:  # noqa: BLE001 - the UI is optional; ingest must start
+            log.warning("rollup backfill failed (%s); run `llmops backfill`", exc)
         client = httpx.Client(transport=loki_transport, timeout=10) if loki_transport else None
         app.state.engine = engine
         app.state.writer = DbWriter(engine, max_queue=cfg.writer_queue_max)
@@ -41,7 +49,12 @@ def create_app(
         app.state.writer.start()
         app.state.loki.start()
         retention = RetentionJob(
-            engine, cfg.retention_spans_days, cfg.retention_days, cfg.retention_interval_s
+            engine,
+            cfg.retention_spans_days,
+            cfg.retention_days,
+            cfg.retention_interval_s,
+            cfg.retention_logs_days,
+            cfg.retention_rollups_days,
         )
         retention.start()
         try:
@@ -59,6 +72,10 @@ def create_app(
     app.include_router(ingest_router)
     app.include_router(services_router)
     app.include_router(ui_router)
+    app.include_router(api_ui_router)
+    spa.install(
+        app, Path(app.state.settings.ui_dir) if app.state.settings.ui_dir else spa.DEFAULT_DIR
+    )
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:

@@ -1,0 +1,446 @@
+{
+  "apps": {
+    "items": [
+      {
+        "app": "job-hunter",
+        "env": "production",
+        "envs": [
+          "production"
+        ],
+        "last_event_at": 1759997760,
+        "state": "silent"
+      }
+    ],
+    "next_cursor": null
+  },
+  "setup": {
+    "server_url": "http://localhost:8765",
+    "api_key_hint": "dev-...me",
+    "api_key": "dev-demo-key-not-real-me",
+    "events_total": 47100,
+    "first_event_at": 1759482200,
+    "apps_seen": [
+      "job-hunter"
+    ],
+    "version": "0.1.0"
+  },
+  "summaries": {
+    "job-hunter": {
+      "app": "job-hunter",
+      "env": "production",
+      "range": "24h",
+      "generated_at": 1760000600,
+      "verdict": {
+        "level": "silent",
+        "top_insight_id": null,
+        "silent_minutes": 47
+      },
+      "requests_total": 860,
+      "pulse": {
+        "minutes": [
+          {
+            "ts": 1759997040,
+            "requests": 9,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997100,
+            "requests": 8,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997160,
+            "requests": 11,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997220,
+            "requests": 8,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997280,
+            "requests": 10,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997340,
+            "requests": 10,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997400,
+            "requests": 12,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997460,
+            "requests": 10,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997520,
+            "requests": 16,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997580,
+            "requests": 16,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997640,
+            "requests": 10,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997700,
+            "requests": 17,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997760,
+            "requests": 14,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997820,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997880,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997940,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998000,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998060,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998120,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998180,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998240,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998300,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998360,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998420,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998480,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998540,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998600,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998660,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998720,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998780,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998840,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998900,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998960,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999020,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999080,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999140,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999200,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999260,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999320,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999380,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999440,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999500,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999560,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999620,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999680,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999740,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999800,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999860,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999920,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999980,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000040,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000100,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000160,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000220,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000280,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000340,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000400,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000460,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000520,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1760000580,
+            "requests": 0,
+            "failed": 0,
+            "slow": false
+          }
+        ],
+        "summary": {
+          "normal": 13,
+          "failing": 0,
+          "slow": 0,
+          "silent": 47
+        }
+      },
+      "vitals": {
+        "reliability": {
+          "ok_ratio": 0.994,
+          "previous_ok_ratio": 0.992,
+          "requests": 860
+        },
+        "speed": {
+          "typical_ms": 800,
+          "slow_ms": 3100,
+          "usual_typical_ms": 700,
+          "usual_slow_ms": 2900,
+          "approx": true
+        },
+        "ai_spend": {
+          "cost_usd": 1.42,
+          "per_request_usd": 0.0041,
+          "usual_cost_usd": 1.1,
+          "calls": 1180
+        },
+        "quality": {
+          "score": 87,
+          "previous_score": 86,
+          "version": "v4",
+          "previous_version": "v3",
+          "kind": "test_run"
+        }
+      },
+      "insights": [],
+      "changes": [
+        {
+          "ts": 1759989780,
+          "kind": "prompt_version",
+          "label": "Prompt version v4 started being used"
+        }
+      ]
+    }
+  }
+}

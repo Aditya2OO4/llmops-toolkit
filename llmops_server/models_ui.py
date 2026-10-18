@@ -1,0 +1,93 @@
+"""Product UI tables (docs/UI_ARCHITECTURE.md Section 2): per-minute rollups and a logs copy.
+
+Rollups are written at ingest (same transaction as the raw rows) and rebuilt by the backfill.
+`service` is the repo's name for what the UI calls an "app". Histogram bucket counts are one
+integer column per bucket (h00.. for HTTP, l00.. for LLM latency) so the same schema works on
+PostgreSQL and the SQLite dev fallback; bounds are the ones in llmops_server/metrics.py.
+"""
+
+from __future__ import annotations
+
+from sqlalchemy import Column, DateTime, Float, Index, Integer, String, Table
+
+from llmops_server.models import Base, IdType, JSONType
+
+TS = DateTime(timezone=True)
+
+# Upper bounds in ms; the last column of each set counts everything above the last bound.
+HTTP_BOUNDS_MS = (5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 30000)
+LLM_BOUNDS_MS = (100, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 60000)
+HTTP_COLS = tuple(f"h{i:02d}" for i in range(len(HTTP_BOUNDS_MS) + 1))
+LLM_COLS = tuple(f"l{i:02d}" for i in range(len(LLM_BOUNDS_MS) + 1))
+
+KEY_MINUTE = ("service", "env", "bucket_ts")
+KEY_ROUTE = (*KEY_MINUTE, "route", "method")
+KEY_MODEL = (*KEY_MINUTE, "provider", "model", "prompt_version")
+
+MINUTE_INT = (
+    "events",
+    "requests",
+    "failed_5xx",
+    "failed_4xx",
+    *HTTP_COLS,
+    "llm_calls",
+    "llm_errors",
+    "input_tokens",
+    "output_tokens",
+    *LLM_COLS,
+    "tasks_ok",
+    "tasks_failed",
+)
+ROUTE_INT = ("requests", "failed_5xx", *HTTP_COLS)
+MODEL_INT = ("calls", "errors", "input_tokens", "output_tokens", *LLM_COLS)
+
+
+def _key_cols(names: tuple[str, ...]) -> list[Column]:
+    sizes = {"service": 64, "env": 32, "route": 200, "method": 8}
+    sizes |= {"provider": 100, "model": 100, "prompt_version": 64}
+    return [
+        Column(n, TS if n == "bucket_ts" else String(sizes[n]), primary_key=True, nullable=False)
+        for n in names
+    ]
+
+
+def _counters(names: tuple[str, ...], cost: bool) -> list[Column]:
+    cols = [Column(n, Integer, nullable=False, default=0) for n in names]
+    if cost:
+        cols.append(Column("cost_usd", Float, nullable=False, default=0.0))
+    return cols
+
+
+minute_rollups = Table(
+    "minute_rollups", Base.metadata, *_key_cols(KEY_MINUTE), *_counters(MINUTE_INT, cost=True)
+)
+route_rollups = Table(
+    "route_rollups", Base.metadata, *_key_cols(KEY_ROUTE), *_counters(ROUTE_INT, cost=False)
+)
+model_rollups = Table(
+    "model_rollups", Base.metadata, *_key_cols(KEY_MODEL), *_counters(MODEL_INT, cost=True)
+)
+Index("ix_minute_rollups_bucket", minute_rollups.c.bucket_ts)
+
+logs = Table(
+    "logs",
+    Base.metadata,
+    Column("id", IdType, primary_key=True, autoincrement=True),
+    Column("ts", TS, nullable=False),
+    Column("service", String(64), nullable=False),
+    Column("env", String(32), nullable=False),
+    Column("level", String(8), nullable=False),
+    Column("trace_id", String(32)),
+    Column("span_id", String(16)),
+    Column("logger", String(200), nullable=False),
+    Column("msg", String(8192), nullable=False),
+    Column("fields", JSONType, nullable=False),
+)
+Index("ix_logs_service_env_ts", logs.c.service, logs.c.env, logs.c.ts)
+Index("ix_logs_trace_id", logs.c.trace_id)
+
+ROLLUPS = {
+    "minute_rollups": (minute_rollups, KEY_MINUTE),
+    "route_rollups": (route_rollups, KEY_ROUTE),
+    "model_rollups": (model_rollups, KEY_MODEL),
+}

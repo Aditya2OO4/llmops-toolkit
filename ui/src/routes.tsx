@@ -1,0 +1,26 @@
+import type { RouteObject } from "react-router-dom";
+import { AppShell } from "./components/AppShell/AppShell";
+import { Building } from "./screens/Building";
+import { NotFound } from "./screens/NotFound";
+import { Overview } from "./screens/Overview";
+import { RootRedirect } from "./screens/RootRedirect";
+
+// URLs from docs/UI_ARCHITECTURE.md Section 5. Screens not built yet show their question and a way back.
+export const routes: RouteObject[] = [
+  {
+    path: "/",
+    element: <AppShell />,
+    children: [
+      { index: true, element: <RootRedirect /> },
+      { path: "apps/:app", element: <Overview /> },
+      { path: "apps/:app/attention", element: <Building screen="attention" /> },
+      { path: "apps/:app/requests", element: <Building screen="requests" /> },
+      { path: "apps/:app/ai", element: <Building screen="ai" /> },
+      { path: "apps/:app/quality", element: <Building screen="quality" /> },
+      { path: "requests/:traceId", element: <Building screen="story" /> },
+      { path: "setup", element: <Building screen="setup" /> },
+      { path: "advanced", element: <Building screen="advanced" /> },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+];

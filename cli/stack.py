@@ -99,7 +99,8 @@ def up(demo: bool = False, build: bool = True, quiet: bool = False) -> int:
     if code == 0 and not quiet:
         u = urls()
         typer.echo("\nstack is up")
-        typer.echo(f"  Grafana  {u['grafana']}  (user admin, password in {ENV_FILE})")
+        typer.echo(f"  open     {u['server']}/  (your apps, in plain words)")
+        typer.echo(f"  Grafana  {u['grafana']}  (advanced; user admin, password in {ENV_FILE})")
         typer.echo(f"  ingest   {u['server']}")
         typer.echo("next: `llmops init` in your project, or `llmops demo` for sample data")
     return code
@@ -108,3 +109,10 @@ def up(demo: bool = False, build: bool = True, quiet: bool = False) -> int:
 def down(volumes: bool = False) -> int:
     args = ["--profile", "demo", "down", *(["-v"] if volumes else [])]
     return subprocess.call(compose_cmd(*args))
+
+
+def backfill() -> int:
+    """Rebuild the UI rollups from the raw tables inside the running server container."""
+    load_dotenv()
+    cmd = compose_cmd("exec", "-T", "llmops-server", "python", "-m", "llmops_server.backfill")
+    return subprocess.call(cmd)

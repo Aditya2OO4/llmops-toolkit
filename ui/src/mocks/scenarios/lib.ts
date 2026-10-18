@@ -1,0 +1,136 @@
+// Helpers for deterministic fixtures. Every scenario is a pure function of `now` (epoch seconds),
+// so screenshots are stable and the golden files in docs/ui-api-examples never drift.
+import type { AppsResponse, Insight, SetupStatus, Summary } from "../../api/models";
+
+export type ScenarioName =
+  | "healthy"
+  | "degraded"
+  | "cost-spike"
+  | "quality-regression"
+  | "silent"
+  | "empty"
+  | "error";
+
+export interface ScenarioData {
+  apps: AppsResponse;
+  setup: SetupStatus;
+  summaries: Record<string, Summary>;
+}
+
+export type Scenario =
+  | { kind: "data"; data: ScenarioData }
+  | { kind: "error"; error: { error: { code: "server_error"; message: string } } };
+
+/** Small seeded PRNG (mulberry32): same seed, same numbers, on every machine. */
+export function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const minuteOf = (now: number) => Math.floor(now / 60) * 60;
+
+interface PulseOptions {
+  seed: number;
+  perMinute: number;
+  failing?: (i: number) => boolean; // i = 0 (oldest) .. 59 (newest)
+  slow?: (i: number) => boolean;
+  silent?: (i: number) => boolean;
+}
+
+export function pulse(now: number, o: PulseOptions): Summary["pulse"] {
+  const rand = seeded(o.seed);
+  const end = minuteOf(now);
+  const counts = { normal: 0, failing: 0, slow: 0, silent: 0 };
+  const minutes = Array.from({ length: 60 }, (_, i) => {
+    const ts = end - (59 - i) * 60;
+    const r = rand();
+    if (o.silent?.(i)) {
+      counts.silent += 1;
+      return { ts, requests: 0, failed: 0, slow: false };
+    }
+    const requests = Math.max(1, Math.round(o.perMinute * (0.6 + 0.8 * r)));
+    const failing = o.failing?.(i) ?? false;
+    const failed = failing ? Math.max(2, Math.round(requests * 0.12)) : 0;
+    const slow = !failing && (o.slow?.(i) ?? false);
+    counts[failing ? "failing" : slow ? "slow" : "normal"] += 1;
+    return { ts, requests, failed, slow };
+  });
+  return { minutes, summary: counts };
+}
+
+export function setup(now: number, apps: string[], events: number): SetupStatus {
+  return {
+    server_url: "http://localhost:8765",
+    api_key_hint: "dev-...me",
+    api_key: "dev-demo-key-not-real-me",
+    events_total: events,
+    first_event_at: events ? now - 6 * 86400 : null,
+    apps_seen: apps,
+    version: "0.1.0",
+  };
+}
+
+export function appsList(now: number, rows: [string, string, number, AppsResponse["items"][number]["state"]][]): AppsResponse {
+  return {
+    items: rows.map(([app, env, quietS, state]) => ({
+      app,
+      env,
+      envs: [env],
+      last_event_at: now - quietS,
+      state,
+    })),
+    next_cursor: null,
+  };
+}
+
+type InsightInput = Pick<Insight, "id" | "rule_id" | "severity" | "title" | "why_it_matters" | "what_to_check" | "how_decided"> & {
+  startedMinAgo: number;
+  numbers: Record<string, number>;
+  links: Insight["evidence"]["links"];
+};
+
+export function insight(now: number, app: string, env: string, i: InsightInput): Insight {
+  return {
+    id: i.id,
+    rule_id: i.rule_id,
+    app,
+    env,
+    severity: i.severity,
+    status: "open",
+    first_seen: now - i.startedMinAgo * 60,
+    last_seen: now - 30,
+    snoozed_until: null,
+    title: i.title,
+    why_it_matters: i.why_it_matters,
+    what_to_check: i.what_to_check,
+    evidence: { numbers: i.numbers, links: i.links },
+    how_decided: i.how_decided,
+  };
+}
+
+/** A healthy-looking summary; scenarios override the parts that differ. */
+export function baseSummary(now: number, app: string, env: string, seed: number): Summary {
+  return {
+    app,
+    env,
+    range: "24h",
+    generated_at: now,
+    verdict: { level: "ok", top_insight_id: null, silent_minutes: null },
+    requests_total: 1240,
+    pulse: pulse(now, { seed, perMinute: 14 }),
+    vitals: {
+      reliability: { ok_ratio: 0.992, previous_ok_ratio: 0.989, requests: 1240 },
+      speed: { typical_ms: 800, slow_ms: 3100, usual_typical_ms: 700, usual_slow_ms: 2900, approx: true },
+      ai_spend: { cost_usd: 1.42, per_request_usd: 0.0041, usual_cost_usd: 1.1, calls: 1180 },
+      quality: { score: 87, previous_score: 86, version: "v4", previous_version: "v3", kind: "test_run" },
+    },
+    insights: [],
+    changes: [{ ts: minuteOf(now) - 3 * 3600, kind: "prompt_version", label: "Prompt version v4 started being used" }],
+  };
+}

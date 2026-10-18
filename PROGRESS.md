@@ -21,7 +21,7 @@ Current phase: 14 built, awaiting CI + owner approval (owner said go 2026-10-17)
 | 14 Prod story | in progress | see sub-steps below |
 | 15 Polish | todo | |
 | - | U-audit Adoption audit (no code) | done | docs/ui-review/adoption-audit.md; owner said go 2026-10-18 |
-| - | U0 UI foundations | todo | |
+| - | U0 UI foundations | in progress | built; awaiting CI (ci, ui) + owner review of screenshots / Pages demo |
 | - | U1 Setup and first run | todo | |
 | - | U2 Overview | todo | |
 | - | U3 Needs attention (insights engine) | todo | |
@@ -33,6 +33,15 @@ Current phase: 14 built, awaiting CI + owner approval (owner said go 2026-10-17)
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
+
+## U0 sub-steps
+- [x] migration 0002: minute/route/model rollups + Postgres logs table; rollups written at ingest (dedupe-safe)
+- [x] backfill (startup when empty, `llmops backfill`), retention for logs (7 d) and rollups (90 d)
+- [x] /api/v1: apps, setup/status, apps/{app}/summary; error shape; OpenAPI export + contract tests
+- [x] UI served at / (404-fallback, old routes untouched, CSP); Dockerfile multi-stage
+- [x] ui/ scaffold: tokens, shell, copy, API + mock client, 7 scenarios, lint:copy, check-tokens, vitest, e2e + axe, shots
+- [x] UI review round 1 + 2 (docs/ui-review/U0.md)
+- [ ] CI green (`ci`: unit, stack incl. ci_ui0, cli, prod; `ui`: ui, ui-e2e, pages) + owner approval
 
 ## Phase 14 sub-steps
 - [x] alert rules (error spike, cost spike, score drop, server down), loaded in dev + prod

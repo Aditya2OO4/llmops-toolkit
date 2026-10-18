@@ -41,6 +41,12 @@ def up(
 
 
 @app.command()
+def backfill() -> None:
+    """Rebuild the product UI's summary tables from stored data (safe to run again)."""
+    raise typer.Exit(stack.backfill())
+
+
+@app.command()
 def down(volumes: bool = typer.Option(False, "--volumes", "-v", help="Also delete data.")) -> None:
     """Stop the local stack."""
     raise typer.Exit(stack.down(volumes))

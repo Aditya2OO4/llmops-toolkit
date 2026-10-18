@@ -1,0 +1,520 @@
+{
+  "apps": {
+    "items": [
+      {
+        "app": "job-hunter",
+        "env": "production",
+        "envs": [
+          "production"
+        ],
+        "last_event_at": 1760000590,
+        "state": "critical"
+      }
+    ],
+    "next_cursor": null
+  },
+  "setup": {
+    "server_url": "http://localhost:8765",
+    "api_key_hint": "dev-...me",
+    "api_key": "dev-demo-key-not-real-me",
+    "events_total": 51330,
+    "first_event_at": 1759482200,
+    "apps_seen": [
+      "job-hunter"
+    ],
+    "version": "0.1.0"
+  },
+  "summaries": {
+    "job-hunter": {
+      "app": "job-hunter",
+      "env": "production",
+      "range": "24h",
+      "generated_at": 1760000600,
+      "verdict": {
+        "level": "critical",
+        "top_insight_id": "ins_degraded_err",
+        "silent_minutes": null
+      },
+      "requests_total": 1310,
+      "pulse": {
+        "minutes": [
+          {
+            "ts": 1759997040,
+            "requests": 14,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997100,
+            "requests": 14,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997160,
+            "requests": 12,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997220,
+            "requests": 14,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997280,
+            "requests": 15,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997340,
+            "requests": 20,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997400,
+            "requests": 19,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997460,
+            "requests": 13,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997520,
+            "requests": 14,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997580,
+            "requests": 18,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997640,
+            "requests": 11,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997700,
+            "requests": 13,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997760,
+            "requests": 16,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997820,
+            "requests": 13,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997880,
+            "requests": 10,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759997940,
+            "requests": 20,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998000,
+            "requests": 11,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998060,
+            "requests": 16,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998120,
+            "requests": 19,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998180,
+            "requests": 10,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998240,
+            "requests": 15,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998300,
+            "requests": 12,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998360,
+            "requests": 16,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998420,
+            "requests": 15,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998480,
+            "requests": 10,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998540,
+            "requests": 17,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998600,
+            "requests": 19,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998660,
+            "requests": 20,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998720,
+            "requests": 17,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998780,
+            "requests": 16,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998840,
+            "requests": 11,
+            "failed": 0,
+            "slow": true
+          },
+          {
+            "ts": 1759998900,
+            "requests": 13,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759998960,
+            "requests": 14,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999020,
+            "requests": 13,
+            "failed": 0,
+            "slow": true
+          },
+          {
+            "ts": 1759999080,
+            "requests": 17,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999140,
+            "requests": 14,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999200,
+            "requests": 14,
+            "failed": 0,
+            "slow": true
+          },
+          {
+            "ts": 1759999260,
+            "requests": 20,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999320,
+            "requests": 16,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999380,
+            "requests": 18,
+            "failed": 0,
+            "slow": true
+          },
+          {
+            "ts": 1759999440,
+            "requests": 13,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999500,
+            "requests": 19,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999560,
+            "requests": 20,
+            "failed": 0,
+            "slow": true
+          },
+          {
+            "ts": 1759999620,
+            "requests": 19,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999680,
+            "requests": 17,
+            "failed": 0,
+            "slow": false
+          },
+          {
+            "ts": 1759999740,
+            "requests": 11,
+            "failed": 0,
+            "slow": true
+          },
+          {
+            "ts": 1759999800,
+            "requests": 15,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1759999860,
+            "requests": 10,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1759999920,
+            "requests": 10,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1759999980,
+            "requests": 18,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000040,
+            "requests": 14,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000100,
+            "requests": 18,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000160,
+            "requests": 12,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000220,
+            "requests": 12,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000280,
+            "requests": 17,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000340,
+            "requests": 19,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000400,
+            "requests": 9,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000460,
+            "requests": 9,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000520,
+            "requests": 10,
+            "failed": 2,
+            "slow": false
+          },
+          {
+            "ts": 1760000580,
+            "requests": 12,
+            "failed": 2,
+            "slow": false
+          }
+        ],
+        "summary": {
+          "normal": 40,
+          "failing": 14,
+          "slow": 6,
+          "silent": 0
+        }
+      },
+      "vitals": {
+        "reliability": {
+          "ok_ratio": 0.951,
+          "previous_ok_ratio": 0.993,
+          "requests": 1310
+        },
+        "speed": {
+          "typical_ms": 1100,
+          "slow_ms": 6200,
+          "usual_typical_ms": 700,
+          "usual_slow_ms": 2900,
+          "approx": true
+        },
+        "ai_spend": {
+          "cost_usd": 1.42,
+          "per_request_usd": 0.0041,
+          "usual_cost_usd": 1.1,
+          "calls": 1180
+        },
+        "quality": {
+          "score": 87,
+          "previous_score": 86,
+          "version": "v4",
+          "previous_version": "v3",
+          "kind": "test_run"
+        }
+      },
+      "insights": [
+        {
+          "id": "ins_degraded_err",
+          "rule_id": "ERR-001",
+          "app": "job-hunter",
+          "env": "production",
+          "severity": "action",
+          "status": "open",
+          "first_seen": 1759999760,
+          "last_seen": 1760000570,
+          "snoozed_until": null,
+          "title": "12 of every 100 requests to /apply are failing",
+          "why_it_matters": "People using /apply are seeing errors right now.",
+          "what_to_check": [
+            "Open a failed request and read its story",
+            "Look at the newest error message in the logs",
+            "Check whether it started after a deploy or prompt change"
+          ],
+          "evidence": {
+            "numbers": {
+              "failed_share": 0.12,
+              "usual_share": 0.004,
+              "window_min": 15,
+              "requests": 212
+            },
+            "links": [
+              {
+                "kind": "requests",
+                "label": "See failed requests",
+                "query": {
+                  "tab": "failed",
+                  "route": "/apply"
+                }
+              }
+            ]
+          },
+          "how_decided": "Failed requests over the last 15 minutes (12.0%) are at least 2% and at least 3 times the usual (0.4%), with 212 requests."
+        },
+        {
+          "id": "ins_degraded_slow",
+          "rule_id": "SLOW-001",
+          "app": "job-hunter",
+          "env": "production",
+          "severity": "look",
+          "status": "open",
+          "first_seen": 1759998680,
+          "last_seen": 1760000570,
+          "snoozed_until": null,
+          "title": "The slowest requests to /search now take about 6.2 s, usually 2.1 s",
+          "why_it_matters": "Some people wait much longer than usual for search results.",
+          "what_to_check": [
+            "Open one of the slowest requests and see which step takes longest",
+            "Check the AI model's speed on AI usage"
+          ],
+          "evidence": {
+            "numbers": {
+              "slow_ms": 6200,
+              "usual_slow_ms": 2100,
+              "window_min": 15,
+              "requests": 96
+            },
+            "links": [
+              {
+                "kind": "requests",
+                "label": "See the slowest requests",
+                "query": {
+                  "tab": "slowest",
+                  "route": "/search"
+                }
+              }
+            ]
+          },
+          "how_decided": "The slowest 1 in 20 requests to /search over 15 minutes took about 6.2 s, at least 2 times the usual 2.1 s, with 96 requests."
+        }
+      ],
+      "changes": [
+        {
+          "ts": 1759989780,
+          "kind": "prompt_version",
+          "label": "Prompt version v4 started being used"
+        }
+      ]
+    }
+  }
+}

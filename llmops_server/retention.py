@@ -2,6 +2,8 @@
 
 spans older than LLMOPS_RETENTION_SPANS_DAYS (default 7); llm_calls, tasks, eval_scores older
 than LLMOPS_RETENTION_DAYS (default 90), then eval_runs that have no scores left.
+Product UI tables: logs older than LLMOPS_RETENTION_LOGS_DAYS (default 7), rollups older than
+LLMOPS_RETENTION_ROLLUPS_DAYS (default 90).
 The server runs it every LLMOPS_RETENTION_INTERVAL_S (default daily; 0 = off). One-off / cron:
     python -m llmops_server.retention --once
 """
@@ -16,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import Engine, delete, exists, select
 
 from llmops_server.models import EvalRun, EvalScore, LlmCall, Span, Task
+from llmops_server.models_ui import ROLLUPS, logs
 
 log = logging.getLogger("llmops_server")
 
@@ -38,10 +41,34 @@ def purge(
     return counts
 
 
+def purge_ui(
+    engine: Engine, logs_days: float, rollups_days: float, now: datetime | None = None
+) -> dict[str, int]:
+    """Delete expired product-UI rows (logs copy, rollups); returns {table: rows deleted}."""
+    now = now or datetime.now(timezone.utc)
+    counts: dict[str, int] = {}
+    with engine.begin() as conn:
+        cut = now - timedelta(days=logs_days)
+        counts["logs"] = conn.execute(delete(logs).where(logs.c.ts < cut)).rowcount
+        cut = now - timedelta(days=rollups_days)
+        for name, (table, _) in ROLLUPS.items():
+            counts[name] = conn.execute(delete(table).where(table.c.bucket_ts < cut)).rowcount
+    return counts
+
+
 class RetentionJob:
     """Background thread: purge now, then every `interval_s` seconds. stop() ends it."""
 
-    def __init__(self, engine: Engine, spans_days: float, days: float, interval_s: float) -> None:
+    def __init__(
+        self,
+        engine: Engine,
+        spans_days: float,
+        days: float,
+        interval_s: float,
+        logs_days: float = 7,
+        rollups_days: float = 90,
+    ) -> None:
+        self.logs_days, self.rollups_days = logs_days, rollups_days
         self.engine, self.spans_days, self.days, self.interval_s = (
             engine,
             spans_days,
@@ -62,6 +89,7 @@ class RetentionJob:
         while not self._stop.is_set():
             try:
                 counts = purge(self.engine, self.spans_days, self.days)
+                counts |= purge_ui(self.engine, self.logs_days, self.rollups_days)
                 if any(counts.values()):
                     log.info("retention: deleted %s", counts)
             except Exception as exc:  # noqa: BLE001 - try again next interval
@@ -77,7 +105,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--once", action="store_true", help="purge once and exit")
     parser.parse_args(argv)
     s = ServerSettings()
-    counts = purge(make_engine(s.db_url), s.retention_spans_days, s.retention_days)
+    engine = make_engine(s.db_url)
+    counts = purge(engine, s.retention_spans_days, s.retention_days)
+    counts |= purge_ui(engine, s.retention_logs_days, s.retention_rollups_days)
     print(
         f"retention: spans > {s.retention_spans_days:g}d, other rows > {s.retention_days:g}d; "
         f"deleted {counts}"

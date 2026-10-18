@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 14 (production setup: docs/prod-deploy.md). Next: polish and packaging.
+Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U0 (shell and verdict).
 
 Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
 
@@ -11,7 +11,8 @@ llmops up        # first run writes .env with random passwords + API key, then s
 llmops demo      # demo app + traffic + example evals; prints dashboard links
 llmops doctor    # server reachable, key accepted, events arriving
 ```
-Grafana: http://127.0.0.1:3000 (user `admin`, password `LLMOPS_GRAFANA_ADMIN_PASSWORD` in `.env`).
+Your apps, in plain words: **http://127.0.0.1:8765/** (the llmops UI, served by the ingest server).
+Grafana (advanced view): http://127.0.0.1:3000 (user `admin`, password `LLMOPS_GRAFANA_ADMIN_PASSWORD` in `.env`).
 Ingest server: http://127.0.0.1:8765. `llmops down` stops it (`-v` deletes data). If a host port is
 taken, set `LLMOPS_POSTGRES_PORT`, `LLMOPS_GRAFANA_PORT`, `LLMOPS_SERVER_PORT`,
 `LLMOPS_PROMETHEUS_PORT` or `LLMOPS_LOKI_PORT` in `.env` (see `.env.example` for all settings).
@@ -37,6 +38,7 @@ Then run the app, send a request, and `llmops doctor --service my-app`.
 |---|---|---|
 | `llmops up [--demo]` | start the stack (`--demo` adds Redis, Celery worker, fake LLM); creates `.env` if missing | compose's |
 | `llmops down [-v]` | stop it (`-v` also deletes data) | compose's |
+| `llmops backfill` | rebuild the UI's summary tables from stored data (safe to repeat; runs by itself on first start) | 0, 1 |
 | `llmops init [PATH] [--service]` | detect frameworks, print snippet + env | 0, 1 bad path |
 | `llmops doctor [--service] [--max-age]` | config, server, API key, events per service/env (via `GET /v1/services`), Prometheus/Grafana for a local server | 0 ok (warnings allowed), 1 a check failed |
 | `llmops demo [--rounds] [--no-up] [--no-evals]` | demo app + traffic + v1/bad-v1 evals | 0, 1 something unexpected |
@@ -269,3 +271,16 @@ HTTPS, only the SDK endpoints public), Grafana and the trace page on loopback (S
 no host ports for Postgres/Prometheus/Loki, alert rules (`docker/prometheus/alerts.yml`, also
 loaded by the dev stack) and data retention (`python -m llmops_server.retention --once`).
 
+
+## Product UI (phase U0)
+The server serves the UI at `/` and its read API at `/api/v1` (`docs/UI_API.md`); every older route
+(`/v1/*`, `/metrics`, `/healthz`, `/ui/traces/*`, `/docs`) behaves as before. The UI reads small
+per-minute summary tables in Postgres, filled at ingest and by `llmops backfill`.
+
+Try the UI with demo data, no server or Docker needed (Node 20+):
+```bash
+cd ui && npm ci && npm run dev:mock     # http://127.0.0.1:5173/?scenario=degraded
+```
+Scenarios: healthy, degraded, cost-spike, quality-regression, silent, empty, error (a "Demo data" menu
+switches them). Against a running stack: `npm run dev` (proxies `/api` to http://127.0.0.1:8765).
+Checks: `npm run typecheck && npm run lint && npm run lint:copy && npm test -- --run && npm run build && npm run e2e`.

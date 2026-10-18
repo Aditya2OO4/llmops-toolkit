@@ -1,0 +1,31 @@
+// Friendly names for the generated API types (src/api/types.ts comes from `npm run gen:api`).
+import type { components } from "./types";
+
+type S = components["schemas"];
+export type AppsResponse = S["AppsResponse"];
+export type AppItem = S["AppItem"];
+export type SetupStatus = S["SetupStatus"];
+export type Summary = S["Summary"];
+export type Verdict = S["Verdict"];
+export type Insight = S["Insight"];
+export type ErrorResponse = S["ErrorResponse"];
+export type Range = Summary["range"];
+
+export interface Api {
+  apps(): Promise<AppsResponse>;
+  setupStatus(): Promise<SetupStatus>;
+  summary(app: string, query: { env?: string; range: Range }): Promise<Summary>;
+}
+
+/** A failed API call. `network` means the server could not be reached at all. */
+export class ApiError extends Error {
+  constructor(
+    readonly kind: "network" | "http",
+    message: string,
+    readonly status?: number,
+    readonly code?: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}

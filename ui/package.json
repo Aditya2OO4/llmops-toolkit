@@ -1,0 +1,73 @@
+{
+  "name": "llmops-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:mock": "vite --mode mock",
+    "build": "tsc --noEmit && vite build",
+    "build:mock": "tsc --noEmit && vite build --mode mock",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && node scripts/check-tokens.mjs",
+    "lint:copy": "node scripts/check-copy.mjs",
+    "test": "vitest",
+    "size": "size-limit",
+    "e2e": "playwright test --grep-invert @shots",
+    "shots": "playwright test --grep @shots",
+    "gen:api": "openapi-typescript ../docs/ui-api/openapi.json -o src/api/types.ts",
+    "gen:examples": "cross-env UPDATE_GOLDEN=1 vitest --run src/mocks/golden.test.ts"
+  },
+  "size-limit": [
+    {
+      "name": "initial JS",
+      "path": "dist/assets/*.js",
+      "gzip": true,
+      "limit": "200 KB"
+    },
+    {
+      "name": "CSS",
+      "path": "dist/assets/*.css",
+      "gzip": true,
+      "limit": "30 KB"
+    }
+  ],
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible-mono": "5.3.0",
+    "@fontsource/atkinson-hyperlegible-next": "5.3.0",
+    "@tanstack/react-query": "5.104.4",
+    "lucide-react": "0.577.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.6"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.64.1",
+    "@size-limit/file": "11.2.0",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.8",
+    "@types/node": "20.19.43",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "4.7.0",
+    "cross-env": "7.0.3",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "globals": "16.5.0",
+    "jsdom": "26.1.0",
+    "openapi-typescript": "7.13.0",
+    "size-limit": "11.2.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.71.2",
+    "vite": "6.4.4",
+    "vitest": "3.2.7"
+  }
+}

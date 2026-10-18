@@ -8,3 +8,8 @@ __pycache__
 .env
 *.db
 tests
+ui/node_modules
+ui/dist
+ui/shots
+ui/test-results
+ui/playwright-report
