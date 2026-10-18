@@ -100,7 +100,8 @@ def _backfill_twice() -> str | None:
     cmd = [*COMPOSE, "exec", "-T", "llmops-server", "python", "-m", "llmops_server.backfill"]
     for _ in range(2):  # idempotent: the second run must give the same totals
         out = subprocess.run(cmd, capture_output=True, text=True)
-        print("  " + (out.stdout.strip() or out.stderr.strip()[-300:]))
+        errors = [line for line in out.stderr.splitlines() if "Error" in line][-3:]
+        print("  " + (out.stdout.strip() or " | ".join(errors) or out.stderr.strip()[-300:]))
         if out.returncode != 0:
             return f"backfill exited {out.returncode}"
     return _totals_match()

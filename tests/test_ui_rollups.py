@@ -149,3 +149,12 @@ def test_purge_ui_deletes_old_logs_and_rollups(client, service):
     assert counts["logs"] == 1 and counts["minute_rollups"] == 0
     counts = retention.purge_ui(engine, 7, 90, now=now + timedelta(days=91))
     assert counts["minute_rollups"] >= 1 and counts["model_rollups"] == 1
+
+
+def test_backfill_streaming_does_not_change_the_connection(client):
+    """Regression (CI, PostgreSQL): yield_per set on the connection turned the rollup INSERTs into
+    server-side cursors ("DECLARE ... CURSOR FOR INSERT"). It must apply to the read only."""
+    engine = client.app.state.engine
+    with engine.connect() as conn:
+        list(bf._rows(conn, select(Span.__table__)))
+        assert "yield_per" not in conn.get_execution_options()

@@ -46,7 +46,9 @@ def _sources() -> list[tuple[str, object]]:
 
 
 def _rows(conn, stmt) -> Iterator[dict]:
-    for row in conn.execution_options(yield_per=CHUNK).execute(stmt).mappings():
+    # Stream on the statement only: Connection.execution_options() changes the connection itself,
+    # which would turn the rollup INSERTs into server-side cursors too (fails on PostgreSQL).
+    for row in conn.execute(stmt.execution_options(yield_per=CHUNK)).mappings():
         yield dict(row)
 
 
