@@ -836,38 +836,26 @@
       "vitals": {
         "reliability": {
           "ok_ratio": 1,
-          "previous_ok_ratio": 0.997,
+          "previous_ok_ratio": null,
           "requests": 310
         },
         "speed": {
-          "typical_ms": 800,
-          "slow_ms": 3100,
-          "usual_typical_ms": 700,
-          "usual_slow_ms": 2900,
+          "typical_ms": 450,
+          "slow_ms": 1200,
+          "usual_typical_ms": null,
+          "usual_slow_ms": null,
           "approx": true
         },
         "ai_spend": {
-          "cost_usd": 1.42,
-          "per_request_usd": 0.0041,
-          "usual_cost_usd": 1.1,
-          "calls": 1180
+          "cost_usd": 0.21,
+          "per_request_usd": 0.00068,
+          "usual_cost_usd": null,
+          "calls": 290
         },
-        "quality": {
-          "score": 87,
-          "previous_score": 86,
-          "version": "v4",
-          "previous_version": "v3",
-          "kind": "test_run"
-        }
+        "quality": null
       },
       "insights": [],
-      "changes": [
-        {
-          "ts": 1759989780,
-          "kind": "prompt_version",
-          "label": "Prompt version v4 started being used"
-        }
-      ]
+      "changes": []
     }
   }
 }

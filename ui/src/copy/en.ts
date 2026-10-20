@@ -93,6 +93,68 @@ export const en = {
     body: "This screen is being built. It arrives in a coming update and will answer this question with your own data.",
     action: "Open overview",
   },
+  overview: {
+    pulse: {
+      label: "Requests per minute, last hour",
+      summary: (c: { normal: number; slow: number; failing: number; silent: number }) =>
+        `Last hour: ${count(c.normal)} normal ${plural(c.normal, "minute", "minutes")}` +
+        (c.slow ? `, ${count(c.slow)} slow` : "") +
+        `, ${count(c.failing)} failing, ${count(c.silent)} silent.`,
+      legend: { normal: "Normal", slow: "Slow", failing: "Failing", silent: "Gap: no requests" },
+    },
+    vitals: "Vital signs",
+    about: "about",
+    noUsual: "Needs more traffic to compare with usual.",
+    since: {
+      "1h": "the hour before",
+      "6h": "the 6 hours before",
+      "24h": "yesterday",
+      "7d": "the week before",
+    } satisfies Record<RangeKey, string>,
+    per: { "1h": "per hour", "6h": "per 6 hours", "24h": "per day", "7d": "per week" } satisfies Record<RangeKey, string>,
+    change: (diff: string, up: boolean, since: string) => `${up ? "Up" : "Down"} ${diff} from ${since}`,
+    same: (since: string) => `Same as ${since}`,
+    reliability: {
+      title: "Reliability",
+      caption: "of requests worked",
+      none: "No requests yet",
+      noneCaption: (range: string) => `in ${range}`,
+    },
+    speed: {
+      title: "Speed",
+      caption: "a typical request",
+      slowest: (v: string) => `Slowest 1 in 20 takes ${v}.`,
+      usual: (v: string) => `Usual: ${v}.`,
+    },
+    spend: {
+      title: "AI spend",
+      caption: (range: string) => `spent on AI in ${range}`,
+      perRequest: (v: string) => `About ${v} per request.`,
+      usual: (v: string, per: string) => `Usual: ${v} ${per}.`,
+      none: (range: string) => `No AI calls in ${range}.`,
+    },
+    quality: {
+      title: "Answer quality",
+      outOf: "/ 100",
+      caption: { test_run: "last test run", live_sample: "live sample of real answers" },
+      change: (diff: number, up: boolean) => `${up ? "Up" : "Down"} ${count(diff)} from the previous version`,
+      same: "Same as the previous version",
+      first: "First check. Nothing to compare with yet.",
+      none: "Not measured yet",
+      noneBody: "Run a quality check to see how good the AI's answers are.",
+      setUp: "Set up a quality check",
+    },
+    attention: {
+      title: (n: number) => (n ? `Needs attention (${count(n)})` : "Needs attention"),
+      seeAll: "See all",
+      empty: "Nothing needs your attention.",
+      severity: { action: "Needs action", look: "Worth a look", fyi: "FYI" },
+    },
+    changes: {
+      title: "Recent changes",
+      empty: (range: string) => `No changes in ${range}.`,
+    },
+  },
   setup: {
     badge: { waiting: "Waiting", late: "Needs a check", connected: "Connected" },
     answer: {

@@ -1,0 +1,103 @@
+.pulse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  max-width: var(--content);
+}
+
+/* 60 equal columns; the bar inside each is narrower, so the gaps scale down to 320 px screens */
+.ticks {
+  display: flex;
+  align-items: flex-end;
+  height: var(--s8);
+  padding-bottom: var(--s3); /* room for the failing dots */
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+}
+
+.tick {
+  width: 40%;
+  min-width: var(--hairline);
+  border-radius: var(--r-tick);
+  background: var(--ink);
+}
+
+.column[data-health="slow"] .tick {
+  background: var(--warn);
+}
+
+.column[data-health="failing"] .tick {
+  background: var(--bad);
+}
+
+.dot {
+  position: absolute;
+  bottom: calc(-1 * var(--s3) + var(--s1));
+  width: var(--s1);
+  height: var(--s1);
+  border-radius: var(--r-pill);
+  background: var(--bad);
+}
+
+/* the newest minute grows in once; tokens.css zeroes the duration under reduced motion */
+.newest {
+  transform-origin: bottom;
+  animation: grow var(--motion-tick) var(--ease);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s1) var(--s4);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.legend {
+  display: inline-flex;
+  gap: var(--s4);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.swatch {
+  width: var(--s1);
+  height: var(--s3);
+  border-radius: var(--r-tick);
+}
+
+.key[data-health="slow"] .swatch {
+  background: var(--warn);
+}
+
+.key[data-health="failing"] .swatch {
+  background: var(--bad);
+}
+
+.skeleton {
+  height: calc(var(--s8) + var(--lh-small) + var(--s2));
+  max-width: var(--content);
+  border-radius: var(--r-control);
+  background: var(--press);
+}

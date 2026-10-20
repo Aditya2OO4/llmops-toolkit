@@ -4,6 +4,7 @@ import { open, SCENARIOS, settle, test, THEMES, WIDTHS } from "./helpers";
 // Setup has four states: waiting (empty), checks after a minute (setup-late), connected (healthy), unreachable (error).
 const SCREENS: { name: string; path: string; scenarios: readonly string[]; lateMs?: number }[] = [
   { name: "overview", path: "/", scenarios: SCENARIOS.filter((s) => s !== "empty") },
+  { name: "overview-new-app", path: "/apps/research-agent", scenarios: ["healthy"] },
   { name: "setup", path: "/setup", scenarios: ["empty", "healthy", "error"] },
   { name: "setup-late", path: "/setup", scenarios: ["empty"], lateMs: 61_000 },
   { name: "building", path: "/apps/job-hunter/ai", scenarios: ["healthy"] },

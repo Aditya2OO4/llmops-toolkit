@@ -1,15 +1,21 @@
 import { Navigate, useParams } from "react-router-dom";
 import { useApps, useSummary } from "../api/hooks";
-import { ErrorState } from "../components/States/States";
+import type { Summary } from "../api/models";
+import { AttentionList } from "../components/AttentionList/AttentionList";
+import { ChangeList } from "../components/ChangeList/ChangeList";
+import { Pulse, PulseSkeleton } from "../components/Pulse/Pulse";
 import { ScreenTitle } from "../components/ScreenTitle/ScreenTitle";
+import { ErrorState } from "../components/States/States";
 import { Verdict, VerdictSkeleton } from "../components/Verdict/Verdict";
+import { VitalsRow, VitalsSkeleton } from "../components/Vitals/Vitals";
 import { en } from "../copy/en";
 import { useViewQuery } from "../lib/url";
+import styles from "./Overview.module.css";
 
-// U0: the answer sentence only. Pulse, vitals, attention list and changes arrive in U2.
+/** "Is my app OK right now?" - verdict, Pulse, four vitals, what needs attention, recent changes. */
 export function Overview() {
   const { app } = useParams();
-  const { env, range } = useViewQuery();
+  const { env, range, keep } = useViewQuery();
   const summary = useSummary(app, env, range);
   const apps = useApps();
   // Nothing has ever arrived: the first-run guide is the only useful page (PRODUCT_UX Section 6).
@@ -18,18 +24,41 @@ export function Overview() {
   return (
     <>
       <ScreenTitle question={en.questions.overview} />
-      <div aria-live="polite" aria-busy={summary.isPending}>
+      <div className={styles.overview} aria-busy={summary.isPending}>
         {summary.isPending ? (
           <>
             <VerdictSkeleton />
+            <PulseSkeleton />
+            <VitalsSkeleton />
             <span className="visually-hidden">{en.states.loading}</span>
           </>
         ) : summary.isError ? (
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         ) : (
-          <Verdict summary={summary.data} />
+          <Answer summary={summary.data} keep={keep()} />
         )}
       </div>
+    </>
+  );
+}
+
+function Answer({ summary, keep }: { summary: Summary; keep: string }) {
+  return (
+    <>
+      <div aria-live="polite">
+        <Verdict summary={summary} />
+      </div>
+      {summary.verdict.level === "no_data" ? null : (
+        <>
+          <Pulse pulse={summary.pulse} />
+          <VitalsRow vitals={summary.vitals} range={summary.range} />
+          {/* "Nothing needs your attention" would contradict a quiet or failing verdict (findings arrive in U3) */}
+          {summary.insights.length || summary.verdict.level === "ok" ? (
+            <AttentionList app={summary.app} insights={summary.insights} keep={keep} />
+          ) : null}
+          <ChangeList summary={summary} />
+        </>
+      )}
     </>
   );
 }

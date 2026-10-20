@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U1 (setup and first run).
+Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U2 (Overview).
 
 Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
 
@@ -288,5 +288,11 @@ Try the UI with demo data, no server or Docker needed (Node 20+):
 cd ui && npm ci && npm run dev:mock     # http://127.0.0.1:5173/?scenario=degraded
 ```
 Scenarios: healthy, degraded, cost-spike, quality-regression, silent, empty, error (a "Demo data" menu
-switches them). Against a running stack: `npm run dev` (proxies `/api` to http://127.0.0.1:8765).
+switches them).
+
+Overview (`/apps/<app>`) answers "Is my app OK right now?": a one-sentence verdict, the Pulse (one tick
+per minute for the last hour: height = requests, amber = slow, red with a dot = failing, gap = no
+requests), four numbers with their comparison (reliability, speed, AI spend, answer quality), what
+needs attention (with a link to the evidence) and recent prompt-version changes. The time range
+switch (last hour / 24 hours / 7 days) is kept in the URL. Against a running stack: `npm run dev` (proxies `/api` to http://127.0.0.1:8765).
 Checks: `npm run typecheck && npm run lint && npm run lint:copy && npm test -- --run && npm run build && npm run e2e`.

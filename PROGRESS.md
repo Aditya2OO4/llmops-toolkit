@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: U1 built, awaiting CI + owner approval (owner said go 2026-10-20). Only the owner's "go" starts a phase.
+Current phase: U2 in progress (owner said go 2026-10-20). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -22,8 +22,8 @@ Current phase: U1 built, awaiting CI + owner approval (owner said go 2026-10-20)
 | 15 Polish | todo | |
 | - | U-audit Adoption audit (no code) | done | docs/ui-review/adoption-audit.md; owner said go 2026-10-18 |
 | - | U0 UI foundations | done | CI green on 8d120e1 (ci: unit, stack, cli, prod; ui: ui, ui-e2e, pages); owner approved 2026-10-20 |
-| - | U1 Setup and first run | in progress | see sub-steps below |
-| - | U2 Overview | todo | |
+| - | U1 Setup and first run | done | CI green on e8e907c (ui, ui-e2e, ui-live, pages); owner approved 2026-10-20 |
+| - | U2 Overview | in progress | see sub-steps below |
 | - | U3 Needs attention (insights engine) | todo | |
 | - | U4 Requests and request story | todo | |
 | - | U5 AI usage | todo | |
@@ -34,6 +34,15 @@ Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
+## U2 sub-steps
+- [x] Overview: verdict, Pulse (60 ticks, dots for failing, gaps for silence, text summary, Slow/Failing key), four vitals with comparisons
+- [x] attention list (top 3 with evidence links; empty until U3), recent changes, little-data wording, "Not measured yet" quality
+- [x] summary endpoint already real from rollups (U0); unchanged
+- [x] tests: vitest (formats, vitals, Pulse), e2e per scenario (verdict, vital values, Pulse summary), evidence link, range switch
+- [x] stack check `ci_ui2`: demo traffic with failures, summary = database within 1% (verified locally on SQLite; CI runs it on Postgres)
+- [x] UI review rounds 1-2 and 5-second test (docs/ui-review/U2.md)
+- [ ] CI green on the final U2 commit + owner approval
+
 ## U1 sub-steps
 - [x] Setup screen: answer + three steps, CodeSnippet (copy), FastAPI / Celery / Plain Python tabs, URL + key prefilled
 - [x] live detection (poll 2 s), Connected state + Open overview, 60 s "things to check" state, server-unreachable state
@@ -41,7 +50,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] tests: vitest (snippets, tabs, copy, setup), mock e2e (states, simulated clock, keyboard, axe 3 states x 2 themes x 3 widths), shots (4 states)
 - [x] live e2e on an empty database (`ui-live` job): / -> /setup, one event -> Connected within 5 s (local: 2.5 s)
 - [x] UI review rounds 1-2 (docs/ui-review/U1.md)
-- [ ] CI green on the final U1 commit + owner approval
+- [x] CI green on e8e907c + owner approval (2026-10-20)
 
 ## U0 sub-steps
 - [x] migration 0002: minute/route/model rollups + Postgres logs table; rollups written at ingest (dedupe-safe)

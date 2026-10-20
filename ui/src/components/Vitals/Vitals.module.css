@@ -1,0 +1,120 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: var(--content);
+  border-top: var(--hairline) solid var(--line);
+}
+
+.vital {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  min-width: 0;
+  padding: var(--s5) var(--s5) var(--s5) 0;
+}
+
+.vital + .vital {
+  padding-left: var(--s5);
+  border-left: var(--hairline) solid var(--line);
+}
+
+.title {
+  color: var(--muted);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-medium);
+}
+
+.value {
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-strong);
+  letter-spacing: var(--tracking-large);
+  font-variant-numeric: tabular-nums;
+}
+
+.wordy {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  letter-spacing: 0;
+}
+
+.about {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.caption {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.compare {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.compare:first-of-type {
+  margin-top: var(--s2);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-top: var(--s2);
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+}
+
+.bone {
+  display: block;
+  border-radius: var(--r-control);
+  background: var(--press);
+}
+
+.boneTitle {
+  width: 50%;
+  height: var(--lh-body);
+}
+
+.boneValue {
+  width: 70%;
+  height: var(--lh-title);
+}
+
+.boneLine {
+  width: 90%;
+  height: var(--lh-small);
+}
+
+@media (max-width: 1099.98px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vital:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .vital:nth-child(n + 3) {
+    border-top: var(--hairline) solid var(--line);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vital + .vital {
+    padding-left: 0;
+    border-left: 0;
+    border-top: var(--hairline) solid var(--line);
+  }
+}
