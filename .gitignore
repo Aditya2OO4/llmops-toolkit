@@ -18,6 +18,7 @@ build/
 
 node_modules/
 ui/dist/
+ui/dist-live/
 ui/shots/
 ui/playwright-report/
 ui/test-results/

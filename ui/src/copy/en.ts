@@ -5,6 +5,8 @@ export type RangeKey = "1h" | "6h" | "24h" | "7d";
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const count = (n: number) => n.toLocaleString("en-US");
+const listOf = (items: string[]) =>
+  items.length <= 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 
 function ago(minutes: number): string {
   if (minutes < 90) return `${count(minutes)} ${plural(minutes, "minute", "minutes")}`;
@@ -90,9 +92,54 @@ export const en = {
   building: {
     body: "This screen is being built. It arrives in a coming update and will answer this question with your own data.",
     action: "Open overview",
-    // Setup has no overview to go back to on a fresh install, so it gives the next steps instead.
-    setupBody:
-      "This step-by-step guide is being built. Until it arrives: run llmops init in your project folder. It prints the two lines to add to your app. Then run llmops doctor to check that data arrives.",
+  },
+  setup: {
+    badge: { waiting: "Waiting", late: "Needs a check", connected: "Connected" },
+    answer: {
+      waiting: "Not yet. Follow the three steps below.",
+      waitingDetail: "This page checks every 2 seconds and changes by itself when your app connects.",
+      late: "Not yet. Nothing has arrived in the last minute.",
+      lateDetail: "Your app may not be sending data. The checks below find the usual causes.",
+      connected: (apps: number) => (apps > 1 ? "Yes, your apps are connected." : "Yes, your app is connected."),
+      connectedDetail: (apps: string[]) =>
+        apps.length === 0
+          ? "We are receiving data from your app."
+          : `We are receiving data from ${listOf(apps)}.`,
+      open: "Open overview",
+    },
+    steps: "Three steps to connect",
+    stepsAgain: "Connect another app",
+    install: {
+      title: "Install the toolkit",
+      body: "Run this in the same Python environment as your app.",
+    },
+    add: {
+      title: "Add these lines where your app starts",
+      body: "Change my-app to your app's name. It is the name this page will show.",
+      tabs: "Kind of app",
+      frameworks: { fastapi: "FastAPI", celery: "Celery", python: "Plain Python" },
+      keyNote:
+        "Rather not keep the key in your code? Set LLMOPS_URL and LLMOPS_API_KEY in your app's environment and leave them out of lo.init.",
+      noKey:
+        "This server has no API key set, so it turns all data away. llmops up creates one for you. If you start the server another way, give it LLMOPS_API_KEY, restart it, then reload this page.",
+    },
+    wait: {
+      title: "Start your app and use it once",
+      body: "Open a page or send one request. Data arrives here within a few seconds.",
+      waiting: "Waiting for your first request...",
+    },
+    help: {
+      title: "Things to check",
+      reach: (url: string) =>
+        `Your app can reach this server. From the machine your app runs on, open ${url}/healthz. It should say ok.`,
+      key: (hint: string) => `Your app uses the right key. It starts and ends like this: ${hint}`,
+      used: "Your app did something. Data is only sent when your app handles a request or runs a step.",
+      doctor: "Still nothing? Run this in your project folder. It tests each of these for you:",
+    },
+    copy: "Copy",
+    copyLabel: (what: string) => `Copy: ${what}`,
+    copied: "Copied",
+    copyFailed: "Could not copy. Select the text and copy it yourself.",
   },
   states: {
     loading: "Loading",

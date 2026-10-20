@@ -4,6 +4,7 @@ import { Building } from "./screens/Building";
 import { NotFound } from "./screens/NotFound";
 import { Overview } from "./screens/Overview";
 import { RootRedirect } from "./screens/RootRedirect";
+import { Setup } from "./screens/Setup";
 
 // URLs from docs/UI_ARCHITECTURE.md Section 5. Screens not built yet show their question and a way back.
 export const routes: RouteObject[] = [
@@ -18,7 +19,7 @@ export const routes: RouteObject[] = [
       { path: "apps/:app/ai", element: <Building screen="ai" /> },
       { path: "apps/:app/quality", element: <Building screen="quality" /> },
       { path: "requests/:traceId", element: <Building screen="story" /> },
-      { path: "setup", element: <Building screen="setup" /> },
+      { path: "setup", element: <Setup /> },
       { path: "advanced", element: <Building screen="advanced" /> },
       { path: "*", element: <NotFound /> },
     ],

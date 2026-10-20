@@ -1,0 +1,140 @@
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s7);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  max-width: var(--prose);
+}
+
+.headline {
+  font-size: var(--fs-verdict);
+  line-height: var(--lh-verdict);
+  font-weight: var(--fw-strong);
+  letter-spacing: var(--tracking-large);
+}
+
+.detail {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--muted);
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-top: var(--s2);
+  padding: 0 var(--s5);
+  border-radius: var(--r-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+
+.section {
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+  font-weight: var(--fw-strong);
+}
+
+/* A real sequence, so the numbers carry meaning (DESIGN_SYSTEM Section 10 allows them here). */
+.steps {
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  margin: var(--s5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  counter-increment: step;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+  max-width: var(--prose);
+  padding-left: calc(var(--s6) + var(--s3));
+}
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--s6);
+  height: var(--s6);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepTitle {
+  font-size: var(--fs-lead);
+  line-height: var(--s6);
+  font-weight: var(--fw-strong);
+}
+
+.note {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.warning {
+  padding: var(--s3) var(--s4);
+  border-left: var(--focus-width) solid var(--warn);
+  background: var(--tint-warn);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: var(--fw-medium);
+}
+
+.dot {
+  flex: none;
+  width: var(--s2);
+  height: var(--s2);
+  border-radius: var(--r-pill);
+  background: var(--info);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.checksTitle {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-strong);
+}
+
+.checkList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding-left: var(--s5);
+}

@@ -1,9 +1,11 @@
 // Screenshots for review: shots/<screen>-<scenario>-<theme>-<width>.png (CI artifact `ui-screenshots`).
 import { open, SCENARIOS, settle, test, THEMES, WIDTHS } from "./helpers";
 
-const SCREENS: { name: string; path: string; scenarios: readonly string[] }[] = [
+// Setup has four states: waiting (empty), checks after a minute (setup-late), connected (healthy), unreachable (error).
+const SCREENS: { name: string; path: string; scenarios: readonly string[]; lateMs?: number }[] = [
   { name: "overview", path: "/", scenarios: SCENARIOS.filter((s) => s !== "empty") },
-  { name: "setup", path: "/", scenarios: ["empty"] },
+  { name: "setup", path: "/setup", scenarios: ["empty", "healthy", "error"] },
+  { name: "setup-late", path: "/setup", scenarios: ["empty"], lateMs: 61_000 },
   { name: "building", path: "/apps/job-hunter/ai", scenarios: ["healthy"] },
 ];
 
@@ -14,8 +16,13 @@ for (const screen of SCREENS) {
         test(`shot ${screen.name}-${scenario}-${theme}-${width} @shots`, async ({ page }) => {
           await page.setViewportSize({ width, height: 900 });
           await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+          if (screen.lateMs) await page.clock.install();
           await open(page, scenario, screen.path);
           await settle(page);
+          if (screen.lateMs) {
+            await page.clock.fastForward(screen.lateMs);
+            await page.getByText("Things to check").waitFor();
+          }
           await page.screenshot({
             path: `shots/${screen.name}-${scenario}-${theme}-${width}.png`,
             fullPage: true,

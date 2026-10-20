@@ -18,7 +18,7 @@ for (const scenario of SCENARIOS) {
       await expect(page).toHaveURL(/\/setup/);
       await expect(page.locator("#main-heading")).toHaveText("Is my app connected?");
       // a fresh install gets next steps, not a link that loops back to this page
-      await expect(page.getByText(/run llmops init in your project folder/)).toBeVisible();
+      await expect(page.getByText("Waiting for your first request...")).toBeVisible();
       await expect(page.getByRole("link", { name: "Open overview" })).toHaveCount(0);
       await expect(page.locator("nav a[aria-current=page]:not(:has-text('Setup'))")).toHaveCount(0);
       return;

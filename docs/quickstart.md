@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U0 (shell and verdict).
+Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U1 (setup and first run).
 
 Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
 
@@ -18,6 +18,12 @@ taken, set `LLMOPS_POSTGRES_PORT`, `LLMOPS_GRAFANA_PORT`, `LLMOPS_SERVER_PORT`,
 `LLMOPS_PROMETHEUS_PORT` or `LLMOPS_LOKI_PORT` in `.env` (see `.env.example` for all settings).
 
 ## Add it to your app
+The easiest way: open **http://127.0.0.1:8765/setup**. On a fresh install `/` takes you there. It shows the
+install command and the lines to paste (FastAPI, Celery or plain Python) with this server's address and API key
+already filled in, then waits for your app's first event (it checks every 2 s) and says "Connected". If nothing
+arrives within a minute it lists what to check (server reachable, right key, `llmops doctor`).
+
+Or from a terminal:
 ```bash
 llmops init path/to/your/project
 ```

@@ -1,0 +1,51 @@
+import { Check, Copy } from "lucide-react";
+import { useEffect, useState } from "react";
+import { en } from "../../copy/en";
+import styles from "./CodeSnippet.module.css";
+
+type CopyState = "idle" | "copied" | "failed";
+
+/** Code the person copies into a terminal or their app, with a Copy button (DESIGN_SYSTEM Section 5). */
+export function CodeSnippet({ code, label }: { code: string; label: string }) {
+  const [state, setState] = useState<CopyState>("idle");
+
+  useEffect(() => setState("idle"), [code]);
+  useEffect(() => {
+    if (state !== "copied") return;
+    const timer = window.setTimeout(() => setState("idle"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  return (
+    <div className={styles.snippet}>
+      <pre className={styles.code} tabIndex={0} aria-label={label}>
+        <code>{code}</code>
+      </pre>
+      <button type="button" className={styles.button} onClick={() => void copy()} aria-label={en.setup.copyLabel(label)}>
+        {state === "copied" ? (
+          <Check aria-hidden="true" className={styles.icon} strokeWidth={1.75} />
+        ) : (
+          <Copy aria-hidden="true" className={styles.icon} strokeWidth={1.75} />
+        )}
+        <span aria-hidden="true">{state === "copied" ? en.setup.copied : en.setup.copy}</span>
+      </button>
+      <p className="visually-hidden" role="status">
+        {state === "copied" ? en.setup.copied : ""}
+      </p>
+      {state === "failed" ? (
+        <p className={styles.failed} role="alert">
+          {en.setup.copyFailed}
+        </p>
+      ) : null}
+    </div>
+  );
+}

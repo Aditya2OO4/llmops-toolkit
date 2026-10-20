@@ -14,12 +14,12 @@ const LOOK: Record<Level, { icon: typeof Info; tone: "good" | "warn" | "bad" | "
 };
 
 /** Status is always icon + word + color, never color alone (DESIGN_SYSTEM Section 2). */
-export function StatusBadge({ level }: { level: Level }) {
+export function StatusBadge({ level, word }: { level: Level; word?: string }) {
   const { icon: Icon, tone } = LOOK[level];
   return (
     <span className={`${styles.badge} ${styles[tone]}`} data-level={level}>
       <Icon aria-hidden="true" className={styles.icon} strokeWidth={1.75} />
-      {en.status[level]}
+      {word ?? en.status[level]}
     </span>
   );
 }

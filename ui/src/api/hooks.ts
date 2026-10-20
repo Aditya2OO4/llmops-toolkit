@@ -17,3 +17,14 @@ export function useSummary(app: string | undefined, env: string | undefined, ran
     placeholderData: keepPreviousData, // refresh in place; never blank the screen
   });
 }
+
+const SETUP_MS = 2000; // Setup watches for the first event every 2 s (docs/PRODUCT_UX.md Section 6)
+
+export function useSetupStatus() {
+  return useQuery({
+    queryKey: ["setup"],
+    queryFn: () => api.setupStatus(),
+    refetchInterval: SETUP_MS,
+    placeholderData: keepPreviousData,
+  });
+}

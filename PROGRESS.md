@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: 14 built, awaiting CI + owner approval (owner said go 2026-10-17). Only the owner's "go" starts a phase.
+Current phase: U1 built, awaiting CI + owner approval (owner said go 2026-10-20). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -18,11 +18,11 @@ Current phase: 14 built, awaiting CI + owner approval (owner said go 2026-10-17)
 | 11 CLI | done | CI green on 7e27e0b (unit, stack, cli); owner confirmed |
 | 12 Online eval | done | CI green on 3eb9207; owner confirmed |
 | 13 Prove generality | done | CI green on b204efc; owner confirmed (example services, not the real repos) |
-| 14 Prod story | in progress | see sub-steps below |
+| 14 Prod story | done | CI green on 8d120e1 (prod job); owner approved 2026-10-20 |
 | 15 Polish | todo | |
 | - | U-audit Adoption audit (no code) | done | docs/ui-review/adoption-audit.md; owner said go 2026-10-18 |
-| - | U0 UI foundations | in progress | CI green on 8d120e1 (ci: unit, stack, cli, prod; ui: ui, ui-e2e, pages); awaiting owner approval |
-| - | U1 Setup and first run | todo | |
+| - | U0 UI foundations | done | CI green on 8d120e1 (ci: unit, stack, cli, prod; ui: ui, ui-e2e, pages); owner approved 2026-10-20 |
+| - | U1 Setup and first run | in progress | see sub-steps below |
 | - | U2 Overview | todo | |
 | - | U3 Needs attention (insights engine) | todo | |
 | - | U4 Requests and request story | todo | |
@@ -34,6 +34,15 @@ Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
+## U1 sub-steps
+- [x] Setup screen: answer + three steps, CodeSnippet (copy), FastAPI / Celery / Plain Python tabs, URL + key prefilled
+- [x] live detection (poll 2 s), Connected state + Open overview, 60 s "things to check" state, server-unreachable state
+- [x] Overview -> Setup when nothing has arrived (fresh answer only; fixed a stale-cache bounce)
+- [x] tests: vitest (snippets, tabs, copy, setup), mock e2e (states, simulated clock, keyboard, axe 3 states x 2 themes x 3 widths), shots (4 states)
+- [x] live e2e on an empty database (`ui-live` job): / -> /setup, one event -> Connected within 5 s (local: 2.5 s)
+- [x] UI review rounds 1-2 (docs/ui-review/U1.md)
+- [ ] CI green on the final U1 commit + owner approval
+
 ## U0 sub-steps
 - [x] migration 0002: minute/route/model rollups + Postgres logs table; rollups written at ingest (dedupe-safe)
 - [x] backfill (startup when empty, `llmops backfill`), retention for logs (7 d) and rollups (90 d)
@@ -42,7 +51,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] ui/ scaffold: tokens, shell, copy, API + mock client, 7 scenarios, lint:copy, check-tokens, vitest, e2e + axe, shots
 - [x] UI review round 1 + 2 (docs/ui-review/U0.md)
 - [x] CI green on 8d120e1 (`ci`: unit, stack incl. ci_ui0, cli, prod; `ui`: ui, ui-e2e, pages); Pages demo live
-- [ ] owner approval
+- [x] owner approval (2026-10-20)
 
 ## Phase 14 sub-steps
 - [x] alert rules (error spike, cost spike, score drop, server down), loaded in dev + prod
@@ -50,7 +59,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] Caddy (TLS, public paths only), docker-compose.prod.yml, prod Loki config, .env.prod.example
 - [x] unit tests (retention, compose/Caddy/rules lint)
 - [x] ci.yml `prod` job + scripts/ci_prod_check.py; docs/prod-deploy.md
-- [ ] CI green on the final phase-14 commit + owner approval
+- [x] CI green on the final phase-14 commit (8d120e1, prod job) + owner approval (2026-10-20)
 
 ## Resume notes (checkpoint 2026-10-16, end of session)
 - State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.

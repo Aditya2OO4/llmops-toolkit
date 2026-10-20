@@ -78,9 +78,48 @@ jobs:
           path: ui/playwright-report
           if-no-files-found: ignore
 
+  ui-live:
+    # Phase U1: the real server on an empty database (SQLite) serving the real UI build.
+    # / must open Setup; one posted event must flip Setup to "Connected" within 5 s.
+    needs: [detect, ui]
+    if: ${{ needs.detect.outputs.ui == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install the server
+        run: pip install -e ".[server]"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install UI dependencies
+        working-directory: ui
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: First run on an empty database (live server)
+        working-directory: ui
+        run: |
+          set -o pipefail
+          npm run e2e:live 2>&1 | tee live.log
+          grep "U1 evidence" live.log >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Playwright traces on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-live-results
+          path: ui/test-results
+          if-no-files-found: ignore
+
   pages:
     # Publishes the mock-data demo. One-time owner step: repo Settings -> Pages -> Source: GitHub Actions.
-    needs: [detect, ui-e2e]
+    needs: [detect, ui-e2e, ui-live]
     if: ${{ needs.detect.outputs.ui == 'true' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
