@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: U5 in progress (owner said go 2026-10-21). Only the owner's "go" starts a phase.
+Current phase: none - U5 done, waiting for "go" on U6. Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -26,7 +26,7 @@ Current phase: U5 in progress (owner said go 2026-10-21). Only the owner's "go" 
 | - | U2 Overview | done | CI green on 2a35975 (ci + ui workflows); owner approved 2026-10-21 |
 | - | U3 Needs attention (insights engine) | done | CI green on bf19a9d (ci + ui workflows); owner approved 2026-10-21 |
 | - | U4 Requests and request story | done | CI green on afb490e (ci + ui workflows); owner approved 2026-10-21 |
-| - | U5 AI usage | in progress | see sub-steps below |
+| - | U5 AI usage | done | CI green on 3c56260 (ci + ui workflows); owner approved 2026-10-21 |
 | - | U6 Quality and changes | todo | |
 | - | U7 Polish and simplify the default stack | todo | |
 
@@ -35,7 +35,7 @@ Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **State (2026-10-21):** U5 AI usage pushed as 3c56260, waiting for CI + owner approval. Working tree clean, Docker stack down.
+- **State (2026-10-21):** U5 AI usage done (3c56260, CI green, owner approved). Working tree clean, Docker stack down.
 - **Next:** U6 Quality and changes, only after the owner says "go". Then U7 polish, then backend Phase 15.
 - **U6 brief (spec excerpts, so the big docs need not be read):**
   - Build (UI_PHASES): version picker, VersionCompare with friendly check names and Better / Same / Worse verdicts, worst cases,
@@ -60,7 +60,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] UI: AI usage screen (answer with comparison, cost chart with markers / usual band / numbers table, BarList x2, most expensive requests), mock fixtures consistent with Overview spend
 - [x] tests: pytest, vitest, e2e (numbers, chart, hover, range, story link, axe), stack check `ci_ui5` (verified locally on the Docker stack)
 - [x] UI review (docs/ui-review/U5.md)
-- [ ] CI green on the final U5 commit + owner approval
+- [x] CI green on the final U5 commit + owner approval
 
 
 ## File map (read this instead of exploring; update it when files move)
