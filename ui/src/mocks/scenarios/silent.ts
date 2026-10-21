@@ -1,4 +1,5 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
+import { JOB_HUNTER_QUALITY, qualityFixture, withQuality } from "./quality";
 import { appInsights, appsList, baseSummary, insight, minuteOf, pulse, setup, type Scenario } from "./lib";
 import { KINDS, traffic } from "./requests";
 
@@ -7,6 +8,8 @@ export function silent(now: number): Scenario {
   const env = "production";
   const quietMin = 47;
   const s = baseSummary(now, app, env, 51);
+  const quality = qualityFixture(now, app, JOB_HUNTER_QUALITY, 51);
+  withQuality(s, quality);
   const quiet = insight(now, app, env, {
     id: "ins_silent",
     rule_id: "SILENT-001",
@@ -42,6 +45,7 @@ export function silent(now: number): Scenario {
       requests: { [app]: t.rows },
       stories: t.stories,
       ai: { [app]: aiFixture(now, s, 51, JOB_HUNTER, t) },
+      quality: { [app]: quality },
     },
   };
 }

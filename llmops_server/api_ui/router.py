@@ -12,24 +12,23 @@ from starlette.exceptions import HTTPException
 
 import llmops_toolkit
 from llmops_server.api_ui import ai as ai_mod
+from llmops_server.api_ui import quality as quality_mod
 from llmops_server.api_ui import queries as q
 from llmops_server.api_ui import requests as req
 from llmops_server.api_ui import summary as summary_mod
 from llmops_server.api_ui.models import (
-    AiUsage,
     AppItem,
     AppsResponse,
     ErrorResponse,
     Insight,
     InsightsResponse,
     Range,
-    RequestsResponse,
-    RequestStory,
-    Series,
-    SeriesMetric,
     SetupStatus,
     Summary,
 )
+from llmops_server.api_ui.models_ai import AiUsage, Series, SeriesMetric
+from llmops_server.api_ui.models_quality import ChangesResponse, QualityCompare, QualityVersions
+from llmops_server.api_ui.models_requests import RequestsResponse, RequestStory
 from llmops_server.insights import store
 from llmops_server.trace_data import TRACE_RE
 
@@ -239,3 +238,44 @@ def app_series(
     response.headers["Cache-Control"] = "max-age=15"
     with request.app.state.engine.connect() as conn:
         return ai_mod.series(conn, app, _env(conn, app, env), metric, range, _now(request))
+
+
+@router.get("/apps/{app}/quality/versions", response_model=QualityVersions)
+def quality_versions(request: Request, response: Response, app: str) -> QualityVersions:
+    """Prompt versions with eval scores, newest first (test runs before live samples)."""
+    _no_store(response)
+    with request.app.state.engine.connect() as conn:
+        return quality_mod.versions(conn, app)
+
+
+Version = Annotated[str | None, Query(min_length=1, max_length=64)]
+
+
+@router.get("/apps/{app}/quality/compare", response_model=QualityCompare)
+def quality_compare(
+    request: Request, response: Response, app: str, a: Version = None, b: Version = None
+) -> QualityCompare:
+    """Per-check before (a) and after (b), and the cases that got worse. Default: newest two."""
+    _no_store(response)
+    with request.app.state.engine.connect() as conn:
+        found = quality_mod.compare(conn, app, a, b)
+    if found is None:
+        raise HTTPException(404, "Two different prompt versions with test results are needed.")
+    return found
+
+
+@router.get("/apps/{app}/changes", response_model=ChangesResponse)
+def app_changes(
+    request: Request,
+    response: Response,
+    app: str,
+    env: Annotated[str | None, Query(max_length=32)] = None,
+    range: Annotated[Range, Query()] = "24h",  # the API parameter is called range
+) -> ChangesResponse:
+    """Prompt versions that started being used in the range (chart markers)."""
+    _no_store(response)
+    now = _now(request)
+    with request.app.state.engine.connect() as conn:
+        env = _env(conn, app, env)
+        items = summary_mod.changes(conn, app, env, now - q.RANGES[range], now + 60)
+    return ChangesResponse(app=app, env=env, range=range, items=items)

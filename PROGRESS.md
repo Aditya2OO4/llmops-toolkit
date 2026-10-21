@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: none - U5 done, waiting for "go" on U6. Only the owner's "go" starts a phase.
+Current phase: U6 in progress (owner said go 2026-10-21). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -27,7 +27,7 @@ Current phase: none - U5 done, waiting for "go" on U6. Only the owner's "go" sta
 | - | U3 Needs attention (insights engine) | done | CI green on bf19a9d (ci + ui workflows); owner approved 2026-10-21 |
 | - | U4 Requests and request story | done | CI green on afb490e (ci + ui workflows); owner approved 2026-10-21 |
 | - | U5 AI usage | done | CI green on 3c56260 (ci + ui workflows); owner approved 2026-10-21 |
-| - | U6 Quality and changes | todo | |
+| - | U6 Quality and changes | in progress | |
 | - | U7 Polish and simplify the default stack | todo | |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
@@ -35,45 +35,43 @@ Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **State (2026-10-21):** U5 AI usage done (3c56260, CI green, owner approved). Working tree clean, Docker stack down.
-- **Next:** U6 Quality and changes, only after the owner says "go". Then U7 polish, then backend Phase 15.
-- **U6 brief (spec excerpts, so the big docs need not be read):**
-  - Build (UI_PHASES): version picker, VersionCompare with friendly check names and Better / Same / Worse verdicts, worst cases,
-    "Test run" vs "Live sample" labels, Overview quality vital wired.
-  - Acceptance (CI): two eval runs (the second deliberately worse); the screen shows "Worse" with the correct size of change; QUAL-001 appears in Needs attention.
-  - Screen (PRODUCT_UX 5.6, `/apps/:app/quality`): pick two prompt versions (default newest vs previous); per check before/after 0-100,
-    verdict Better / Same / Worse and the size of the change; "Cases that got worse" - click shows case id, input, output when content capture was on;
-    friendly evaluator labels (glossary: faithfulness "Sticks to the sources", relevance "Answers the question", citation_present "Cites its sources",
-    valid_json "Returns valid data", recall_at_k "Finds the right documents"); offline vs live labelled "Test run" / "Live sample".
-  - API (UI_API, frozen): `GET /apps/{app}/quality/versions` (prompt versions with run counts and scores), `GET /apps/{app}/quality/compare?a=&b=`
-    -> `{"a": {version, run_id, cases, kind}, "b": {...}, "checks": [{evaluator, label, a, b, change, verdict}], "worse_cases": [{case_id, evaluator, a, b, input, output, trace_id}]}`;
-    verdict "same" = within +/- 2 points; input/output null unless content capture was on. `GET /apps/{app}/changes` (prompt version events for markers).
-  - Reuse: `insights/templates.py` CHECKS (labels), `api_ui/queries.quality()` (Overview vital), `insights/data.latest_runs_by_version`, `run_means`.
-    The eval pipeline's "bad" prompt versions already make a worse run (Phase 9 gate, `scripts/ci_phase9.py`). The Quality screen is still `Building` in `ui/src/routes.tsx`.
-  - First step: split `llmops_server/api_ui/models.py` (295 lines, limit 300) before adding models.
+- **State (2026-10-21):** U6 Quality and changes pushed, waiting for CI + owner approval. Working tree clean, Docker stack down.
+- **Next:** U7 Polish and simplify the default stack, only after the owner says "go". Then backend Phase 15.
+- **U7 brief (UI_PHASES, so the big docs need not be read):**
+  - Build: loading, empty and error states for every screen; keyboard shortcuts (g then o/a/r/i/q); responsive audit at 320 / 390 / 768 / 1280;
+    performance pass; Advanced page (PRODUCT_UX 5.8: open Grafana only if reachable, raw metrics endpoint, API docs, server version,
+    component health; short, no marketing; still `Building` in `ui/src/routes.tsx`); README with demo link and screenshots; reduced-motion audit.
+  - Compose profiles: default = postgres + llmops-server; `advanced` = prometheus + loki + grafana; `llmops up --advanced`;
+    `scripts/ci_stack_check.py --mode core|advanced`. **Ask the owner before retiring any old trace page.**
+  - Acceptance (CI): both stack modes pass; all budgets; axe on every screen x scenario x theme; no console errors; 200% zoom test;
+    complete screenshot artifact; Lighthouse accessibility >= 95 and performance >= 90 on the mock build (if practical, otherwise report why).
+  - Carried over from U6 review: the range switcher shows on Quality though Quality is not time-ranged (shell-wide; decide per screen).
+    `/changes` has no screen reader yet (items carry no version field).
 - **How to work cheaply:** do not read ARCHITECTURE / PRODUCT_UX / DESIGN_SYSTEM / UI_ARCHITECTURE in full; grep the section you need.
-  Never read DECISIONS.md whole (47 KB): `grep -n "U5" DECISIONS.md` or read its last 30 lines. Use the file map instead of exploring.
+  Never read DECISIONS.md whole (47 KB): `grep -n "U6" DECISIONS.md` or read its last 30 lines. Use the file map instead of exploring.
   Run targeted tests locally; CI runs the full browser suite. Ask the owner to start Docker Desktop when a stack check is needed.
+  The ui/ code has no Prettier config: files are hand-formatted at about 120 columns (do not run default Prettier).
 
-## U5 sub-steps
-- [x] server: `GET /apps/{app}/ai` (spend + usual, by model, by prompt version, expensive requests), `GET /apps/{app}/series` (all metrics, usual band, markers)
-- [x] UI: AI usage screen (answer with comparison, cost chart with markers / usual band / numbers table, BarList x2, most expensive requests), mock fixtures consistent with Overview spend
-- [x] tests: pytest, vitest, e2e (numbers, chart, hover, range, story link, axe), stack check `ci_ui5` (verified locally on the Docker stack)
-- [x] UI review (docs/ui-review/U5.md)
-- [x] CI green on the final U5 commit + owner approval
+## U6 sub-steps
+- [x] server: models split (models_requests / models_ai / models_quality), `quality/versions`, `quality/compare`, `changes` (api_ui/quality.py, summary.changes)
+- [x] UI: Quality screen (pickers, answer, checks table, cases that got worse), Overview vital "Compare versions", fixtures per case (mocks/scenarios/quality.ts)
+- [x] tests: tests/test_ui_quality.py, golden checks, vitest, e2e/quality.spec.ts (+ axe 320-1280), shots
+- [x] UI review (docs/ui-review/U6.md)
+- [x] stack check `ci_ui6` (evals/ci/quality_u6.yaml, v1 then bad-v1, QUAL-001): all 4 OK on the Docker stack; ci_ui2 re-run OK
+- [ ] CI green on the U6 commit + owner approval
 
 
 ## File map (read this instead of exploring; update it when files move)
 - Server: `llmops_server/` - `main.py` (startup: migrate, backfill, retention + insights threads), `config.py` (LLMOPS_* settings),
   `db.py` (writer), `rollups.py` + `models_ui.py` (rollup/logs/insights tables), `migrations/versions/000N_*.py`.
-- UI read API: `llmops_server/api_ui/` - `router.py` (endpoints), `models.py` (frozen Pydantic shapes), `summary.py` (Overview), `requests.py` (Requests + story), `ai.py` (AI usage + series), `queries.py`; `llmops_server/trace_data.py` (one trace, shared with /ui/traces).
+- UI read API: `llmops_server/api_ui/` - `router.py` (endpoints), `models.py` + `models_requests.py` + `models_ai.py` + `models_quality.py` (frozen Pydantic shapes), `summary.py` (Overview, `changes()`), `requests.py` (Requests + story), `ai.py` (AI usage + series), `quality.py` (Quality versions + compare), `queries.py`; `llmops_server/trace_data.py` (one trace, shared with /ui/traces).
 - Insights engine: `llmops_server/insights/` - `insights.yaml` (thresholds), `rules/{requests,ai,quality,apps}.py`, `templates.py` (wording),
   `store.py` (upsert/resolve/snooze), `evaluator.py` (thread).
 - Contracts: `docs/UI_API.md`, `docs/INSIGHTS.md`, `docs/EVENT_CONTRACT.md`; OpenAPI `docs/ui-api/openapi.json` (`python scripts/export_ui_openapi.py`, then `cd ui && npm run gen:api`).
-- UI: `ui/src/` - `routes.tsx`, `screens/` (Overview, Attention, Requests, RequestStory, AiUsage, Setup), `components/`, `copy/en.ts` (all strings), `api/` (client, mockClient, hooks),
+- UI: `ui/src/` - `routes.tsx`, `screens/` (Overview, Attention, Requests, RequestStory, AiUsage, Quality, Setup), `components/`, `copy/en.ts` (all strings), `api/` (client, mockClient, hooks),
   `mocks/scenarios/*.ts` (fixtures = golden examples in `docs/ui-api-examples/`, `npm run gen:examples`).
 - Tests: `tests/test_ui_*.py`, `tests/test_insights_*.py` (+ `insights_helpers.py`); UI `ui/src/**/*.test.tsx`, `ui/e2e/*.spec.ts`, live `ui/e2e-live/*.spec.ts`.
-- Stack checks: `scripts/ci_stack_check.py` -> `ci_phaseN.py`, `ci_ui0/2/3/4/5.py`; CI in `.github/workflows/ci.yml`, `ui.yml`.
+- Stack checks: `scripts/ci_stack_check.py` -> `ci_phaseN.py`, `ci_ui0/2/3/4/5/6.py` (ci_ui6 uses `evals/ci/quality_u6.yaml`); CI in `.github/workflows/ci.yml`, `ui.yml`.
 - Reviews: `docs/ui-review/U*.md`; decisions `DECISIONS.md` (newest at the end of the log section).
 
 ## Commands and local quirks
@@ -82,7 +80,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   shots: `npx playwright test --grep @shots -g "shot <name>"` then look at `ui/shots/*.png`; goldens: `npm run gen:examples`; API types: `python scripts/export_ui_openapi.py && npm run gen:api`;
   live: `LLMOPS_PYTHON="<abs path>\.venv\Scripts\python.exe" npm run e2e:live`.
 - Stack: `docker compose --env-file .env -f docker/docker-compose.yml --profile demo up -d --build --wait` (4-6 min, run in background), then one module:
-  `.venv/Scripts/python -c "import sys; sys.path.insert(0,'scripts'); import ci_ui5, ci_lib; ci_ui5.run(); ci_lib.summary()"`; stop with `... down -v`.
+  `.venv/Scripts/python -c "import sys; sys.path.insert(0,'scripts'); import ci_ui6, ci_lib; ci_ui6.run(); ci_lib.summary()"`; stop with `... down -v`.
 - `.env` is git-ignored (copy of .env.ci + LLMOPS_POSTGRES_PORT=55432 because 5432 is blocked, Grafana on 3300). Use 127.0.0.1, not localhost (a node process owns :3000).
 - Bash heredocs with quotes can break in this shell: write files with the Write tool. `gh` is not installed: the owner reports CI results.
 - Commits `phase-U<n>: ...`, report in the CLAUDE.md format, then stop.

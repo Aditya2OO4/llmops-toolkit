@@ -265,6 +265,121 @@
         "title": "Change",
         "type": "object"
       },
+      "ChangesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "range": {
+            "enum": [
+              "1h",
+              "6h",
+              "24h",
+              "7d"
+            ],
+            "title": "Range",
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "env",
+          "range",
+          "items"
+        ],
+        "title": "ChangesResponse",
+        "type": "object"
+      },
+      "CheckCompare": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "number"
+          },
+          "b": {
+            "title": "B",
+            "type": "number"
+          },
+          "change": {
+            "title": "Change",
+            "type": "number"
+          },
+          "evaluator": {
+            "title": "Evaluator",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "better",
+              "same",
+              "worse"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evaluator",
+          "label",
+          "a",
+          "b",
+          "change",
+          "verdict"
+        ],
+        "title": "CheckCompare",
+        "type": "object"
+      },
+      "CompareSide": {
+        "additionalProperties": false,
+        "properties": {
+          "cases": {
+            "title": "Cases",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "test_run",
+              "live_sample"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "run_id",
+          "cases",
+          "kind"
+        ],
+        "title": "CompareSide",
+        "type": "object"
+      },
       "ErrorBody": {
         "additionalProperties": false,
         "properties": {
@@ -681,6 +796,110 @@
           "kind"
         ],
         "title": "Quality",
+        "type": "object"
+      },
+      "QualityCompare": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/CompareSide"
+          },
+          "b": {
+            "$ref": "#/components/schemas/CompareSide"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckCompare"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "worse_cases": {
+            "items": {
+              "$ref": "#/components/schemas/WorseCase"
+            },
+            "title": "Worse Cases",
+            "type": "array"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "checks",
+          "worse_cases"
+        ],
+        "title": "QualityCompare",
+        "type": "object"
+      },
+      "QualityVersion": {
+        "additionalProperties": false,
+        "description": "One prompt version: its latest test run, else its latest live sample (scores 0-100).",
+        "properties": {
+          "cases": {
+            "title": "Cases",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "test_run",
+              "live_sample"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_run_at": {
+            "title": "Last Run At",
+            "type": "number"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "kind",
+          "run_id",
+          "runs",
+          "cases",
+          "score",
+          "last_run_at"
+        ],
+        "title": "QualityVersion",
+        "type": "object"
+      },
+      "QualityVersions": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QualityVersion"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "app",
+          "items"
+        ],
+        "title": "QualityVersions",
         "type": "object"
       },
       "Reliability": {
@@ -1493,6 +1712,71 @@
         ],
         "title": "Vitals",
         "type": "object"
+      },
+      "WorseCase": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "number"
+          },
+          "b": {
+            "title": "B",
+            "type": "number"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "evaluator": {
+            "title": "Evaluator",
+            "type": "string"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "case_id",
+          "evaluator",
+          "a",
+          "b",
+          "input",
+          "output",
+          "trace_id"
+        ],
+        "title": "WorseCase",
+        "type": "object"
       }
     }
   },
@@ -1601,6 +1885,79 @@
           }
         },
         "summary": "App Ai"
+      }
+    },
+    "/api/v1/apps/{app}/changes": {
+      "get": {
+        "description": "Prompt versions that started being used in the range (chart markers).",
+        "operationId": "app_changes_api_v1_apps__app__changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          },
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d"
+              ],
+              "title": "Range",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "App Changes"
       }
     },
     "/api/v1/apps/{app}/insights": {
@@ -1750,6 +2107,122 @@
           }
         },
         "summary": "Snooze Insight"
+      }
+    },
+    "/api/v1/apps/{app}/quality/compare": {
+      "get": {
+        "description": "Per-check before (a) and after (b), and the cases that got worse. Default: newest two.",
+        "operationId": "quality_compare_api_v1_apps__app__quality_compare_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "a",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "A"
+            }
+          },
+          {
+            "in": "query",
+            "name": "b",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "B"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityCompare"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Quality Compare"
+      }
+    },
+    "/api/v1/apps/{app}/quality/versions": {
+      "get": {
+        "description": "Prompt versions with eval scores, newest first (test runs before live samples).",
+        "operationId": "quality_versions_api_v1_apps__app__quality_versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityVersions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Quality Versions"
       }
     },
     "/api/v1/apps/{app}/requests": {

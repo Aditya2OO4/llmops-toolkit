@@ -42,8 +42,8 @@ SCENARIOS = {
     ),
     "quality-regression": lambda: (
         reqs(40, RECENT)
-        + evals(NOW - 2 * DAY, "r3", "v3", 0.89, 40, **KW)
-        + evals(NOW - 3 * 3600, "r4", "v4", 0.76, 40, **KW)
+        + evals(NOW - 2 * DAY, "r3", "v3", 0.87, 40, **KW)
+        + evals(NOW - 3 * 3600, "r4", "v4", 0.753, 40, **KW)
     ),
     "silent": lambda: reqs(40, (NOW - 3600, NOW - 47 * 60)),
 }

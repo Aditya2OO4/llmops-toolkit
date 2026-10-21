@@ -2,6 +2,7 @@
 // so screenshots are stable and the golden files in docs/ui-api-examples never drift.
 import type { AppsResponse, Insight, RequestRow, RequestStory, SetupStatus, Summary } from "../../api/models";
 import type { AiFixture } from "./ai";
+import type { QualityFixture } from "./quality";
 
 export type ScenarioName =
   | "healthy"
@@ -25,6 +26,7 @@ export interface ScenarioData {
   requests: Record<string, RequestRow[]>; // every row for the app, newest first; the mock API filters
   stories: Record<string, RequestStory>; // by trace id
   ai: Record<string, AiFixture>; // AI usage (24 h) and the cost series for every range
+  quality: Record<string, QualityFixture>; // versions and every comparison; apps without evals have none
 }
 
 export type Scenario =

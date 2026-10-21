@@ -1,0 +1,173 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  max-width: var(--content);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  max-width: var(--prose);
+}
+
+.headline {
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+  font-weight: var(--fw-strong);
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.caption {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--muted);
+}
+
+.field select {
+  min-height: var(--tap);
+  max-width: 100%;
+  padding: 0 var(--s3);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-weight: var(--fw-medium);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+  font-weight: var(--fw-strong);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table thead th {
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: var(--fw-medium);
+  text-align: left;
+}
+
+.table tbody th,
+.table td {
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-bottom: var(--hairline) solid var(--line);
+  font-weight: var(--fw-regular);
+  text-align: left;
+}
+
+.table .num {
+  text-align: right;
+}
+
+.version {
+  color: var(--ink);
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  font-weight: var(--fw-medium);
+}
+
+.icon {
+  width: var(--icon-small);
+  height: var(--icon-small);
+  flex: none;
+}
+
+.good {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+.cases {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s1) var(--s3);
+  margin: 0;
+  max-width: var(--prose);
+}
+
+.content dt {
+  color: var(--muted);
+}
+
+.content dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+}
+
+@media (max-width: 639.98px) {
+  .field {
+    flex: 1 1 100%;
+  }
+
+  /* Phones: the table stays a table (the numbers need their headers); tighter cells. */
+  .table thead th,
+  .table tbody th,
+  .table td {
+    padding-right: var(--s2);
+  }
+
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

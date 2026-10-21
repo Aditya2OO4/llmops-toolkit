@@ -14,7 +14,9 @@ const SCREENS: { name: string; path: string; scenarios: readonly string[]; lateM
   { name: "story", path: "/requests/4bf92f3577b34da6a3ce929d0e0e4736", scenarios: ["healthy"] },
   { name: "ai", path: "/apps/job-hunter/ai", scenarios: ["healthy", "cost-spike", "error"] },
   { name: "ai-new-app", path: "/apps/research-agent/ai", scenarios: ["healthy"] },
-  { name: "building", path: "/apps/job-hunter/quality", scenarios: ["healthy"] },
+  { name: "quality", path: "/apps/job-hunter/quality", scenarios: ["healthy", "quality-regression", "cost-spike", "error"] },
+  { name: "quality-none", path: "/apps/research-agent/quality", scenarios: ["healthy"] },
+  { name: "building", path: "/advanced", scenarios: ["healthy"] },
 ];
 
 for (const screen of SCREENS) {

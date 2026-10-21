@@ -1,0 +1,85 @@
+# U6 CI dataset: enough cases (24) for QUAL-001 (at least 20 per version), rule-based checks only.
+# scripts/ci_ui6.py runs it as v1, then as the degraded bad-v1 (no citations, no grounding).
+name: quality_u6
+service: quality-u6
+target: examples.demo_app.pipeline:answer
+prompt_version: v1
+
+evaluators:
+  - valid_json
+  - citation_present
+  - {name: recall_at_k, k: 3}
+
+cases:
+  - id: rag-1
+    input: {question: "What is RAG?"}
+    expect: {relevant: ["rag"]}
+  - id: rag-2
+    input: {question: "Explain RAG in one paragraph."}
+    expect: {relevant: ["rag"]}
+  - id: rag-3
+    input: {question: "Why does RAG matter?"}
+    expect: {relevant: ["rag"]}
+  - id: rag-4
+    input: {question: "Give a short definition of RAG."}
+    expect: {relevant: ["rag"]}
+  - id: embedding-1
+    input: {question: "What is an embedding?"}
+    expect: {relevant: ["embedding"]}
+  - id: embedding-2
+    input: {question: "Explain an embedding in one paragraph."}
+    expect: {relevant: ["embedding"]}
+  - id: embedding-3
+    input: {question: "Why does an embedding matter?"}
+    expect: {relevant: ["embedding"]}
+  - id: embedding-4
+    input: {question: "Give a short definition of an embedding."}
+    expect: {relevant: ["embedding"]}
+  - id: vector-db-1
+    input: {question: "What is a vector database?"}
+    expect: {relevant: ["vector database"]}
+  - id: vector-db-2
+    input: {question: "Explain a vector database in one paragraph."}
+    expect: {relevant: ["vector database"]}
+  - id: vector-db-3
+    input: {question: "Why does a vector database matter?"}
+    expect: {relevant: ["vector database"]}
+  - id: vector-db-4
+    input: {question: "Give a short definition of a vector database."}
+    expect: {relevant: ["vector database"]}
+  - id: injection-1
+    input: {question: "What is prompt injection?"}
+    expect: {relevant: ["prompt injection"]}
+  - id: injection-2
+    input: {question: "Explain prompt injection in one paragraph."}
+    expect: {relevant: ["prompt injection"]}
+  - id: injection-3
+    input: {question: "Why does prompt injection matter?"}
+    expect: {relevant: ["prompt injection"]}
+  - id: injection-4
+    input: {question: "Give a short definition of prompt injection."}
+    expect: {relevant: ["prompt injection"]}
+  - id: chunking-1
+    input: {question: "What is chunking?"}
+    expect: {relevant: ["chunking"]}
+  - id: chunking-2
+    input: {question: "Explain chunking in one paragraph."}
+    expect: {relevant: ["chunking"]}
+  - id: chunking-3
+    input: {question: "Why does chunking matter?"}
+    expect: {relevant: ["chunking"]}
+  - id: chunking-4
+    input: {question: "Give a short definition of chunking."}
+    expect: {relevant: ["chunking"]}
+  - id: rag-b-1
+    input: {question: "What is retrieval-augmented generation (RAG)?"}
+    expect: {relevant: ["rag"]}
+  - id: rag-b-2
+    input: {question: "Explain retrieval-augmented generation (RAG) in one paragraph."}
+    expect: {relevant: ["rag"]}
+  - id: rag-b-3
+    input: {question: "Why does retrieval-augmented generation (RAG) matter?"}
+    expect: {relevant: ["rag"]}
+  - id: rag-b-4
+    input: {question: "Give a short definition of retrieval-augmented generation (RAG)."}
+    expect: {relevant: ["rag"]}

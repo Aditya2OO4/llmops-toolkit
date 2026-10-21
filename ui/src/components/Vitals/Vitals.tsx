@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import type { Summary } from "../../api/models";
 import { en } from "../../copy/en";
 import { QUALITY_DOCS } from "../../lib/links";
@@ -16,12 +17,12 @@ export interface VitalText {
   wordy?: boolean; // the value is words, not a number ("Not measured yet"): smaller, so it never outshouts real numbers
   caption: string;
   compare: string[];
-  action?: { label: string; href: string };
+  action?: { label: string; href: string; internal?: boolean }; // internal: a screen of this app
 }
 
 /** Every number with its comparison (P5); no usual value means we say so, never a made-up one. */
-export function vitalTexts(v: Vitals, range: Range): VitalText[] {
-  return [reliability(v.reliability, range), speed(v.speed), spend(v.ai_spend, range), quality(v.quality)];
+export function vitalTexts(v: Vitals, range: Range, qualityTo?: string): VitalText[] {
+  return [reliability(v.reliability, range), speed(v.speed), spend(v.ai_spend, range), quality(v.quality, qualityTo)];
 }
 
 function reliability(r: Vitals["reliability"], range: Range): VitalText {
@@ -64,7 +65,7 @@ function spend(a: Vitals["ai_spend"], range: Range): VitalText {
   return { title: o.spend.title, value: money(a.cost_usd), caption, compare };
 }
 
-function quality(q: Vitals["quality"]): VitalText {
+function quality(q: Vitals["quality"], qualityTo?: string): VitalText {
   if (!q) {
     return {
       title: o.quality.title,
@@ -81,14 +82,20 @@ function quality(q: Vitals["quality"]): VitalText {
     const diff = score - Math.round(q.previous_score);
     compare = diff === 0 ? o.quality.same : o.quality.change(Math.abs(diff), diff > 0);
   }
-  return { title: o.quality.title, value: `${score} ${o.quality.outOf}`, caption: o.quality.caption[q.kind], compare: [compare] };
+  return {
+    title: o.quality.title,
+    value: `${score} ${o.quality.outOf}`,
+    caption: o.quality.caption[q.kind],
+    compare: [compare],
+    action: qualityTo && q.previous_version ? { label: o.quality.compareVersions, href: qualityTo, internal: true } : undefined,
+  };
 }
 
 /** Four open blocks separated by hairlines, not boxed cards (DESIGN_SYSTEM Section 4). */
-export function VitalsRow({ vitals, range }: { vitals: Vitals; range: Range }) {
+export function VitalsRow({ vitals, range, qualityTo }: { vitals: Vitals; range: Range; qualityTo?: string }) {
   return (
     <section aria-label={o.vitals} className={styles.row}>
-      {vitalTexts(vitals, range).map((v) => (
+      {vitalTexts(vitals, range, qualityTo).map((v) => (
         <Vital key={v.title} v={v} />
       ))}
     </section>
@@ -109,7 +116,11 @@ function Vital({ v }: { v: VitalText }): ReactNode {
           {line}
         </p>
       ))}
-      {v.action ? (
+      {v.action?.internal ? (
+        <Link className={styles.action} to={v.action.href}>
+          {v.action.label}
+        </Link>
+      ) : v.action ? (
         <a className={styles.action} href={v.action.href} target="_blank" rel="noreferrer">
           {v.action.label}
         </a>

@@ -81,6 +81,29 @@ export function useSeries(app: string | undefined, env: string | undefined, rang
   });
 }
 
+const QUALITY_MS = 30_000; // eval runs are minutes apart; no need to poll like Overview
+
+export function useQualityVersions(app: string | undefined) {
+  return useQuery({
+    queryKey: ["quality-versions", app],
+    queryFn: () => api.qualityVersions(app as string),
+    enabled: Boolean(app),
+    refetchInterval: QUALITY_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Before (a) and after (b); undefined lets the server pick the newest two. */
+export function useCompare(app: string | undefined, a: string | undefined, b: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ["quality-compare", app, a, b],
+    queryFn: () => api.compare(app as string, { a, b }),
+    enabled: Boolean(app) && enabled,
+    refetchInterval: QUALITY_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
 /** A finished request never changes: fetched once, kept while the person reads it. */
 export function useStory(traceId: string | undefined) {
   return useQuery({

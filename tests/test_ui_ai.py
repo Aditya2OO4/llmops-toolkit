@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from llmops_server.api_ui.models import AiUsage, Series
+from llmops_server.api_ui.models_ai import AiUsage, Series
 from tests.insights_helpers import NOW, http, llm, send
 
 DAY = 86_400

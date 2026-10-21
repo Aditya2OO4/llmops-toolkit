@@ -41,6 +41,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * App Changes
+         * @description Prompt versions that started being used in the range (chart markers).
+         */
+        get: operations["app_changes_api_v1_apps__app__changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps/{app}/insights": {
         parameters: {
             query?: never;
@@ -75,6 +95,46 @@ export interface paths {
          * @description Hide an open finding for 24 hours. It re-appears earlier if it gets worse.
          */
         post: operations["snooze_insight_api_v1_apps__app__insights__insight_id__snooze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app}/quality/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Quality Compare
+         * @description Per-check before (a) and after (b), and the cases that got worse. Default: newest two.
+         */
+        get: operations["quality_compare_api_v1_apps__app__quality_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app}/quality/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Quality Versions
+         * @description Prompt versions with eval scores, newest first (test runs before live samples).
+         */
+        get: operations["quality_versions_api_v1_apps__app__quality_versions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -269,6 +329,52 @@ export interface components {
             /** Ts */
             ts: number;
         };
+        /** ChangesResponse */
+        ChangesResponse: {
+            /** App */
+            app: string;
+            /** Env */
+            env: string;
+            /** Items */
+            items: components["schemas"]["Change"][];
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "1h" | "6h" | "24h" | "7d";
+        };
+        /** CheckCompare */
+        CheckCompare: {
+            /** A */
+            a: number;
+            /** B */
+            b: number;
+            /** Change */
+            change: number;
+            /** Evaluator */
+            evaluator: string;
+            /** Label */
+            label: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "better" | "same" | "worse";
+        };
+        /** CompareSide */
+        CompareSide: {
+            /** Cases */
+            cases: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "test_run" | "live_sample";
+            /** Run Id */
+            run_id: string;
+            /** Version */
+            version: string;
+        };
         /** ErrorBody */
         ErrorBody: {
             /**
@@ -417,6 +523,45 @@ export interface components {
             score: number;
             /** Version */
             version: string;
+        };
+        /** QualityCompare */
+        QualityCompare: {
+            a: components["schemas"]["CompareSide"];
+            b: components["schemas"]["CompareSide"];
+            /** Checks */
+            checks: components["schemas"]["CheckCompare"][];
+            /** Worse Cases */
+            worse_cases: components["schemas"]["WorseCase"][];
+        };
+        /**
+         * QualityVersion
+         * @description One prompt version: its latest test run, else its latest live sample (scores 0-100).
+         */
+        QualityVersion: {
+            /** Cases */
+            cases: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "test_run" | "live_sample";
+            /** Last Run At */
+            last_run_at: number;
+            /** Run Id */
+            run_id: string;
+            /** Runs */
+            runs: number;
+            /** Score */
+            score: number;
+            /** Version */
+            version: string;
+        };
+        /** QualityVersions */
+        QualityVersions: {
+            /** App */
+            app: string;
+            /** Items */
+            items: components["schemas"]["QualityVersion"][];
         };
         /** Reliability */
         Reliability: {
@@ -666,6 +811,23 @@ export interface components {
             reliability: components["schemas"]["Reliability"];
             speed: components["schemas"]["Speed"];
         };
+        /** WorseCase */
+        WorseCase: {
+            /** A */
+            a: number;
+            /** B */
+            b: number;
+            /** Case Id */
+            case_id: string;
+            /** Evaluator */
+            evaluator: string;
+            /** Input */
+            input: string | null;
+            /** Output */
+            output: string | null;
+            /** Trace Id */
+            trace_id: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -738,6 +900,40 @@ export interface operations {
             };
         };
     };
+    app_changes_api_v1_apps__app__changes_get: {
+        parameters: {
+            query?: {
+                env?: string | null;
+                range?: "1h" | "6h" | "24h" | "7d";
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangesResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     app_insights_api_v1_apps__app__insights_get: {
         parameters: {
             query?: {
@@ -793,6 +989,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Insight"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    quality_compare_api_v1_apps__app__quality_compare_get: {
+        parameters: {
+            query?: {
+                a?: string | null;
+                b?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityCompare"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    quality_versions_api_v1_apps__app__quality_versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityVersions"];
                 };
             };
             /** @description Default Response */

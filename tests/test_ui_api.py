@@ -12,17 +12,17 @@ from fastapi.testclient import TestClient
 
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.models import (
-    AiUsage,
     AppsResponse,
     ErrorResponse,
     InsightsResponse,
-    RequestRow,
-    RequestStory,
-    Series,
     SetupStatus,
     Summary,
 )
+from llmops_server.api_ui.models_ai import AiUsage, Series
+from llmops_server.api_ui.models_quality import QualityCompare, QualityVersions
+from llmops_server.api_ui.models_requests import RequestRow, RequestStory
 from llmops_server.config import ServerSettings
+from llmops_server.insights.templates import check_label
 from llmops_server.main import create_app
 from tests.conftest import API_KEY, AUTH, make_events
 from tests.test_ui_rollups import T0, http_span, post
@@ -195,6 +195,19 @@ def test_golden_examples_match_the_models(path):
             s = Series.model_validate(series)
             if rng == "24h":  # the chart adds up to the spend on screen
                 assert sum(v for _, v in s.points) == pytest.approx(ai.spend.cost_usd, rel=1e-3)
+    for app, fx in data["quality"].items():
+        items = QualityVersions.model_validate(fx["versions"]).items
+        vital = data["summaries"][app]["vitals"]["quality"]  # Overview reads the same numbers
+        assert (vital["version"], vital["score"]) == (items[0].version, items[0].score)
+        for key, raw in fx["compare"].items():
+            c = QualityCompare.model_validate(raw)
+            assert key == f"{c.a.version}|{c.b.version}"
+            for check in c.checks:
+                assert check.label == check_label(check.evaluator)
+                assert check.change == pytest.approx(check.b - check.a, abs=0.05)
+                assert check.verdict == (
+                    "same" if abs(check.change) <= 2 else "better" if check.change > 0 else "worse"
+                )
 
 
 def test_every_scenario_has_a_golden_example():

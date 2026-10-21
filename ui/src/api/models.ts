@@ -18,6 +18,12 @@ export type AiUsage = S["AiUsage"];
 export type AiGroup = S["AiGroup"];
 export type Series = S["Series"];
 export type SeriesMetric = Series["metric"];
+export type QualityVersions = S["QualityVersions"];
+export type QualityVersion = S["QualityVersion"];
+export type QualityCompare = S["QualityCompare"];
+export type CheckCompare = S["CheckCompare"];
+export type WorseCase = S["WorseCase"];
+export type ChangesResponse = S["ChangesResponse"];
 export type ErrorResponse = S["ErrorResponse"];
 export type Range = Summary["range"];
 
@@ -34,6 +40,9 @@ export interface Api {
   story(traceId: string): Promise<RequestStory>;
   ai(app: string, query: { env?: string; range: Range }): Promise<AiUsage>;
   series(app: string, query: { env?: string; range: Range; metric: SeriesMetric }): Promise<Series>;
+  qualityVersions(app: string): Promise<QualityVersions>;
+  compare(app: string, query: { a?: string; b?: string }): Promise<QualityCompare>;
+  changes(app: string, query: { env?: string; range: Range }): Promise<ChangesResponse>;
 }
 
 /** A failed API call. `network` means the server could not be reached at all. */

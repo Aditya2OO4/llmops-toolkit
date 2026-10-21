@@ -329,3 +329,13 @@ and how that compares with usual, spend over time (shaded: the usual range at th
 dashed line where a new prompt version started), ranked bars by model and by prompt version (calls,
 typical speed, failures) and the five most expensive requests, each opening its story. Numbers come
 from what `lo.track_llm` records; prices are in `llmops_toolkit/data/prices.json`.
+
+### Quality (phase U6)
+`/apps/<app>/quality` answers "Did my last change make answers better or worse?". Run an offline
+eval for each prompt version (`llmops eval run <dataset> -p v2`), then the screen compares the
+newest version with the one before (pick any two with Before / After): each check before and after
+on 0-100, Better / Same / Worse (same = within 2 points) and by how much, and the cases that got
+worse. A case shows its question and answer only if the app ran with `LLMOPS_CAPTURE_CONTENT=true`.
+Versions that only have live (sampled) scores are labelled "Live sample", test runs "Test run".
+When a version scores clearly lower on a check, Needs attention shows a finding (QUAL-001) that
+links to this comparison; the Overview "Answer quality" number links here too.

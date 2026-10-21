@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from sqlalchemy import Connection, func, select
 
-from llmops_server.api_ui.models import (
+from llmops_server.api_ui.models_requests import (
     RequestRow,
     RequestStory,
     StoryAi,

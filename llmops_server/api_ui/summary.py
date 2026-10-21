@@ -106,6 +106,15 @@ def _ok_ratio(t: dict) -> float | None:
     return None if not t["requests"] else 1 - t["failed_5xx"] / t["requests"]
 
 
+def changes(conn: Connection, app: str, env: str, start: float, end: float) -> list[Change]:
+    """Prompt versions first used in [start, end), oldest first (markers and "Recent changes")."""
+    return [
+        Change(ts=ts, kind="prompt_version", label=f"Prompt version {v} started being used")
+        for v, ts in q.prompt_versions_first_seen(conn, app, env)
+        if start <= ts < end
+    ]
+
+
 def build(conn: Connection, app: str, env: str, rng: str, now: float) -> Summary:
     length = q.RANGES[rng]
     start, end = now - length, now + 60  # include the current, partial minute
@@ -149,11 +158,6 @@ def build(conn: Connection, app: str, env: str, rng: str, now: float) -> Summary
             else Verdict(level=level(found), top_insight_id=top)
         )
 
-    changes = [
-        Change(ts=ts, kind="prompt_version", label=f"Prompt version {v} started being used")
-        for v, ts in q.prompt_versions_first_seen(conn, app, env)
-        if start <= ts < end
-    ]
     return Summary(
         app=app,
         env=env,
@@ -164,5 +168,5 @@ def build(conn: Connection, app: str, env: str, rng: str, now: float) -> Summary
         pulse=pulse,
         vitals=vitals,
         insights=[store.to_api(r) for r in found[:3]],
-        changes=changes,
+        changes=changes(conn, app, env, start, end),
     )

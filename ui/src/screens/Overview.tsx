@@ -53,7 +53,7 @@ function Answer({ summary, total, keep }: { summary: Summary; total: number; kee
       {summary.verdict.level === "no_data" ? null : (
         <>
           <Pulse pulse={summary.pulse} />
-          <VitalsRow vitals={summary.vitals} range={summary.range} />
+          <VitalsRow vitals={summary.vitals} range={summary.range} qualityTo={`/apps/${encodeURIComponent(summary.app)}/quality${keep}`} />
           {/* "Nothing needs your attention" would contradict a quiet or failing verdict */}
           {summary.insights.length || summary.verdict.level === "ok" ? (
             <AttentionList app={summary.app} insights={summary.insights} total={total} keep={keep} />

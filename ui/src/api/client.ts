@@ -41,6 +41,9 @@ export const httpApi: Api = {
   story: (traceId) => get(`/requests/${encodeURIComponent(traceId)}`),
   ai: (app, { env, range }) => get(`${appPath(app)}/ai`, { env, range }),
   series: (app, { env, range, metric }) => get(`${appPath(app)}/series`, { env, range, metric }),
+  qualityVersions: (app) => get(`${appPath(app)}/quality/versions`),
+  compare: (app, { a, b }) => get(`${appPath(app)}/quality/compare`, { a, b }),
+  changes: (app, { env, range }) => get(`${appPath(app)}/changes`, { env, range }),
 };
 
 /** Where the UI expects the server, for error messages. */

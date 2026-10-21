@@ -24,7 +24,9 @@ EVALUATORS = (
 )
 
 
-def _run_eval(prompt_version: str, *extra: str) -> subprocess.CompletedProcess:
+def _run_eval(
+    prompt_version: str, *extra: str, dataset: str = DATASET
+) -> subprocess.CompletedProcess:
     fake_llm = f"http://127.0.0.1:{FAKE_LLM_PORT}/v1"
     env = {
         **os.environ,
@@ -37,7 +39,7 @@ def _run_eval(prompt_version: str, *extra: str) -> subprocess.CompletedProcess:
         "LLMOPS_JUDGE_MODEL": "fake-judge",
         "LLMOPS_JUDGE_BASE_URL": fake_llm,
     }
-    cmd = [sys.executable, "-m", "cli.main", "eval", "run", DATASET, "-p", prompt_version, *extra]
+    cmd = [sys.executable, "-m", "cli.main", "eval", "run", dataset, "-p", prompt_version, *extra]
     return subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=180)
 
 

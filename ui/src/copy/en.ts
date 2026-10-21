@@ -143,6 +143,7 @@ export const en = {
       none: "Not measured yet",
       noneBody: "Run a quality check to see how good the AI's answers are.",
       setUp: "Set up a quality check",
+      compareVersions: "Compare versions",
     },
     attention: {
       title: (n: number) => (n ? `Needs attention (${count(n)})` : "Needs attention"),
@@ -248,6 +249,49 @@ export const en = {
       columns: { when: "When", what: "Request", model: "Model", cost: "AI cost" },
       notRequest: "Outside a request",
       calls: (n: number) => (n > 1 ? `${count(n)} AI calls` : ""),
+    },
+  },
+  quality: {
+    kind: { test_run: "Test run", live_sample: "Live sample" },
+    answer: {
+      worse: (b: string, a: string) => `Prompt version ${b} made answers worse than ${a}.`,
+      better: (b: string, a: string) => `Prompt version ${b} made answers better than ${a}.`,
+      same: (b: string, a: string) => `Answers from ${b} are about as good as from ${a}.`,
+      moved: (check: string, from: string, to: string, up: boolean, by: string) =>
+        `"${check}" went from ${from} to ${to} (${up ? "up" : "down"} ${by}).`,
+      rest: (n: number) =>
+        n === 0 ? "" : ` The other ${n === 1 ? "check" : `${count(n)} checks`} stayed about the same.`,
+      allSame: (n: number) => `${n === 1 ? "The check" : `All ${count(n)} checks`} stayed within 2 points.`,
+      basis: (kind: string, cases: number) => `${kind} with ${count(cases)} ${plural(cases, "case", "cases")}`,
+      compared: (a: string, b: string) => `Before: ${a}. After: ${b}.`,
+      noChecks: "These two versions have no check in common, so they cannot be compared.",
+    },
+    none: "No quality checks yet.",
+    noneBody: "Run a quality check on a set of test questions. Then this screen shows whether each prompt change made answers better or worse.",
+    setUp: "Set up a quality check",
+    one: (version: string, score: string) => `Only ${version} has been checked so far (${score} / 100).`,
+    oneBody: "Run the quality check again after your next prompt change to see the two side by side.",
+    pickSame: "Pick two different versions to compare.",
+    picker: {
+      before: "Before",
+      after: "After",
+      option: (version: string, kind: string, score: string) => `${version} - ${kind}, ${score} / 100`,
+    },
+    checks: {
+      title: "Each check",
+      columns: { check: "Check", before: "Before", after: "After", change: "Change", result: "Result" },
+      verdict: { better: "Better", same: "Same", worse: "Worse" },
+      outOf: "out of 100",
+    },
+    cases: {
+      title: (n: number) => (n ? `Cases that got worse (${count(n)})` : "Cases that got worse"),
+      none: "No test case got worse.",
+      live: "Live samples score real answers, so single cases cannot be matched between versions.",
+      row: (id: string, check: string, from: string, to: string) => `${id}: ${check}, ${from} to ${to}`,
+      question: "Question",
+      answer: "Answer",
+      noContent: "The question and the answer were not saved. Set LLMOPS_CAPTURE_CONTENT=true in your app to see them here next time.",
+      open: "See what happened in this case",
     },
   },
   story: {

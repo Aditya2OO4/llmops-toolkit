@@ -129,6 +129,23 @@ export const mockApi: Api = {
     if (metric === "ai_cost_usd" && found) return found.series[range];
     return { metric, unit: "usd", step_s: 3600, points: [], usual: null, markers: [] };
   },
+  qualityVersions: async (app) => data().quality[app]?.versions ?? { app, items: [] },
+  compare: async (app, query) => {
+    const fx = data().quality[app];
+    // Same defaults as the server: after = newest version, before = the one before it.
+    const order = fx?.versions.items.map((v) => v.version) ?? [];
+    const b = query.b ?? order[0];
+    const a = query.a ?? order.find((v) => v !== b);
+    const found = fx?.compare[`${a}|${b}`];
+    if (!found) throw new ApiError("http", "Two different prompt versions with test results are needed.", 404, "not_found");
+    return found;
+  },
+  changes: async (app, { range }) => {
+    const summary = data().summaries[app];
+    const since = Date.now() / 1000 - RANGE_S[range];
+    const items = (summary?.changes ?? []).filter((c) => c.ts >= since);
+    return { app, env: summary?.env ?? "local", range, items };
+  },
   story: async (traceId) => {
     const found = data().stories[traceId];
     if (!found) throw new ApiError("http", "There is no request with this id. Stories are kept for 7 days.", 404, "not_found");

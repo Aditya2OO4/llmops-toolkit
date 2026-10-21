@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from llmops_server.api_ui.models import RequestsResponse, RequestStory
+from llmops_server.api_ui.models_requests import RequestsResponse, RequestStory
 from tests.insights_helpers import NOW, ai_step, http, llm, log, send
 
 T = NOW - 600  # the story starts 10 minutes ago

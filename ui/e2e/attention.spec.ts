@@ -39,8 +39,8 @@ const EXPECTED: Record<string, Expected> = {
   },
   "quality-regression": {
     answer: "1 thing needs your attention.",
-    detail: "Start with: Answers stick to the sources less since prompt version v4: 89 to 76",
-    open: ["Answers stick to the sources less since prompt version v4: 89 to 76"],
+    detail: "Start with: Answers stick to the sources less since prompt version v4: 87 to 75",
+    open: ["Answers stick to the sources less since prompt version v4: 87 to 75"],
     snoozed: 0,
     resolved: [],
   },

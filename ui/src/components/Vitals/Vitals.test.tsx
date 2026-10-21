@@ -17,7 +17,13 @@ describe("vitalTexts", () => {
     expect(rel).toMatchObject({ value: "99.2%", caption: "of requests worked", compare: ["Up 0.3% from yesterday"] });
     expect(speed).toMatchObject({ value: "0.8 s", approx: true, compare: ["Slowest 1 in 20 takes 3.1 s.", "Usual: 2.9 s."] });
     expect(spend).toMatchObject({ value: "$1.42", compare: ["About $0.0041 per request.", "Usual: $1.10 per day."] });
-    expect(quality).toMatchObject({ value: "87 / 100", caption: "last test run", compare: ["Up 1 from the previous version"] });
+    expect(quality).toMatchObject({ value: "90 / 100", caption: "last test run", compare: ["Up 2 from the previous version"] });
+    expect(quality?.action).toBeUndefined();
+  });
+
+  it("links answer quality to the version comparison when there are two versions", () => {
+    const [, , , quality] = vitalTexts(vitals(), "24h", "/apps/job-hunter/quality");
+    expect(quality?.action).toEqual({ label: "Compare versions", href: "/apps/job-hunter/quality", internal: true });
   });
 
   it("says when there is nothing to compare with instead of inventing a value", () => {

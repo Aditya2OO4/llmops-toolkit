@@ -5,14 +5,18 @@ import { serverUrl } from "../../api/client";
 import { en } from "../../copy/en";
 import styles from "./States.module.css";
 
-/** Empty states are invitations: what is true, and the next step (P8). */
+/** Empty states are invitations: what is true, and the next step (P8). A web address opens the docs in a new tab. */
 export function EmptyState({ body, action }: { body: string; action?: { label: string; to: string } }) {
   return (
     <div className={styles.state}>
       <Info aria-hidden="true" className={styles.icon} strokeWidth={1.75} />
       <div className={styles.text}>
         <p>{body}</p>
-        {action ? (
+        {action && /^https?:/.test(action.to) ? (
+          <a className={styles.button} href={action.to} target="_blank" rel="noreferrer">
+            {action.label}
+          </a>
+        ) : action ? (
           <Link className={styles.button} to={action.to}>
             {action.label}
           </Link>

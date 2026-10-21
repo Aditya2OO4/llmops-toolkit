@@ -84,6 +84,27 @@ computes business logic.
 `input`/`output` are `null` unless content capture was on when the run happened. `verdict` is `better|same|worse`;
 "same" means within +/- 2 points.
 
+Details (U6): `a` and `b` are optional - the default is `b` = newest version, `a` = the one before it. A version is
+represented by its latest test run (offline eval), or by its latest live run if it has no test run. Scores are 0-100
+with one decimal; `change` = `b - a` of the rounded scores. `checks` covers evaluators both versions have. `worse_cases`
+lists cases (same `case_id` and evaluator in both runs) that dropped by more than 2 points, biggest drop first, at
+most 20; live samples never match case by case. `input`/`output` come from the case's first AI call that captured
+content. 404 when either version has no scored run, or `a` = `b`.
+
+### GET /apps/{app}/quality/versions
+```json
+{"app": "job-hunter", "items": [{"version": "v4", "kind": "test_run", "run_id": "r2", "runs": 1, "cases": 40,
+  "score": 87.2, "last_run_at": 1760000000}]}
+```
+Newest first. `score` is the mean of every score of the represented run (the Overview quality vital uses the same).
+
+### GET /apps/{app}/changes?env=&range=
+```json
+{"app": "job-hunter", "env": "prod", "range": "24h",
+ "items": [{"ts": 1759999000, "kind": "prompt_version", "label": "Prompt version v4 started being used"}]}
+```
+The same list as `summary.changes` and the chart markers: prompt versions first used inside the range.
+
 ### GET /setup/status
 ```json
 {"server_url": "http://localhost:8765", "api_key_hint": "dev-...me", "events_total": 0, "first_event_at": null,

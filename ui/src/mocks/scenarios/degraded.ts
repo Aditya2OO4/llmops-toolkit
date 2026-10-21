@@ -1,4 +1,5 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
+import { JOB_HUNTER_QUALITY, qualityFixture, withQuality } from "./quality";
 import { appInsights, appsList, baseSummary, insight, pulse, setup, type Scenario } from "./lib";
 import { KINDS, traffic } from "./requests";
 
@@ -8,6 +9,8 @@ export function degraded(now: number): Scenario {
   const app = "job-hunter";
   const env = "production";
   const s = baseSummary(now, app, env, 21);
+  const quality = qualityFixture(now, app, JOB_HUNTER_QUALITY, 21);
+  withQuality(s, quality);
   const failing = insight(now, app, env, {
     id: "ins_degraded_err",
     rule_id: "ERR-001",
@@ -78,6 +81,7 @@ export function degraded(now: number): Scenario {
       requests: { [app]: t.rows },
       stories: t.stories,
       ai: { [app]: aiFixture(now, s, 21, JOB_HUNTER, t) },
+      quality: { [app]: quality },
     },
   };
 }

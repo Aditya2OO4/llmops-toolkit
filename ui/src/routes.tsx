@@ -5,6 +5,7 @@ import { Attention } from "./screens/Attention";
 import { Building } from "./screens/Building";
 import { NotFound } from "./screens/NotFound";
 import { Overview } from "./screens/Overview";
+import { Quality } from "./screens/Quality";
 import { Requests } from "./screens/Requests";
 import { RequestStory } from "./screens/RequestStory";
 import { RootRedirect } from "./screens/RootRedirect";
@@ -21,7 +22,7 @@ export const routes: RouteObject[] = [
       { path: "apps/:app/attention", element: <Attention /> },
       { path: "apps/:app/requests", element: <Requests /> },
       { path: "apps/:app/ai", element: <AiUsage /> },
-      { path: "apps/:app/quality", element: <Building screen="quality" /> },
+      { path: "apps/:app/quality", element: <Quality /> },
       { path: "requests/:traceId", element: <RequestStory /> },
       { path: "setup", element: <Setup /> },
       { path: "advanced", element: <Building screen="advanced" /> },

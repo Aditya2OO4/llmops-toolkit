@@ -14,7 +14,7 @@ from sqlalchemy import Connection, func, select
 
 from llmops_server.api_ui import queries as q
 from llmops_server.api_ui import summary as summary_mod
-from llmops_server.api_ui.models import (
+from llmops_server.api_ui.models_ai import (
     AiGroup,
     AiUsage,
     ExpensiveRequest,

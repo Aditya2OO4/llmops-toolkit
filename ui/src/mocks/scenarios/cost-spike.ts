@@ -1,4 +1,5 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
+import { JOB_HUNTER_QUALITY, qualityFixture, withQuality } from "./quality";
 import { appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
 import { KINDS, traffic } from "./requests";
 
@@ -6,6 +7,10 @@ export function costSpike(now: number): Scenario {
   const app = "job-hunter";
   const env = "production";
   const s = baseSummary(now, app, env, 31);
+  // v4 has no test run yet, only live samples of real answers ("Live sample" on Quality).
+  const versions = JOB_HUNTER_QUALITY.versions.map((v) => (v.version === "v4" ? { ...v, kind: "live_sample" as const, runs: 2 } : v));
+  const quality = qualityFixture(now, app, { ...JOB_HUNTER_QUALITY, versions }, 31);
+  withQuality(s, quality);
   const spend = insight(now, app, env, {
     id: "ins_cost_spike",
     rule_id: "COST-001",
@@ -56,6 +61,7 @@ export function costSpike(now: number): Scenario {
       requests: { [app]: t.rows },
       stories: t.stories,
       ai: { [app]: aiFixture(now, s, 31, { ...JOB_HUNTER, spikeLastHourUsd: 1.21 }, t) },
+      quality: { [app]: quality },
     },
   };
 }

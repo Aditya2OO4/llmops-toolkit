@@ -426,8 +426,8 @@
           "calls": 1180
         },
         "quality": {
-          "score": 87,
-          "previous_score": 86,
+          "score": 88.9,
+          "previous_score": 87.1,
           "version": "v4",
           "previous_version": "v3",
           "kind": "test_run"
@@ -3334,6 +3334,833 @@
             {
               "ts": 1759989780,
               "label": "Prompt version v4 started being used"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "quality": {
+    "job-hunter": {
+      "versions": {
+        "app": "job-hunter",
+        "items": [
+          {
+            "version": "v4",
+            "kind": "test_run",
+            "run_id": "run-job-hunter-v4",
+            "runs": 1,
+            "cases": 40,
+            "score": 88.9,
+            "last_run_at": 1759989780
+          },
+          {
+            "version": "v3",
+            "kind": "test_run",
+            "run_id": "run-job-hunter-v3",
+            "runs": 3,
+            "cases": 40,
+            "score": 87.1,
+            "last_run_at": 1759892580
+          },
+          {
+            "version": "v2",
+            "kind": "test_run",
+            "run_id": "run-job-hunter-v2",
+            "runs": 2,
+            "cases": 40,
+            "score": 83.9,
+            "last_run_at": 1759741380
+          }
+        ]
+      },
+      "compare": {
+        "v2|v3": {
+          "a": {
+            "version": "v2",
+            "run_id": "run-job-hunter-v2",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "b": {
+            "version": "v3",
+            "run_id": "run-job-hunter-v3",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "checks": [
+            {
+              "evaluator": "citation_present",
+              "label": "Cites its sources",
+              "a": 85.1,
+              "b": 88.5,
+              "change": 3.4,
+              "verdict": "better"
+            },
+            {
+              "evaluator": "faithfulness",
+              "label": "Sticks to the sources",
+              "a": 84,
+              "b": 86.7,
+              "change": 2.7,
+              "verdict": "better"
+            },
+            {
+              "evaluator": "relevance",
+              "label": "Answers the question",
+              "a": 82.5,
+              "b": 86,
+              "change": 3.5,
+              "verdict": "better"
+            }
+          ],
+          "worse_cases": []
+        },
+        "v2|v4": {
+          "a": {
+            "version": "v2",
+            "run_id": "run-job-hunter-v2",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "b": {
+            "version": "v4",
+            "run_id": "run-job-hunter-v4",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "checks": [
+            {
+              "evaluator": "citation_present",
+              "label": "Cites its sources",
+              "a": 85.1,
+              "b": 90.1,
+              "change": 5,
+              "verdict": "better"
+            },
+            {
+              "evaluator": "faithfulness",
+              "label": "Sticks to the sources",
+              "a": 84,
+              "b": 89,
+              "change": 5,
+              "verdict": "better"
+            },
+            {
+              "evaluator": "relevance",
+              "label": "Answers the question",
+              "a": 82.5,
+              "b": 87.5,
+              "change": 5,
+              "verdict": "better"
+            }
+          ],
+          "worse_cases": []
+        },
+        "v3|v2": {
+          "a": {
+            "version": "v3",
+            "run_id": "run-job-hunter-v3",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "b": {
+            "version": "v2",
+            "run_id": "run-job-hunter-v2",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "checks": [
+            {
+              "evaluator": "citation_present",
+              "label": "Cites its sources",
+              "a": 88.5,
+              "b": 85.1,
+              "change": -3.4,
+              "verdict": "worse"
+            },
+            {
+              "evaluator": "faithfulness",
+              "label": "Sticks to the sources",
+              "a": 86.7,
+              "b": 84,
+              "change": -2.7,
+              "verdict": "worse"
+            },
+            {
+              "evaluator": "relevance",
+              "label": "Answers the question",
+              "a": 86,
+              "b": 82.5,
+              "change": -3.5,
+              "verdict": "worse"
+            }
+          ],
+          "worse_cases": [
+            {
+              "case_id": "q1",
+              "evaluator": "citation_present",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q1",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q10",
+              "evaluator": "citation_present",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q10",
+              "evaluator": "faithfulness",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q12",
+              "evaluator": "citation_present",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q12",
+              "evaluator": "faithfulness",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q12",
+              "evaluator": "relevance",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q13",
+              "evaluator": "relevance",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q14",
+              "evaluator": "citation_present",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q16",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q16",
+              "evaluator": "relevance",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q18",
+              "evaluator": "citation_present",
+              "a": 75,
+              "b": 70,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q19",
+              "evaluator": "citation_present",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q2",
+              "evaluator": "relevance",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q20",
+              "evaluator": "relevance",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q21",
+              "evaluator": "relevance",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q22",
+              "evaluator": "faithfulness",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q22",
+              "evaluator": "relevance",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q23",
+              "evaluator": "citation_present",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q23",
+              "evaluator": "relevance",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            }
+          ]
+        },
+        "v3|v4": {
+          "a": {
+            "version": "v3",
+            "run_id": "run-job-hunter-v3",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "b": {
+            "version": "v4",
+            "run_id": "run-job-hunter-v4",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "checks": [
+            {
+              "evaluator": "citation_present",
+              "label": "Cites its sources",
+              "a": 88.5,
+              "b": 90.1,
+              "change": 1.6,
+              "verdict": "same"
+            },
+            {
+              "evaluator": "faithfulness",
+              "label": "Sticks to the sources",
+              "a": 86.7,
+              "b": 89,
+              "change": 2.3,
+              "verdict": "better"
+            },
+            {
+              "evaluator": "relevance",
+              "label": "Answers the question",
+              "a": 86,
+              "b": 87.5,
+              "change": 1.5,
+              "verdict": "same"
+            }
+          ],
+          "worse_cases": []
+        },
+        "v4|v2": {
+          "a": {
+            "version": "v4",
+            "run_id": "run-job-hunter-v4",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "b": {
+            "version": "v2",
+            "run_id": "run-job-hunter-v2",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "checks": [
+            {
+              "evaluator": "citation_present",
+              "label": "Cites its sources",
+              "a": 90.1,
+              "b": 85.1,
+              "change": -5,
+              "verdict": "worse"
+            },
+            {
+              "evaluator": "faithfulness",
+              "label": "Sticks to the sources",
+              "a": 89,
+              "b": 84,
+              "change": -5,
+              "verdict": "worse"
+            },
+            {
+              "evaluator": "relevance",
+              "label": "Answers the question",
+              "a": 87.5,
+              "b": 82.5,
+              "change": -5,
+              "verdict": "worse"
+            }
+          ],
+          "worse_cases": [
+            {
+              "case_id": "q1",
+              "evaluator": "citation_present",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q1",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q10",
+              "evaluator": "citation_present",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q10",
+              "evaluator": "faithfulness",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q11",
+              "evaluator": "relevance",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q12",
+              "evaluator": "citation_present",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q12",
+              "evaluator": "faithfulness",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q12",
+              "evaluator": "relevance",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q13",
+              "evaluator": "relevance",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q14",
+              "evaluator": "citation_present",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q14",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q15",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q15",
+              "evaluator": "relevance",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q16",
+              "evaluator": "citation_present",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q16",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q16",
+              "evaluator": "relevance",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q17",
+              "evaluator": "faithfulness",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q18",
+              "evaluator": "citation_present",
+              "a": 75,
+              "b": 70,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q18",
+              "evaluator": "faithfulness",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q19",
+              "evaluator": "citation_present",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            }
+          ]
+        },
+        "v4|v3": {
+          "a": {
+            "version": "v4",
+            "run_id": "run-job-hunter-v4",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "b": {
+            "version": "v3",
+            "run_id": "run-job-hunter-v3",
+            "cases": 40,
+            "kind": "test_run"
+          },
+          "checks": [
+            {
+              "evaluator": "citation_present",
+              "label": "Cites its sources",
+              "a": 90.1,
+              "b": 88.5,
+              "change": -1.6,
+              "verdict": "same"
+            },
+            {
+              "evaluator": "faithfulness",
+              "label": "Sticks to the sources",
+              "a": 89,
+              "b": 86.7,
+              "change": -2.3,
+              "verdict": "worse"
+            },
+            {
+              "evaluator": "relevance",
+              "label": "Answers the question",
+              "a": 87.5,
+              "b": 86,
+              "change": -1.5,
+              "verdict": "same"
+            }
+          ],
+          "worse_cases": [
+            {
+              "case_id": "q11",
+              "evaluator": "relevance",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q14",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q15",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q15",
+              "evaluator": "relevance",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q16",
+              "evaluator": "citation_present",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q17",
+              "evaluator": "faithfulness",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q18",
+              "evaluator": "faithfulness",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q19",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q2",
+              "evaluator": "faithfulness",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q20",
+              "evaluator": "citation_present",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q20",
+              "evaluator": "faithfulness",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q21",
+              "evaluator": "citation_present",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q22",
+              "evaluator": "citation_present",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q26",
+              "evaluator": "relevance",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q27",
+              "evaluator": "faithfulness",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q27",
+              "evaluator": "relevance",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q28",
+              "evaluator": "citation_present",
+              "a": 80,
+              "b": 75,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q29",
+              "evaluator": "citation_present",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q3",
+              "evaluator": "citation_present",
+              "a": 90,
+              "b": 85,
+              "input": null,
+              "output": null,
+              "trace_id": null
+            },
+            {
+              "case_id": "q30",
+              "evaluator": "citation_present",
+              "a": 100,
+              "b": 95,
+              "input": null,
+              "output": null,
+              "trace_id": null
             }
           ]
         }
