@@ -32,12 +32,15 @@ def version() -> None:
 @app.command()
 def up(
     demo: bool = typer.Option(False, "--demo", help="Also start Redis, Celery worker, fake LLM."),
+    advanced: bool = typer.Option(
+        False, "--advanced", help="Also start Prometheus, Loki and Grafana (for power users)."
+    ),
 ) -> None:
-    """Start the local stack (Postgres, Prometheus, Loki, Grafana, ingest server).
+    """Start the local stack: Postgres and the llmops server (the UI is at its address).
 
     Creates `.env` with random passwords and API key on first run.
     """
-    raise typer.Exit(stack.up(demo=demo))
+    raise typer.Exit(stack.up(demo=demo, advanced=advanced))
 
 
 @app.command()

@@ -18,6 +18,8 @@ import { RangeSwitcher } from "../RangeSwitcher/RangeSwitcher";
 import { ScenarioMenu } from "../ScenarioMenu/ScenarioMenu";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle";
 import styles from "./AppShell.module.css";
+import { useGoShortcuts } from "../../lib/shortcuts";
+import { focusScreenTitle } from "../ScreenTitle/ScreenTitle";
 import { ADVANCED, NAV, TAB_KEYS, type NavItem } from "./nav";
 
 export function AppShell() {
@@ -31,6 +33,9 @@ export function AppShell() {
   const open = useInsights(routeApp, env, "open");
   const attention = waiting(open.data?.items).length;
   const [moreOpen, setMoreOpen] = useState(false);
+  // Quality compares prompt versions, not a time range; Setup and Advanced have no app topbar.
+  const timeless = Boolean(matchPath("/apps/:app/quality", pathname));
+  useGoShortcuts(app, (suffix) => navigate(`/apps/${encodeURIComponent(app ?? "")}${suffix}${keep()}`));
 
   // Focus the screen title after the person navigates, so keyboard and screen-reader users land on
   // the answer. Not on first load and not on redirects (REPLACE): nothing was chosen there.
@@ -43,7 +48,7 @@ export function AppShell() {
       return;
     }
     if (navigationType === "REPLACE" || hash) return;
-    document.getElementById("main-heading")?.focus();
+    focusScreenTitle();
   }, [pathname, hash, navigationType]);
 
   useEffect(() => {
@@ -109,7 +114,11 @@ export function AppShell() {
               onApp={(next) => navigate(`/apps/${encodeURIComponent(next)}${keep({ env: undefined })}`)}
               onEnv={(next) => navigate(`${pathname}${keep({ env: next })}`)}
             />
-            <RangeSwitcher value={range} onChange={setRange} />
+            {timeless ? null : (
+              <div className={styles.range}>
+                <RangeSwitcher value={range} onChange={setRange} />
+              </div>
+            )}
           </header>
         ) : null}
         <main id="main" className={styles.main}>

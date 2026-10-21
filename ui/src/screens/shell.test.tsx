@@ -59,12 +59,6 @@ describe("app shell", () => {
     expect(await screen.findAllByText("2 items need your attention")).not.toHaveLength(0);
   });
 
-  it("never dead-ends on a screen that is still being built", async () => {
-    renderAt("/advanced", "healthy");
-    expect(await screen.findByRole("heading", { name: "Tools for experts" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open overview" })).toBeInTheDocument();
-  });
-
   it("uses the word App, never service", async () => {
     renderAt("/apps/job-hunter", "healthy");
     expect(await screen.findAllByText("App")).not.toHaveLength(0);

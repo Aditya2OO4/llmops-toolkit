@@ -1,3 +1,6 @@
+# Default (core): postgres + llmops-server - the product UI at http://127.0.0.1:8765/ needs nothing else.
+# --profile advanced (`llmops up --advanced`): + prometheus, loki, grafana for power users.
+# --profile demo (`llmops up --demo`): + redis, Celery worker, fake LLM for the demo app.
 name: llmops
 services:
   postgres:
@@ -17,6 +20,7 @@ services:
     networks: [llmops]
 
   loki:
+    profiles: ["advanced"]
     image: grafana/loki:3.1.1
     command: ["-config.file=/etc/loki/local-config.yaml"]
     volumes:
@@ -36,13 +40,15 @@ services:
       dockerfile: docker/server/Dockerfile
     environment:
       LLMOPS_DB_URL: postgresql+psycopg://llmops:${LLMOPS_POSTGRES_PASSWORD:?set LLMOPS_POSTGRES_PASSWORD in .env}@postgres:5432/llmops
-      LLMOPS_LOKI_URL: http://loki:3100
+      LLMOPS_LOKI_URL: http://loki:3100  # pushes pause quietly while Loki is not running (core mode)
+      LLMOPS_PROMETHEUS_URL: http://prometheus:9090  # health on the Advanced page
+      LLMOPS_GRAFANA_URL: http://grafana:3000
+      LLMOPS_GRAFANA_PUBLIC_URL: ${LLMOPS_GRAFANA_PUBLIC_URL:-http://127.0.0.1:${LLMOPS_GRAFANA_PORT:-3000}}
       LLMOPS_API_KEY: ${LLMOPS_API_KEY:?set LLMOPS_API_KEY in .env}
       LLMOPS_INSIGHTS_INTERVAL_S: ${LLMOPS_INSIGHTS_INTERVAL_S:-60}  # Needs attention checks
       LLMOPS_INSIGHTS_RESOLVE_AFTER_S: ${LLMOPS_INSIGHTS_RESOLVE_AFTER_S:-0}  # 0 = insights.yaml
     depends_on:
       postgres: {condition: service_healthy}
-      loki: {condition: service_healthy}
     ports: ["127.0.0.1:${LLMOPS_SERVER_PORT:-8765}:8765"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8765/healthz', timeout=3)"]
@@ -97,6 +103,7 @@ services:
     networks: [llmops]
 
   prometheus:
+    profiles: ["advanced"]
     image: prom/prometheus:v2.54.1
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
@@ -114,6 +121,7 @@ services:
     networks: [llmops]
 
   grafana:
+    profiles: ["advanced"]
     image: grafana/grafana:11.2.0
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${LLMOPS_GRAFANA_ADMIN_PASSWORD:?set LLMOPS_GRAFANA_ADMIN_PASSWORD in .env}

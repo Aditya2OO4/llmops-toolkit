@@ -25,12 +25,13 @@ export function currentScenario(): ScenarioName {
   return "healthy";
 }
 
-// Building a scenario (stories, four cost series) takes a moment; reuse it for a few seconds.
+// Building a scenario (stories, cost series, quality comparisons) is real work on a phone; the demo
+// reuses it for a minute (screens poll every 5 s; a minute-old fake "now" is fine for a demo).
 let cache: { key: string; value: ReturnType<(typeof SCENARIOS)[ScenarioName]> } | null = null;
 
 function data() {
   const name = currentScenario();
-  const key = `${name}:${Math.floor(Date.now() / 5000)}`;
+  const key = `${name}:${Math.floor(Date.now() / 60_000)}`;
   if (cache?.key !== key) cache = { key, value: SCENARIOS[name](Date.now() / 1000) };
   const scenario = cache.value;
   if (scenario.kind === "error") throw new ApiError("network", scenario.error.error.message);
@@ -146,6 +147,7 @@ export const mockApi: Api = {
     const items = (summary?.changes ?? []).filter((c) => c.ts >= since);
     return { app, env: summary?.env ?? "local", range, items };
   },
+  advanced: async () => data().advanced,
   story: async (traceId) => {
     const found = data().stories[traceId];
     if (!found) throw new ApiError("http", "There is no request with this id. Stories are kept for 7 days.", 404, "not_found");

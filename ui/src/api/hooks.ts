@@ -114,6 +114,11 @@ export function useStory(traceId: string | undefined) {
   });
 }
 
+/** Component health on the Advanced page; the server caches it for 10 s. */
+export function useAdvanced() {
+  return useQuery({ queryKey: ["advanced"], queryFn: () => api.advanced(), refetchInterval: 15_000 });
+}
+
 const SETUP_MS = 2000; // Setup watches for the first event every 2 s (docs/PRODUCT_UX.md Section 6)
 
 export function useSetupStatus() {

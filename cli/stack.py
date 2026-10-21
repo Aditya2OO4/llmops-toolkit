@@ -81,11 +81,18 @@ def urls() -> dict[str, str]:
     }
 
 
-def up(demo: bool = False, build: bool = True, quiet: bool = False) -> int:
+PROFILES = ("advanced", "demo")
+
+
+def up(demo: bool = False, build: bool = True, quiet: bool = False, advanced: bool = False) -> int:
+    """Core = postgres + server. `advanced` adds Prometheus, Loki, Grafana; `demo` the demo app."""
     if ensure_env_file():
         typer.echo(f"created {ENV_FILE} with random passwords and API key (git-ignored)")
     load_dotenv()
-    profile = ["--profile", "demo"] if demo else []
+    profile = [
+        *(["--profile", "advanced"] if advanced else []),
+        *(["--profile", "demo"] if demo else []),
+    ]
     args = [
         *profile,
         "up",
@@ -100,14 +107,18 @@ def up(demo: bool = False, build: bool = True, quiet: bool = False) -> int:
         u = urls()
         typer.echo("\nstack is up")
         typer.echo(f"  open     {u['server']}/  (your apps, in plain words)")
-        typer.echo(f"  Grafana  {u['grafana']}  (advanced; user admin, password in {ENV_FILE})")
+        if advanced:
+            typer.echo(f"  Grafana  {u['grafana']}  (user admin, password in {ENV_FILE})")
+        else:
+            typer.echo("  Grafana, Prometheus and Loki are optional: `llmops up --advanced`")
         typer.echo(f"  ingest   {u['server']}")
         typer.echo("next: `llmops init` in your project, or `llmops demo` for sample data")
     return code
 
 
 def down(volumes: bool = False) -> int:
-    args = ["--profile", "demo", "down", *(["-v"] if volumes else [])]
+    profiles = [arg for p in PROFILES for arg in ("--profile", p)]  # stop whatever was started
+    args = [*profiles, "down", *(["-v"] if volumes else [])]
     return subprocess.call(compose_cmd(*args))
 
 

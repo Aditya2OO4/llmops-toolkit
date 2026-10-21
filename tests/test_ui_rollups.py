@@ -90,6 +90,14 @@ def test_retried_batch_is_not_double_counted(client):
     assert rollup_sum(engine, minute_rollups, "requests") == 2
 
 
+def test_retry_in_the_same_writer_batch_is_counted_once(client):
+    """A retry that arrives before the writer flushes shares the batch with the original."""
+    post(client, [http_span(1), http_span(2), http_span(1)])
+    engine = client.app.state.engine
+    assert count(engine, Span) == 2
+    assert rollup_sum(engine, minute_rollups, "requests") == 2
+
+
 def test_backfill_rebuilds_the_same_totals_and_is_idempotent(client, service):
     events = make_events(service) + [http_span(i, 503 if i == 3 else 200) for i in range(1, 6)]
     post(client, events)

@@ -1,17 +1,36 @@
+import { lazy, Suspense } from "react";
 import type { RouteObject } from "react-router-dom";
 import { AppShell } from "./components/AppShell/AppShell";
-import { AiUsage } from "./screens/AiUsage";
-import { Attention } from "./screens/Attention";
-import { Building } from "./screens/Building";
+import { VerdictSkeleton } from "./components/Verdict/Verdict";
 import { NotFound } from "./screens/NotFound";
 import { Overview } from "./screens/Overview";
-import { Quality } from "./screens/Quality";
-import { Requests } from "./screens/Requests";
-import { RequestStory } from "./screens/RequestStory";
 import { RootRedirect } from "./screens/RootRedirect";
-import { Setup } from "./screens/Setup";
 
-// URLs from docs/UI_ARCHITECTURE.md Section 5. Screens not built yet show their question and a way back.
+/** Every screen but Overview (the landing page) loads its code when it is first opened. */
+function screen(load: Parameters<typeof lazy>[0]) {
+  const Screen = lazy(load);
+  return (
+    <Suspense
+      fallback={
+        <div aria-busy="true">
+          <VerdictSkeleton />
+        </div>
+      }
+    >
+      <Screen />
+    </Suspense>
+  );
+}
+
+const Attention = () => import("./screens/Attention").then((m) => ({ default: m.Attention }));
+const Requests = () => import("./screens/Requests").then((m) => ({ default: m.Requests }));
+const AiUsage = () => import("./screens/AiUsage").then((m) => ({ default: m.AiUsage }));
+const Quality = () => import("./screens/Quality").then((m) => ({ default: m.Quality }));
+const RequestStory = () => import("./screens/RequestStory").then((m) => ({ default: m.RequestStory }));
+const Setup = () => import("./screens/Setup").then((m) => ({ default: m.Setup }));
+const Advanced = () => import("./screens/Advanced").then((m) => ({ default: m.Advanced }));
+
+// URLs from docs/UI_ARCHITECTURE.md Section 5.
 export const routes: RouteObject[] = [
   {
     path: "/",
@@ -19,13 +38,13 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <RootRedirect /> },
       { path: "apps/:app", element: <Overview /> },
-      { path: "apps/:app/attention", element: <Attention /> },
-      { path: "apps/:app/requests", element: <Requests /> },
-      { path: "apps/:app/ai", element: <AiUsage /> },
-      { path: "apps/:app/quality", element: <Quality /> },
-      { path: "requests/:traceId", element: <RequestStory /> },
-      { path: "setup", element: <Setup /> },
-      { path: "advanced", element: <Building screen="advanced" /> },
+      { path: "apps/:app/attention", element: screen(Attention) },
+      { path: "apps/:app/requests", element: screen(Requests) },
+      { path: "apps/:app/ai", element: screen(AiUsage) },
+      { path: "apps/:app/quality", element: screen(Quality) },
+      { path: "requests/:traceId", element: screen(RequestStory) },
+      { path: "setup", element: screen(Setup) },
+      { path: "advanced", element: screen(Advanced) },
       { path: "*", element: <NotFound /> },
     ],
   },

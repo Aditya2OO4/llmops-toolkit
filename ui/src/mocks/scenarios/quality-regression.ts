@@ -1,5 +1,5 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
-import { appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
+import { advancedInfo, appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
 import { qualityFixture, withQuality } from "./quality";
 import { KINDS, traffic } from "./requests";
 
@@ -53,6 +53,7 @@ export function qualityRegression(now: number): Scenario {
       insights: { [app]: appInsights([drop]) },
       requests: { [app]: t.rows },
       stories: t.stories,
+      advanced: advancedInfo("core"),
       ai: { [app]: aiFixture(now, s, 41, JOB_HUNTER, t) },
       quality: { [app]: quality },
     },

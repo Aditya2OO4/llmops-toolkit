@@ -1,6 +1,65 @@
 {
   "components": {
     "schemas": {
+      "Advanced": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/Component"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/AdvancedLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "server_url": {
+            "title": "Server Url",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "server_url",
+          "components",
+          "links"
+        ],
+        "title": "Advanced",
+        "type": "object"
+      },
+      "AdvancedLink": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "grafana",
+              "metrics",
+              "api_docs"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ],
+        "title": "AdvancedLink",
+        "type": "object"
+      },
       "AiGroup": {
         "additionalProperties": false,
         "description": "One bar on AI usage: a model, or a prompt version (\"\" = calls without one).",
@@ -378,6 +437,53 @@
           "kind"
         ],
         "title": "CompareSide",
+        "type": "object"
+      },
+      "Component": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "name": {
+            "enum": [
+              "database",
+              "loki",
+              "prometheus",
+              "grafana"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "optional": {
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "down",
+              "not_running",
+              "not_configured"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "state",
+          "optional"
+        ],
+        "title": "Component",
         "type": "object"
       },
       "ErrorBody": {
@@ -1786,6 +1892,35 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/advanced": {
+      "get": {
+        "description": "Health of the database and the optional tools, and links for experts.",
+        "operationId": "advanced_api_v1_advanced_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Advanced"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Advanced"
+      }
+    },
     "/api/v1/apps": {
       "get": {
         "operationId": "list_apps_api_v1_apps_get",

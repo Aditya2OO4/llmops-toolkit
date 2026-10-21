@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import json
+import logging
+import time
 
 import httpx
 
 from llmops_server.schemas import LogEvent
 from llmops_server.worker import BatchWorker
+
+log = logging.getLogger(__name__)
+PAUSE_S = 60.0  # Loki not running (core mode): drop pushes this long before trying again
 
 
 def format_line(e: LogEvent) -> str:
@@ -33,11 +38,14 @@ class LokiClient(BatchWorker):
         self.url = url.rstrip("/")
         self.enabled = bool(self.url)
         self._client = client or httpx.Client(timeout=10)
+        self.paused_until = 0.0  # logs are also copied to PostgreSQL, so nothing is lost for the UI
 
     def submit(self, item: LogEvent) -> bool:  # type: ignore[override]
         return super().submit(item) if self.enabled else True
 
     def process(self, batch: list[LogEvent]) -> None:
+        if time.monotonic() < self.paused_until:
+            return
         streams: dict[tuple[str, str, str], list[list[str]]] = {}
         for e in sorted(batch, key=lambda ev: ev.ts):
             key = (e.service, e.env, e.level)
@@ -48,5 +56,14 @@ class LokiClient(BatchWorker):
                 for (s, env, lvl), values in streams.items()
             ]
         }
-        resp = self._client.post(f"{self.url}/loki/api/v1/push", json=body)
+        try:
+            resp = self._client.post(f"{self.url}/loki/api/v1/push", json=body)
+        except httpx.TransportError as exc:  # not running or unreachable: no retries, no log spam
+            if not self.paused_until:
+                log.info("Loki at %s is not reachable (%s); pausing pushes", self.url, exc)
+            self.paused_until = time.monotonic() + PAUSE_S
+            return
+        if self.paused_until:
+            log.info("Loki at %s is reachable again", self.url)
+            self.paused_until = 0.0
         resp.raise_for_status()

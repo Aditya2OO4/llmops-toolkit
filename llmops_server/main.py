@@ -10,9 +10,11 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from llmops_server.api_ui import spa
+from llmops_server.api_ui.advanced import router as advanced_router
 from llmops_server.api_ui.router import router as api_ui_router
 from llmops_server.backfill import backfill_if_empty
 from llmops_server.config import ServerSettings
@@ -76,6 +78,9 @@ def create_app(
             engine.dispose()
 
     app = FastAPI(title="llmops-server", lifespan=lifespan)
+    # The UI's script and styles are ~330 KB as files and ~125 KB compressed: on a phone that is
+    # about a second sooner on screen. Only responses to clients that ask for gzip are compressed.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.state.settings = settings or ServerSettings()
     cfg = app.state.settings
     app.state.insights_cfg = insights_config.load(
@@ -87,6 +92,7 @@ def create_app(
     app.include_router(services_router)
     app.include_router(ui_router)
     app.include_router(api_ui_router)
+    app.include_router(advanced_router)
     spa.install(
         app, Path(app.state.settings.ui_dir) if app.state.settings.ui_dir else spa.DEFAULT_DIR
     )

@@ -105,6 +105,17 @@ Newest first. `score` is the mean of every score of the represented run (the Ove
 ```
 The same list as `summary.changes` and the chart markers: prompt versions first used inside the range.
 
+### GET /advanced
+```json
+{"version": "0.3.0", "server_url": "http://127.0.0.1:8765",
+ "components": [{"name": "database", "state": "ok", "optional": false, "detail": null},
+                {"name": "grafana", "state": "not_running", "optional": true, "detail": "ConnectError"}],
+ "links": [{"kind": "metrics", "url": "http://127.0.0.1:8765/metrics"}, {"kind": "api_docs", "url": "http://127.0.0.1:8765/docs"}]}
+```
+Components: `database`, `loki`, `prometheus`, `grafana`; `state` is `ok | down | not_running | not_configured`
+(`down` = answered with an error, `not_running` = did not answer, as in the default core stack). A `grafana` link
+(`LLMOPS_GRAFANA_PUBLIC_URL`) is listed only while Grafana is `ok`. Checked with a 1.5 s timeout, cached 10 s.
+
 ### GET /setup/status
 ```json
 {"server_url": "http://localhost:8765", "api_key_hint": "dev-...me", "events_total": 0, "first_event_at": null,

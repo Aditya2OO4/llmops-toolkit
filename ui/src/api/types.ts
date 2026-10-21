@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/advanced": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Advanced
+         * @description Health of the database and the optional tools, and links for experts.
+         */
+        get: operations["advanced_api_v1_advanced_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps": {
         parameters: {
             query?: never;
@@ -239,6 +259,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Advanced */
+        Advanced: {
+            /** Components */
+            components: components["schemas"]["Component"][];
+            /** Links */
+            links: components["schemas"]["AdvancedLink"][];
+            /** Server Url */
+            server_url: string;
+            /** Version */
+            version: string;
+        };
+        /** AdvancedLink */
+        AdvancedLink: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "grafana" | "metrics" | "api_docs";
+            /** Url */
+            url: string;
+        };
         /**
          * AiGroup
          * @description One bar on AI usage: a model, or a prompt version ("" = calls without one).
@@ -374,6 +415,23 @@ export interface components {
             run_id: string;
             /** Version */
             version: string;
+        };
+        /** Component */
+        Component: {
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "database" | "loki" | "prometheus" | "grafana";
+            /** Optional */
+            optional: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "down" | "not_running" | "not_configured";
         };
         /** ErrorBody */
         ErrorBody: {
@@ -837,6 +895,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    advanced_api_v1_advanced_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Advanced"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_apps_api_v1_apps_get: {
         parameters: {
             query?: never;

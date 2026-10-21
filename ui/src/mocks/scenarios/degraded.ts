@@ -1,6 +1,6 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
 import { JOB_HUNTER_QUALITY, qualityFixture, withQuality } from "./quality";
-import { appInsights, appsList, baseSummary, insight, pulse, setup, type Scenario } from "./lib";
+import { advancedInfo, appInsights, appsList, baseSummary, insight, pulse, setup, type Scenario } from "./lib";
 import { KINDS, traffic } from "./requests";
 
 // Error spike on one route plus a slow route: "critical" (>= 10% failing uses critical wording).
@@ -80,6 +80,7 @@ export function degraded(now: number): Scenario {
       insights: { [app]: appInsights([failing, slow], [jobs]) },
       requests: { [app]: t.rows },
       stories: t.stories,
+      advanced: advancedInfo("advanced", true),
       ai: { [app]: aiFixture(now, s, 21, JOB_HUNTER, t) },
       quality: { [app]: quality },
     },

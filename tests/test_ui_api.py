@@ -11,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from llmops_server.api_ui import spa
+from llmops_server.api_ui.advanced import Advanced
 from llmops_server.api_ui.models import (
     AppsResponse,
     ErrorResponse,
@@ -175,6 +176,9 @@ def test_golden_examples_match_the_models(path):
         return
     AppsResponse.model_validate(data["apps"])
     SetupStatus.model_validate(data["setup"])
+    advanced = Advanced.model_validate(data["advanced"])
+    grafana_ok = any(c.name == "grafana" and c.state == "ok" for c in advanced.components)
+    assert grafana_ok == any(link.kind == "grafana" for link in advanced.links)
     for summary in data["summaries"].values():
         Summary.model_validate(summary)
     assert set(data["insights"]) <= set(data["summaries"])

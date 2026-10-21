@@ -2863,6 +2863,46 @@
       }
     }
   },
+  "advanced": {
+    "version": "0.1.0",
+    "server_url": "http://localhost:8765",
+    "components": [
+      {
+        "name": "database",
+        "state": "ok",
+        "optional": false,
+        "detail": null
+      },
+      {
+        "name": "loki",
+        "state": "not_running",
+        "optional": true,
+        "detail": "ConnectError"
+      },
+      {
+        "name": "prometheus",
+        "state": "not_running",
+        "optional": true,
+        "detail": "ConnectError"
+      },
+      {
+        "name": "grafana",
+        "state": "not_running",
+        "optional": true,
+        "detail": "ConnectError"
+      }
+    ],
+    "links": [
+      {
+        "kind": "metrics",
+        "url": "http://localhost:8765/metrics"
+      },
+      {
+        "kind": "api_docs",
+        "url": "http://localhost:8765/docs"
+      }
+    ]
+  },
   "ai": {
     "job-hunter": {
       "ai": {

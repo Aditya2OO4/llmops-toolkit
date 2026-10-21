@@ -1,18 +1,26 @@
 # Quickstart
 
-Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U5 (AI usage).
+Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U7 (polish, core vs advanced stack).
 
-Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
+Built on PostgreSQL (traces, LLM calls, logs, evals) and the llmops server, which serves the UI.
+Prometheus (metrics), Loki (logs) and Grafana (dashboards) are optional: `llmops up --advanced`.
 
-## Three commands to a populated dashboard (needs Docker)
+## Three commands to populated screens (needs Docker)
 ```bash
 python -m venv .venv && pip install -e ".[dev,cli,server,eval]"
-llmops up        # first run writes .env with random passwords + API key, then starts the stack
-llmops demo      # demo app + traffic + example evals; prints dashboard links
+llmops up        # first run writes .env with random passwords + API key; starts PostgreSQL + server
+llmops demo      # demo app + traffic + example evals; prints where to look
 llmops doctor    # server reachable, key accepted, events arriving
 ```
 Your apps, in plain words: **http://127.0.0.1:8765/** (the llmops UI, served by the ingest server).
-Grafana (advanced view): http://127.0.0.1:3000 (user `admin`, password `LLMOPS_GRAFANA_ADMIN_PASSWORD` in `.env`).
+
+**Advanced (optional):** `llmops up --advanced` (or `llmops demo --advanced`) also starts Prometheus,
+Loki and Grafana: http://127.0.0.1:3000 (user `admin`, password `LLMOPS_GRAFANA_ADMIN_PASSWORD` in
+`.env`) with the LLMOps dashboards. Without them the server keeps every log in PostgreSQL and pauses
+its Loki push quietly; `llmops doctor` reports them as `SKIP`. The **Advanced** screen
+(`/advanced`) shows which parts run, links to Grafana when it is reachable, to `/metrics` and to the
+API docs, and lists the keyboard shortcuts (`g` then `o` / `a` / `r` / `i` / `q`).
+Plain compose works too: `docker compose -f docker/docker-compose.yml [--profile advanced] [--profile demo] up -d`.
 Ingest server: http://127.0.0.1:8765. `llmops down` stops it (`-v` deletes data). If a host port is
 taken, set `LLMOPS_POSTGRES_PORT`, `LLMOPS_GRAFANA_PORT`, `LLMOPS_SERVER_PORT`,
 `LLMOPS_PROMETHEUS_PORT` or `LLMOPS_LOKI_PORT` in `.env` (see `.env.example` for all settings).
@@ -42,12 +50,12 @@ Then run the app, send a request, and `llmops doctor --service my-app`.
 ## CLI reference
 | command | does | exit codes |
 |---|---|---|
-| `llmops up [--demo]` | start the stack (`--demo` adds Redis, Celery worker, fake LLM); creates `.env` if missing | compose's |
+| `llmops up [--demo] [--advanced]` | start PostgreSQL + server (`--demo` adds Redis, Celery worker, fake LLM; `--advanced` adds Prometheus, Loki, Grafana); creates `.env` if missing | compose's |
 | `llmops down [-v]` | stop it (`-v` also deletes data) | compose's |
 | `llmops backfill` | rebuild the UI's summary tables from stored data (safe to repeat; runs by itself on first start) | 0, 1 |
 | `llmops init [PATH] [--service]` | detect frameworks, print snippet + env | 0, 1 bad path |
-| `llmops doctor [--service] [--max-age]` | config, server, API key, events per service/env (via `GET /v1/services`), Prometheus/Grafana for a local server | 0 ok (warnings allowed), 1 a check failed |
-| `llmops demo [--rounds] [--no-up] [--no-evals]` | demo app + traffic + v1/bad-v1 evals | 0, 1 something unexpected |
+| `llmops doctor [--service] [--max-age]` | config, server, API key, events per service/env (via `GET /v1/services`), Prometheus/Grafana for a local server (`SKIP` when not started) | 0 ok (warnings allowed), 1 a check failed |
+| `llmops demo [--rounds] [--no-up] [--no-evals] [--advanced]` | demo app + traffic + v1/bad-v1 evals | 0, 1 something unexpected |
 | `llmops eval run` / `compare` | see below | 0, 1, 2, 3 |
 | `llmops version` | installed version | 0 |
 

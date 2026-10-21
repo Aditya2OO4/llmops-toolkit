@@ -138,11 +138,33 @@ def test_doctor_local_stack_checks_are_warnings(monkeypatch):
         if "targets" in url:
             data = {"data": {"activeTargets": [{"health": "up"}]}}
             return SimpleNamespace(json=lambda: data)
-        raise httpx.ConnectError("no grafana")
+        return SimpleNamespace(json=lambda: {"database": "failing"})  # running but unhealthy
 
     monkeypatch.setattr(doctor.httpx, "get", get)
     results = {r.name: r.status for r in doctor.check_local_stack()}
     assert results == {"prometheus scraping": "OK", "grafana": "WARN"}
+
+
+def test_doctor_skips_advanced_tools_that_are_not_started(monkeypatch):
+    def get(url, **kw):
+        raise httpx.ConnectError("refused")  # core mode: Prometheus and Grafana are not running
+
+    monkeypatch.setattr(doctor.httpx, "get", get)
+    results = {r.name: (r.status, r.detail) for r in doctor.check_local_stack()}
+    assert {s for s, _ in results.values()} == {"SKIP"}
+    assert "llmops up --advanced" in results["grafana"][1]
+
+
+def test_up_profiles_and_down_stops_every_profile(monkeypatch, tmp_path):
+    calls: list[list[str]] = []
+    monkeypatch.setattr(stack.subprocess, "call", lambda cmd, **kw: calls.append(cmd) or 0)
+    monkeypatch.setattr(stack, "ensure_env_file", lambda: False)
+    monkeypatch.setattr(stack, "compose_file", lambda: tmp_path / "compose.yml")
+    stack.up(quiet=True)
+    stack.up(demo=True, advanced=True, quiet=True)
+    stack.down()
+    profiles = [[c[i + 1] for i, a in enumerate(c) if a == "--profile"] for c in calls]
+    assert profiles == [[], ["advanced", "demo"], ["advanced", "demo"]]
 
 
 # ---- llmops demo ------------------------------------------------------------------------------

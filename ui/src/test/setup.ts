@@ -20,6 +20,8 @@ if (typeof window !== "undefined" && !window.matchMedia) {
     }) as MediaQueryList;
 }
 
-// findBy*/waitFor wait up to 3 s: the first test in a file also pays for loading the app, and test
-// files run in parallel, so the 1 s default fails on slower machines without anything being wrong.
-configure({ asyncUtilTimeout: 3000 });
+// findBy*/waitFor wait up to 6 s: the first test in a file also pays for loading the app and, since
+// U7, for compiling the lazily loaded screen; test files run in parallel, so shorter waits fail on
+// slower machines without anything being wrong.
+configure({ asyncUtilTimeout: 6000 });
+

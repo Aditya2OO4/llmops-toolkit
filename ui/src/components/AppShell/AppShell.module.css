@@ -169,3 +169,11 @@
     box-shadow: var(--shadow-popover);
   }
 }
+
+/* Phones: the range switch always has its own line, so it never jumps there once the app list
+   (and a wider app picker) arrives. */
+@media (max-width: 639.98px) {
+  .range {
+    flex-basis: 100%;
+  }
+}

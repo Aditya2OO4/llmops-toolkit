@@ -45,10 +45,11 @@ export function AppSwitcher({ apps, app, env, onApp, onEnv }: Props) {
             ))}
           </select>
         </div>
-      ) : activeEnv ? (
-        <p className={styles.field}>
+      ) : activeEnv || apps.length === 0 ? (
+        // While the app list loads the field keeps its place (invisible), so nothing below jumps.
+        <p className={`${styles.field} ${activeEnv ? "" : styles.reserved}`} aria-hidden={activeEnv ? undefined : true}>
           <span className={styles.caption}>{en.shell.environment}</span>
-          <span className={styles.value}>{activeEnv}</span>
+          <span className={styles.value}>{activeEnv ?? en.shell.environment}</span>
         </p>
       ) : null}
     </div>

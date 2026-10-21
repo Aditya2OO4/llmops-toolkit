@@ -1,6 +1,6 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
 import { JOB_HUNTER_QUALITY, qualityFixture, withQuality } from "./quality";
-import { appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
+import { advancedInfo, appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
 import { KINDS, KNOWN_TRACE, story, traffic } from "./requests";
 
 export function healthy(now: number): Scenario {
@@ -53,6 +53,7 @@ export function healthy(now: number): Scenario {
       insights: { "job-hunter": appInsights([], [fixed]), "research-agent": appInsights([]) },
       requests: { "job-hunter": jobs.rows, "research-agent": research.rows },
       stories: { ...jobs.stories, ...research.stories },
+      advanced: advancedInfo("advanced"),
       quality: { "job-hunter": quality },
       ai: {
         "job-hunter": aiFixture(now, main, 11, JOB_HUNTER, jobs),

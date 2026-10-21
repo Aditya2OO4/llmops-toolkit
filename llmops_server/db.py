@@ -92,7 +92,11 @@ class DbWriter(BatchWorker):
                 if dedupe:  # count only rows actually inserted, so rollups equal raw totals
                     stmt = stmt.returning(*(model.c[k] for k in dedupe))
                     inserted = {tuple(r) for r in conn.execute(stmt, rows)}
-                    rows = [r for r in rows if tuple(r[k] for k in dedupe) in inserted]
+                    # A retry can land in the same batch as the original: count each key once.
+                    first: dict[tuple, dict] = {}
+                    for r in rows:
+                        first.setdefault(tuple(r[k] for k in dedupe), r)
+                    rows = [r for key, r in first.items() if key in inserted]
                 else:
                     conn.execute(stmt, rows)
                 for row in rows:

@@ -13,8 +13,9 @@ import typer
 
 from cli import stack
 
-OK, WARN, FAIL = "OK", "WARN", "FAIL"
-_COLORS = {OK: "green", WARN: "yellow", FAIL: "red"}
+OK, WARN, FAIL, SKIP = "OK", "WARN", "FAIL", "SKIP"
+_COLORS = {OK: "green", WARN: "yellow", FAIL: "red", SKIP: "blue"}
+OPTIONAL = "not running (optional: `llmops up --advanced`)"
 
 
 @dataclass
@@ -87,11 +88,15 @@ def check_local_stack() -> list[Result]:
         up = [t for t in targets if t.get("health") == "up"]
         status = OK if up else WARN
         out.append(Result("prometheus scraping", status, f"{len(up)}/{len(targets)} targets up"))
+    except httpx.TransportError:  # core mode: the advanced tools are simply not started
+        out.append(Result("prometheus scraping", SKIP, OPTIONAL))
     except (httpx.HTTPError, KeyError, ValueError) as exc:
         out.append(Result("prometheus scraping", WARN, f"{u['prometheus']}: {type(exc).__name__}"))
     try:
         ok = httpx.get(f"{u['grafana']}/api/health", timeout=5).json().get("database") == "ok"
         out.append(Result("grafana", OK if ok else WARN, u["grafana"]))
+    except httpx.TransportError:
+        out.append(Result("grafana", SKIP, OPTIONAL))
     except (httpx.HTTPError, ValueError) as exc:
         out.append(Result("grafana", WARN, f"{u['grafana']}: {type(exc).__name__}"))
     return out

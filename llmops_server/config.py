@@ -11,6 +11,10 @@ class ServerSettings(BaseSettings):
 
     db_url: str = "sqlite:///./llmops-dev.db"  # SQLite is a dev-only fallback
     loki_url: str = ""  # empty disables the Loki push
+    # Optional advanced tools, only for health and links on the Advanced page (empty = not used)
+    prometheus_url: str = ""
+    grafana_url: str = ""  # where the server checks Grafana's health
+    grafana_public_url: str = ""  # where a browser opens Grafana (defaults to grafana_url)
     api_key: str = ""  # empty means every ingest request is rejected (401)
     writer_queue_max: int = 50_000
     loki_queue_max: int = 20_000

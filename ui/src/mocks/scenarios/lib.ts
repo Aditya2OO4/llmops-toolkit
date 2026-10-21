@@ -1,6 +1,6 @@
 // Helpers for deterministic fixtures. Every scenario is a pure function of `now` (epoch seconds),
 // so screenshots are stable and the golden files in docs/ui-api-examples never drift.
-import type { AppsResponse, Insight, RequestRow, RequestStory, SetupStatus, Summary } from "../../api/models";
+import type { Advanced, AppsResponse, Insight, RequestRow, RequestStory, SetupStatus, Summary } from "../../api/models";
 import type { AiFixture } from "./ai";
 import type { QualityFixture } from "./quality";
 
@@ -27,6 +27,7 @@ export interface ScenarioData {
   stories: Record<string, RequestStory>; // by trace id
   ai: Record<string, AiFixture>; // AI usage (24 h) and the cost series for every range
   quality: Record<string, QualityFixture>; // versions and every comparison; apps without evals have none
+  advanced: Advanced; // component health and links on the Advanced page
 }
 
 export type Scenario =
@@ -153,5 +154,25 @@ export function baseSummary(now: number, app: string, env: string, seed: number)
     },
     insights: [],
     changes: [{ ts: minuteOf(now) - 3 * 3600, kind: "prompt_version", label: "Prompt version v4 started being used" }],
+  };
+}
+
+/** The Advanced page: the default (core) stack, or `llmops up --advanced` with all tools working. */
+export function advancedInfo(mode: "core" | "advanced", lokiProblem = false): Advanced {
+  const server = "http://localhost:8765";
+  const tool = (name: "loki" | "prometheus" | "grafana") => {
+    if (mode === "core") return { name, state: "not_running" as const, optional: true, detail: "ConnectError" };
+    if (name === "loki" && lokiProblem) return { name, state: "down" as const, optional: true, detail: "HTTP 503" };
+    return { name, state: "ok" as const, optional: true, detail: null };
+  };
+  return {
+    version: "0.1.0",
+    server_url: server,
+    components: [{ name: "database", state: "ok", optional: false, detail: null }, tool("loki"), tool("prometheus"), tool("grafana")],
+    links: [
+      ...(mode === "advanced" ? [{ kind: "grafana" as const, url: "http://127.0.0.1:3000" }] : []),
+      { kind: "metrics", url: `${server}/metrics` },
+      { kind: "api_docs", url: `${server}/docs` },
+    ],
   };
 }

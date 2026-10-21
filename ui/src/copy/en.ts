@@ -89,10 +89,6 @@ export const en = {
       action: "Open setup",
     },
   },
-  building: {
-    body: "This screen is being built. It arrives in a coming update and will answer this question with your own data.",
-    action: "Open overview",
-  },
   overview: {
     pulse: {
       label: "Requests per minute, last hour",
@@ -391,5 +387,47 @@ export const en = {
     environment: "Environment (env)",
     rawSpans: (n: number) => `Raw spans (${n})`,
   },
-  advanced: {},
+  advanced: {
+    answer: {
+      ok: "Everything llmops needs is working.",
+      problem: (parts: string) => `${parts} is not working.`,
+      optional: "Grafana, Prometheus and Loki are not running. They are optional: the screens here work without them.",
+    },
+    parts: {
+      title: "Parts of llmops",
+      name: {
+        database: "Database (PostgreSQL)",
+        loki: "Loki (logs for Grafana)",
+        prometheus: "Prometheus (metrics for Grafana)",
+        grafana: "Grafana (dashboards)",
+      },
+      state: { ok: "Working", down: "Not working", not_running: "Not running", not_configured: "Not set up" },
+      optional: "optional",
+      start: "Start them with: llmops up --advanced",
+      why: (detail: string) => `Reason: ${detail}`,
+    },
+    links: {
+      title: "Open",
+      grafana: "Grafana dashboards",
+      metrics: "Raw metrics (Prometheus format)",
+      api_docs: "API docs",
+      newTab: "(opens in a new tab)",
+    },
+    server: {
+      title: "This server",
+      address: "Address",
+      version: "Version",
+    },
+    keys: {
+      title: "Keyboard shortcuts",
+      intro: "Press g, then a letter:",
+      list: [
+        ["g o", "Overview"],
+        ["g a", "Needs attention"],
+        ["g r", "Requests"],
+        ["g i", "AI usage"],
+        ["g q", "Quality"],
+      ] as [string, string][],
+    },
+  },
 };

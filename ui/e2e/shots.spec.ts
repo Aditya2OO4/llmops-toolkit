@@ -16,13 +16,13 @@ const SCREENS: { name: string; path: string; scenarios: readonly string[]; lateM
   { name: "ai-new-app", path: "/apps/research-agent/ai", scenarios: ["healthy"] },
   { name: "quality", path: "/apps/job-hunter/quality", scenarios: ["healthy", "quality-regression", "cost-spike", "error"] },
   { name: "quality-none", path: "/apps/research-agent/quality", scenarios: ["healthy"] },
-  { name: "building", path: "/advanced", scenarios: ["healthy"] },
+  { name: "advanced", path: "/advanced", scenarios: ["healthy", "cost-spike", "degraded", "error"] },
 ];
 
 for (const screen of SCREENS) {
   for (const scenario of screen.scenarios) {
     for (const theme of THEMES) {
-      for (const width of WIDTHS) {
+      for (const width of [320, ...WIDTHS]) {
         test(`shot ${screen.name}-${scenario}-${theme}-${width} @shots`, async ({ page }) => {
           await page.setViewportSize({ width, height: 900 });
           await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });

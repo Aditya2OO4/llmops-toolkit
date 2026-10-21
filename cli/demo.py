@@ -137,12 +137,15 @@ def demo(
     rounds: int = typer.Option(20, min=1, max=1000, help="Traffic rounds (about 2 requests each)."),
     up: bool = typer.Option(True, "--up/--no-up", help="Start the demo services first."),
     evals: bool = typer.Option(True, "--evals/--no-evals", help="Run the example evals."),
+    advanced: bool = typer.Option(
+        False, "--advanced", help="Also start Prometheus, Loki, Grafana."
+    ),
 ) -> None:
-    """Start the demo app, send traffic, run the example evals, print dashboard links."""
+    """Start the demo app, send traffic, run the example evals, print where to look."""
     stack.load_dotenv()
     if up:
         typer.echo("starting the stack with the demo profile (first time builds images)...")
-        if stack.up(demo=True, build=False, quiet=True) != 0:
+        if stack.up(demo=True, build=False, quiet=True, advanced=advanced) != 0:
             typer.secho("error: `docker compose up` failed", fg="red", err=True)
             raise typer.Exit(1)
         stack.load_dotenv()  # `up` may just have created .env
@@ -160,9 +163,11 @@ def demo(
         else:
             typer.echo(f"skipping evals: {DATASET} not found (run from the checkout)")
     typer.echo("\nopen:")
-    for name in DASHBOARDS:
-        typer.echo(f"  {u['grafana']}/d/llmops-{name}")
+    typer.echo(f"  {u['server']}/apps/demo   (the demo app, in plain words)")
     if trace:
-        typer.echo(f"  {u['server']}/ui/traces/{trace}   (one request's trace page)")
-    typer.echo("metrics appear within ~15 s (Prometheus scrape interval)")
+        typer.echo(f"  {u['server']}/requests/{trace}   (one request's story)")
+    if advanced:
+        for name in DASHBOARDS:
+            typer.echo(f"  {u['grafana']}/d/llmops-{name}")
+        typer.echo("Grafana panels fill within ~15 s (Prometheus scrape interval)")
     raise typer.Exit(0 if ok else 1)

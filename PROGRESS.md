@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: U6 in progress (owner said go 2026-10-21). Only the owner's "go" starts a phase.
+Current phase: U7 pushed, awaiting CI + approval (owner said go 2026-10-21). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -27,51 +27,52 @@ Current phase: U6 in progress (owner said go 2026-10-21). Only the owner's "go" 
 | - | U3 Needs attention (insights engine) | done | CI green on bf19a9d (ci + ui workflows); owner approved 2026-10-21 |
 | - | U4 Requests and request story | done | CI green on afb490e (ci + ui workflows); owner approved 2026-10-21 |
 | - | U5 AI usage | done | CI green on 3c56260 (ci + ui workflows); owner approved 2026-10-21 |
-| - | U6 Quality and changes | in progress | |
-| - | U7 Polish and simplify the default stack | todo | |
+| - | U6 Quality and changes | done | CI green on de0e6b8 (ci + ui workflows); owner approved 2026-10-21 |
+| - | U7 Polish and simplify the default stack | in progress | |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **State (2026-10-21):** U6 Quality and changes pushed, waiting for CI + owner approval. Working tree clean, Docker stack down.
-- **Next:** U7 Polish and simplify the default stack, only after the owner says "go". Then backend Phase 15.
-- **U7 brief (UI_PHASES, so the big docs need not be read):**
-  - Build: loading, empty and error states for every screen; keyboard shortcuts (g then o/a/r/i/q); responsive audit at 320 / 390 / 768 / 1280;
-    performance pass; Advanced page (PRODUCT_UX 5.8: open Grafana only if reachable, raw metrics endpoint, API docs, server version,
-    component health; short, no marketing; still `Building` in `ui/src/routes.tsx`); README with demo link and screenshots; reduced-motion audit.
-  - Compose profiles: default = postgres + llmops-server; `advanced` = prometheus + loki + grafana; `llmops up --advanced`;
-    `scripts/ci_stack_check.py --mode core|advanced`. **Ask the owner before retiring any old trace page.**
-  - Acceptance (CI): both stack modes pass; all budgets; axe on every screen x scenario x theme; no console errors; 200% zoom test;
-    complete screenshot artifact; Lighthouse accessibility >= 95 and performance >= 90 on the mock build (if practical, otherwise report why).
-  - Carried over from U6 review: the range switcher shows on Quality though Quality is not time-ranged (shell-wide; decide per screen).
-    `/changes` has no screen reader yet (items carry no version field).
+- **State (2026-10-22):** U7 Polish and simplify the default stack pushed, waiting for CI + owner approval. Working tree clean,
+  Docker stack down. Open question for the owner: retire the old trace page `/ui/traces/{id}` (Phase 7)? Not retired.
+- **Next:** backend Phase 15 Polish (the last phase), only after the owner says "go".
+- **Phase 15 brief (docs/PHASES.md):** README with GIF and screenshots (README + docs/img/*.png exist since U7; a GIF is
+  still missing), `docs/why-not-otel.md`, PyPI packaging, license, changelog. Acceptance (CI): `python -m build` succeeds,
+  `twine check` passes, a fresh venv install runs `llmops version`. Amendment: the published Docker image includes the UI
+  build. Proposed by U7 (owner to decide): a Lighthouse job on the real build (measured by hand: 94-96 perf, 100 a11y).
+- **Stack modes:** default = postgres + server; `--profile advanced` (`llmops up --advanced`) adds Prometheus, Loki, Grafana;
+  `scripts/ci_stack_check.py --mode core|advanced` (CI runs both). Advanced runs every backend check (about 15 min locally).
 - **How to work cheaply:** do not read ARCHITECTURE / PRODUCT_UX / DESIGN_SYSTEM / UI_ARCHITECTURE in full; grep the section you need.
-  Never read DECISIONS.md whole (47 KB): `grep -n "U6" DECISIONS.md` or read its last 30 lines. Use the file map instead of exploring.
+  Never read DECISIONS.md whole: `grep -n "U7" DECISIONS.md` or read its last 30 lines. Use the file map instead of exploring.
   Run targeted tests locally; CI runs the full browser suite. Ask the owner to start Docker Desktop when a stack check is needed.
+  Do not run Lighthouse / big test runs while the Docker stack check runs: this machine is short of memory (Postgres crashed once).
   The ui/ code has no Prettier config: files are hand-formatted at about 120 columns (do not run default Prettier).
 
-## U6 sub-steps
-- [x] server: models split (models_requests / models_ai / models_quality), `quality/versions`, `quality/compare`, `changes` (api_ui/quality.py, summary.changes)
-- [x] UI: Quality screen (pickers, answer, checks table, cases that got worse), Overview vital "Compare versions", fixtures per case (mocks/scenarios/quality.ts)
-- [x] tests: tests/test_ui_quality.py, golden checks, vitest, e2e/quality.spec.ts (+ axe 320-1280), shots
-- [x] UI review (docs/ui-review/U6.md)
-- [x] stack check `ci_ui6` (evals/ci/quality_u6.yaml, v1 then bad-v1, QUAL-001): all 4 OK on the Docker stack; ci_ui2 re-run OK
-- [ ] CI green on the U6 commit + owner approval
-
+## U7 sub-steps
+- [x] compose profiles (core / advanced / demo), Loki push pauses without Loki, CLI `--advanced`, doctor SKIP
+- [x] `GET /api/v1/advanced` + Advanced screen + fixtures; shortcuts g o/a/r/i/q; range switch hidden on Quality
+- [x] stack check `--mode core|advanced` (+ ci_ui7), ci.yml matrix; core mode all 31 OK locally
+- [x] writer bug: duplicate span in one batch double-counted in rollups (fixed + test)
+- [x] e2e: axe every screen x scenario x theme, 200% text/zoom every screen, reduced motion; shots + Advanced + 320 px
+- [x] route-level code splitting; layout-shift fix; README + quickstart
+- [x] advanced mode: all 142 checks OK locally on fresh volumes (an earlier run hit a Postgres crash under local memory pressure)
+- [x] Lighthouse: real build 94-96 perf / 100 a11y after gzip; mock build 67-71 (fake data generated in the browser); review docs/ui-review/U7.md
+- [x] commit + push
+- [ ] CI green + owner approval; owner decides on the old trace page (not retired)
 
 ## File map (read this instead of exploring; update it when files move)
 - Server: `llmops_server/` - `main.py` (startup: migrate, backfill, retention + insights threads), `config.py` (LLMOPS_* settings),
   `db.py` (writer), `rollups.py` + `models_ui.py` (rollup/logs/insights tables), `migrations/versions/000N_*.py`.
-- UI read API: `llmops_server/api_ui/` - `router.py` (endpoints), `models.py` + `models_requests.py` + `models_ai.py` + `models_quality.py` (frozen Pydantic shapes), `summary.py` (Overview, `changes()`), `requests.py` (Requests + story), `ai.py` (AI usage + series), `quality.py` (Quality versions + compare), `queries.py`; `llmops_server/trace_data.py` (one trace, shared with /ui/traces).
+- UI read API: `llmops_server/api_ui/` - `router.py` (endpoints), `models.py` + `models_requests.py` + `models_ai.py` + `models_quality.py` (frozen Pydantic shapes), `advanced.py` (Advanced health, own router), `summary.py` (Overview, `changes()`), `requests.py` (Requests + story), `ai.py` (AI usage + series), `quality.py` (Quality versions + compare), `queries.py`; `llmops_server/trace_data.py` (one trace, shared with /ui/traces).
 - Insights engine: `llmops_server/insights/` - `insights.yaml` (thresholds), `rules/{requests,ai,quality,apps}.py`, `templates.py` (wording),
   `store.py` (upsert/resolve/snooze), `evaluator.py` (thread).
 - Contracts: `docs/UI_API.md`, `docs/INSIGHTS.md`, `docs/EVENT_CONTRACT.md`; OpenAPI `docs/ui-api/openapi.json` (`python scripts/export_ui_openapi.py`, then `cd ui && npm run gen:api`).
-- UI: `ui/src/` - `routes.tsx`, `screens/` (Overview, Attention, Requests, RequestStory, AiUsage, Quality, Setup), `components/`, `copy/en.ts` (all strings), `api/` (client, mockClient, hooks),
+- UI: `ui/src/` - `routes.tsx`, `screens/` (Overview, Attention, Requests, RequestStory, AiUsage, Quality, Setup, Advanced; all but Overview lazy in routes.tsx), `lib/shortcuts.ts`, `components/`, `copy/en.ts` (all strings), `api/` (client, mockClient, hooks),
   `mocks/scenarios/*.ts` (fixtures = golden examples in `docs/ui-api-examples/`, `npm run gen:examples`).
 - Tests: `tests/test_ui_*.py`, `tests/test_insights_*.py` (+ `insights_helpers.py`); UI `ui/src/**/*.test.tsx`, `ui/e2e/*.spec.ts`, live `ui/e2e-live/*.spec.ts`.
-- Stack checks: `scripts/ci_stack_check.py` -> `ci_phaseN.py`, `ci_ui0/2/3/4/5/6.py` (ci_ui6 uses `evals/ci/quality_u6.yaml`); CI in `.github/workflows/ci.yml`, `ui.yml`.
+- Stack checks: `scripts/ci_stack_check.py` -> `ci_phaseN.py`, `ci_ui0/2/3/4/5/6/7.py` (ci_ui6 uses `evals/ci/quality_u6.yaml`; ci_ui7 seeds core mode), `--mode core|advanced`; CI in `.github/workflows/ci.yml`, `ui.yml`.
 - Reviews: `docs/ui-review/U*.md`; decisions `DECISIONS.md` (newest at the end of the log section).
 
 ## Commands and local quirks
@@ -79,8 +80,8 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - UI (`cd ui`): `npm run typecheck && npm run lint && npm run lint:copy && npx vitest --run`; one spec: `npx playwright test e2e/<x>.spec.ts` (after `npm run build`);
   shots: `npx playwright test --grep @shots -g "shot <name>"` then look at `ui/shots/*.png`; goldens: `npm run gen:examples`; API types: `python scripts/export_ui_openapi.py && npm run gen:api`;
   live: `LLMOPS_PYTHON="<abs path>\.venv\Scripts\python.exe" npm run e2e:live`.
-- Stack: `docker compose --env-file .env -f docker/docker-compose.yml --profile demo up -d --build --wait` (4-6 min, run in background), then one module:
-  `.venv/Scripts/python -c "import sys; sys.path.insert(0,'scripts'); import ci_ui6, ci_lib; ci_ui6.run(); ci_lib.summary()"`; stop with `... down -v`.
+- Stack: `docker compose --env-file .env -f docker/docker-compose.yml [--profile advanced] --profile demo up -d --build --wait` (core 4-6 min; run in background), then one module:
+  `.venv/Scripts/python -c "import sys; sys.path.insert(0,'scripts'); import ci_ui6, ci_lib; ci_ui6.run(); ci_lib.summary()"`, or all: `python scripts/ci_stack_check.py --mode core`; stop with `... --profile advanced --profile demo down -v`.
 - `.env` is git-ignored (copy of .env.ci + LLMOPS_POSTGRES_PORT=55432 because 5432 is blocked, Grafana on 3300). Use 127.0.0.1, not localhost (a node process owns :3000).
 - Bash heredocs with quotes can break in this shell: write files with the Write tool. `gh` is not installed: the owner reports CI results.
 - Commits `phase-U<n>: ...`, report in the CLAUDE.md format, then stop.

@@ -1,6 +1,15 @@
-"""Stack acceptance checks. Each phase adds a module (ci_phaseN.py) and one line here."""
+"""Stack acceptance checks. Each phase adds a module (ci_phaseN.py) and one line here.
+
+    python scripts/ci_stack_check.py --mode advanced   # default: + Prometheus, Loki, Grafana
+    python scripts/ci_stack_check.py --mode core       # postgres + server (+ demo profile)
+
+Core runs the checks that need only the server and PostgreSQL (the product UI path); advanced
+runs every check, including the Prometheus / Loki / Grafana ones from the backend phases.
+"""
 
 from __future__ import annotations
+
+import argparse
 
 import ci_phase1
 import ci_phase2
@@ -21,10 +30,24 @@ import ci_ui3
 import ci_ui4
 import ci_ui5
 import ci_ui6
+import ci_ui7
 from ci_lib import summary
 
 
-def main() -> None:
+def core() -> None:
+    ci_ui7.seed()  # the backend phases that send demo traffic need Prometheus/Loki/Grafana
+    ci_phase3.run()  # SDK demo -> PostgreSQL
+    ci_phase11.run()  # CLI: doctor (advanced tools are SKIP), init
+    ci_ui0.run()
+    ci_ui2.run()
+    ci_ui3.run()
+    ci_ui4.run()
+    ci_ui5.run()
+    ci_ui6.run()
+    ci_ui7.run("core")
+
+
+def advanced() -> None:
     ci_phase1.run()
     ci_phase2.run()
     ci_phase3.run()
@@ -44,6 +67,15 @@ def main() -> None:
     ci_ui4.run()
     ci_ui5.run()
     ci_ui6.run()
+    ci_ui7.run("advanced")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=["core", "advanced"], default="advanced")
+    mode = parser.parse_args().mode
+    print(f"stack mode: {mode}")
+    core() if mode == "core" else advanced()
     summary()
 
 
