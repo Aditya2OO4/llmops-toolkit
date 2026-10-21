@@ -1,7 +1,7 @@
 # AGENTS.md - hard rules for AI coding agents
 
 ## Rules
-1. Read ARCHITECTURE.md and everything in docs/ fully before coding.
+1. ARCHITECTURE.md and docs/ are the source of truth. They were read in full in Phase 0; since then read only the sections a task touches (CLAUDE.md "Session start").
 2. Build strictly in the order of docs/PHASES.md. A phase is done only when its
    automated acceptance check passes in CI. Then stop and wait for "go".
 3. Do NOT use the OpenTelemetry SDK or protocol. Use the event format in

@@ -6,7 +6,13 @@ Prometheus (metrics), Loki (logs), PostgreSQL (traces / LLM calls / evals);
 Grafana is the UI. **No OpenTelemetry.** Docs must say openly that it is built
 on Prometheus, Loki, PostgreSQL and Grafana.
 
-## Read order (before writing any code)
+## Session start (keep it cheap - owner's request, 2026-10-21)
+Read only `PROGRESS.md` (status table, "Resume here", file map, commands): it carries the next phase's spec
+excerpts. Do NOT read the documents below in full at session start; open only the sections a task needs
+(grep for the heading). Never read `DECISIONS.md` whole - grep it or read its last lines. Do not explore the
+code tree; use the file map. Old phase notes are in `docs/progress-archive.md` (rarely needed).
+
+## Reference documents (source of truth; read the relevant sections when a task needs them)
 1. `ARCHITECTURE.md` - design, requirements, conventions (source of truth)
 2. `docs/EVENT_CONTRACT.md` - exact wire format (FROZEN)
 3. `docs/METRICS.md` - exact metric names and labels (FROZEN)

@@ -34,6 +34,27 @@ Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
+## Resume here (read only this section, the status table above and the file map)
+- **State (2026-10-21):** U5 AI usage pushed as 3c56260, waiting for CI + owner approval. Working tree clean, Docker stack down.
+- **Next:** U6 Quality and changes, only after the owner says "go". Then U7 polish, then backend Phase 15.
+- **U6 brief (spec excerpts, so the big docs need not be read):**
+  - Build (UI_PHASES): version picker, VersionCompare with friendly check names and Better / Same / Worse verdicts, worst cases,
+    "Test run" vs "Live sample" labels, Overview quality vital wired.
+  - Acceptance (CI): two eval runs (the second deliberately worse); the screen shows "Worse" with the correct size of change; QUAL-001 appears in Needs attention.
+  - Screen (PRODUCT_UX 5.6, `/apps/:app/quality`): pick two prompt versions (default newest vs previous); per check before/after 0-100,
+    verdict Better / Same / Worse and the size of the change; "Cases that got worse" - click shows case id, input, output when content capture was on;
+    friendly evaluator labels (glossary: faithfulness "Sticks to the sources", relevance "Answers the question", citation_present "Cites its sources",
+    valid_json "Returns valid data", recall_at_k "Finds the right documents"); offline vs live labelled "Test run" / "Live sample".
+  - API (UI_API, frozen): `GET /apps/{app}/quality/versions` (prompt versions with run counts and scores), `GET /apps/{app}/quality/compare?a=&b=`
+    -> `{"a": {version, run_id, cases, kind}, "b": {...}, "checks": [{evaluator, label, a, b, change, verdict}], "worse_cases": [{case_id, evaluator, a, b, input, output, trace_id}]}`;
+    verdict "same" = within +/- 2 points; input/output null unless content capture was on. `GET /apps/{app}/changes` (prompt version events for markers).
+  - Reuse: `insights/templates.py` CHECKS (labels), `api_ui/queries.quality()` (Overview vital), `insights/data.latest_runs_by_version`, `run_means`.
+    The eval pipeline's "bad" prompt versions already make a worse run (Phase 9 gate, `scripts/ci_phase9.py`). The Quality screen is still `Building` in `ui/src/routes.tsx`.
+  - First step: split `llmops_server/api_ui/models.py` (295 lines, limit 300) before adding models.
+- **How to work cheaply:** do not read ARCHITECTURE / PRODUCT_UX / DESIGN_SYSTEM / UI_ARCHITECTURE in full; grep the section you need.
+  Never read DECISIONS.md whole (47 KB): `grep -n "U5" DECISIONS.md` or read its last 30 lines. Use the file map instead of exploring.
+  Run targeted tests locally; CI runs the full browser suite. Ask the owner to start Docker Desktop when a stack check is needed.
+
 ## U5 sub-steps
 - [x] server: `GET /apps/{app}/ai` (spend + usual, by model, by prompt version, expensive requests), `GET /apps/{app}/series` (all metrics, usual band, markers)
 - [x] UI: AI usage screen (answer with comparison, cost chart with markers / usual band / numbers table, BarList x2, most expensive requests), mock fixtures consistent with Overview spend
@@ -41,58 +62,6 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] UI review (docs/ui-review/U5.md)
 - [ ] CI green on the final U5 commit + owner approval
 
-## U4 sub-steps
-- [x] server: shared trace loader (`trace_data.py`, also used by /ui/traces), `GET /apps/{app}/requests` (failed/slowest/recent, route, range), `GET /requests/{trace_id}` (story)
-- [x] UI: Requests (tabs, table, route filter, show more, empty states), Request story (headline, AI share, steps with bars, inline logs, tokens and cost, Details with raw spans), mock fixtures with rows + stories
-- [x] tests: pytest (story, list, validation), vitest, mock e2e (known story, logs, keyboard path, axe), live e2e (seeded story), stack check `ci_ui4` (verified locally on the Docker stack)
-- [x] UI review rounds (docs/ui-review/U4.md)
-- [x] CI green on afb490e + owner approval (2026-10-21)
-
-## U3 sub-steps
-- [x] server: `insights` table (migration 0003), rules from INSIGHTS.md in `llmops_server/insights/` (insights.yaml thresholds), evaluator thread (60 s), store (upsert by fingerprint, auto-resolve after 10 quiet min, snooze 24 h + re-appear on escalation)
-- [x] API: `/apps/{app}/insights?status=`, `POST .../snooze`; summary verdict + top 3 from findings; `/apps` state from findings
-- [x] UI: Needs attention screen (Open / Resolved tabs, item detail, evidence chips, "How we decided", snooze, snoozed group), Overview top-3 + verdict count + nav badge wired in, mock fixtures with findings
-- [x] tests: unit per enabled rule (INSIGHTS 6 cases), store behaviour, API, scenario fixtures -> exact findings; vitest + e2e + axe; shots
-- [x] stack check `ci_ui3`: failures through the demo app -> ERR-001 within 2 min -> recovery -> auto-resolved (verified locally on SQLite; CI runs it on Postgres)
-- [x] UI review rounds (docs/ui-review/U3.md)
-- [x] CI green on bf19a9d (2026-10-21)
-- [x] owner approval (2026-10-21)
-
-## U2 sub-steps
-- [x] Overview: verdict, Pulse (60 ticks, dots for failing, gaps for silence, text summary, Slow/Failing key), four vitals with comparisons
-- [x] attention list (top 3 with evidence links; empty until U3), recent changes, little-data wording, "Not measured yet" quality
-- [x] summary endpoint already real from rollups (U0); unchanged
-- [x] tests: vitest (formats, vitals, Pulse), e2e per scenario (verdict, vital values, Pulse summary), evidence link, range switch
-- [x] stack check `ci_ui2`: demo traffic with failures, summary = database within 1% (verified locally on SQLite; CI runs it on Postgres)
-- [x] UI review rounds 1-2 and 5-second test (docs/ui-review/U2.md)
-- [x] CI green on 2a35975 + owner approval (2026-10-21)
-
-## U1 sub-steps
-- [x] Setup screen: answer + three steps, CodeSnippet (copy), FastAPI / Celery / Plain Python tabs, URL + key prefilled
-- [x] live detection (poll 2 s), Connected state + Open overview, 60 s "things to check" state, server-unreachable state
-- [x] Overview -> Setup when nothing has arrived (fresh answer only; fixed a stale-cache bounce)
-- [x] tests: vitest (snippets, tabs, copy, setup), mock e2e (states, simulated clock, keyboard, axe 3 states x 2 themes x 3 widths), shots (4 states)
-- [x] live e2e on an empty database (`ui-live` job): / -> /setup, one event -> Connected within 5 s (local: 2.5 s)
-- [x] UI review rounds 1-2 (docs/ui-review/U1.md)
-- [x] CI green on e8e907c + owner approval (2026-10-20)
-
-## U0 sub-steps
-- [x] migration 0002: minute/route/model rollups + Postgres logs table; rollups written at ingest (dedupe-safe)
-- [x] backfill (startup when empty, `llmops backfill`), retention for logs (7 d) and rollups (90 d)
-- [x] /api/v1: apps, setup/status, apps/{app}/summary; error shape; OpenAPI export + contract tests
-- [x] UI served at / (404-fallback, old routes untouched, CSP); Dockerfile multi-stage
-- [x] ui/ scaffold: tokens, shell, copy, API + mock client, 7 scenarios, lint:copy, check-tokens, vitest, e2e + axe, shots
-- [x] UI review round 1 + 2 (docs/ui-review/U0.md)
-- [x] CI green on 8d120e1 (`ci`: unit, stack incl. ci_ui0, cli, prod; `ui`: ui, ui-e2e, pages); Pages demo live
-- [x] owner approval (2026-10-20)
-
-## Phase 14 sub-steps
-- [x] alert rules (error spike, cost spike, score drop, server down), loaded in dev + prod
-- [x] retention job (server thread + `python -m llmops_server.retention --once`)
-- [x] Caddy (TLS, public paths only), docker-compose.prod.yml, prod Loki config, .env.prod.example
-- [x] unit tests (retention, compose/Caddy/rules lint)
-- [x] ci.yml `prod` job + scripts/ci_prod_check.py; docs/prod-deploy.md
-- [x] CI green on the final phase-14 commit (8d120e1, prod job) + owner approval (2026-10-20)
 
 ## File map (read this instead of exploring; update it when files move)
 - Server: `llmops_server/` - `main.py` (startup: migrate, backfill, retention + insights threads), `config.py` (LLMOPS_* settings),
@@ -107,21 +76,13 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - Stack checks: `scripts/ci_stack_check.py` -> `ci_phaseN.py`, `ci_ui0/2/3/4/5.py`; CI in `.github/workflows/ci.yml`, `ui.yml`.
 - Reviews: `docs/ui-review/U*.md`; decisions `DECISIONS.md` (newest at the end of the log section).
 
-## Resume notes (checkpoint 2026-10-16, end of session)
-- State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.
-- Next: Phase 9 - LLM-as-judge (faithfulness, relevance; rubric version + judge model + prompt hash stored),
-  retrieval evaluators (recall_at_k, context_precision), `llmops eval compare`, non-zero exit on regression
-  vs baseline; CI runs baseline then a degraded prompt (demo pipeline: prompt versions starting with "bad")
-  and must see the gate FAIL. Judge calls go to the fake LLM (`fake/fake-judge` already in prices.json).
-- Hooks already in place for Phase 9: eval results JSON in `.llmops/evals/<dataset>/<run_id>.json`
-  (baseline source), `llmops_toolkit/eval/evaluators/registry.py` (`@evaluator`), `cli/eval_cmd.py`.
-- How to resume: read CLAUDE.md, then this file and DECISIONS.md; set up `.venv` with
-  `pip install -e ".[dev,cli,server,eval,celery]"`; run the stack with
-  `docker compose --env-file .env -f docker/docker-compose.yml --profile demo up -d --build --wait`
-  and `python scripts/ci_stack_check.py` (one module per phase in scripts/ci_phaseN.py).
-- Local machine notes: `.env` is git-ignored (copy of .env.ci + `LLMOPS_POSTGRES_PORT=55432`, port 5432 is
-  blocked); a local node process listens on [::]:3000, so scripts use 127.0.0.1; Docker Desktop rebuilds are
-  slow (~4-6 min), run the stack check in the background.
-- Process: checkpoint commits `phase-N: wip ...` during a phase; a green run on a wip commit is NOT the
-  phase result - the final phase commit's run is. Run `ruff format --check` before every push.
-
+## Commands and local quirks
+- Python: `.venv/Scripts/python -m pytest -q tests/<file>`; `.venv/Scripts/ruff check . && .venv/Scripts/ruff format --check .` before every push.
+- UI (`cd ui`): `npm run typecheck && npm run lint && npm run lint:copy && npx vitest --run`; one spec: `npx playwright test e2e/<x>.spec.ts` (after `npm run build`);
+  shots: `npx playwright test --grep @shots -g "shot <name>"` then look at `ui/shots/*.png`; goldens: `npm run gen:examples`; API types: `python scripts/export_ui_openapi.py && npm run gen:api`;
+  live: `LLMOPS_PYTHON="<abs path>\.venv\Scripts\python.exe" npm run e2e:live`.
+- Stack: `docker compose --env-file .env -f docker/docker-compose.yml --profile demo up -d --build --wait` (4-6 min, run in background), then one module:
+  `.venv/Scripts/python -c "import sys; sys.path.insert(0,'scripts'); import ci_ui5, ci_lib; ci_ui5.run(); ci_lib.summary()"`; stop with `... down -v`.
+- `.env` is git-ignored (copy of .env.ci + LLMOPS_POSTGRES_PORT=55432 because 5432 is blocked, Grafana on 3300). Use 127.0.0.1, not localhost (a node process owns :3000).
+- Bash heredocs with quotes can break in this shell: write files with the Write tool. `gh` is not installed: the owner reports CI results.
+- Commits `phase-U<n>: ...`, report in the CLAUDE.md format, then stop.
