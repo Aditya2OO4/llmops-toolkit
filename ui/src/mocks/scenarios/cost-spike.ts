@@ -1,4 +1,4 @@
-import { appsList, baseSummary, insight, setup, type Scenario } from "./lib";
+import { appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
 
 export function costSpike(now: number): Scenario {
   const app = "job-hunter";
@@ -10,7 +10,7 @@ export function costSpike(now: number): Scenario {
     severity: "look",
     startedMinAgo: 55,
     title: "Your AI spend is 2.4 times higher than usual",
-    why_it_matters: "At this rate today's AI bill will be about $3.40 instead of the usual $1.40.",
+    why_it_matters: "At this rate the next 24 hours will cost about $29.04 instead of the usual $12.00.",
     what_to_check: [
       "See which prompt version costs the most on AI usage",
       "Check whether prompts got longer after the last change",
@@ -18,7 +18,23 @@ export function costSpike(now: number): Scenario {
     ],
     numbers: { cost_usd: 1.21, usual_cost_usd: 0.5, window_min: 60 },
     links: [{ kind: "ai", label: "Open AI usage", query: {} }],
-    how_decided: "AI spend over the last 60 minutes ($1.21) is at least 2 times the usual for this hour ($0.50) and at least $0.50 more.",
+    how_decided:
+      "AI spend over the last 60 minutes ($1.21) is at least 2 times the usual for this hour ($0.50) and at least $0.50 more. Usual is the previous 24 hours.",
+  });
+  // Snoozed earlier today: listed last on Needs attention, never on Overview.
+  const longer = insight(now, app, env, {
+    id: "ins_cost_longer",
+    rule_id: "COST-002",
+    severity: "fyi",
+    startedMinAgo: 240,
+    snoozedForMin: 20 * 60,
+    title: "Prompts got 40% longer: the AI now reads about 1,190 tokens per call, up from 850",
+    why_it_matters: "Tokens are the words the AI reads and writes. You pay for each one, and longer prompts are slower.",
+    what_to_check: ["Check what changed in the prompt or in the documents you send with it", "Compare prompt versions on AI usage"],
+    numbers: { input_tokens: 1190, usual_input_tokens: 850 },
+    links: [{ kind: "ai", label: "Open AI usage", query: {} }],
+    how_decided:
+      "The average words the AI read per call (tokens) over the last 60 minutes (1,190, 212 calls) is at least 1.3 times the previous 24 hours (850, 2,398 calls).",
   });
   s.verdict = { level: "attention", top_insight_id: spend.id, silent_minutes: null };
   s.insights = [spend];
@@ -29,6 +45,7 @@ export function costSpike(now: number): Scenario {
       apps: appsList(now, [["job-hunter", "production", 15, "attention"]]),
       setup: setup(now, [app], 50120),
       summaries: { [app]: s },
+      insights: { [app]: appInsights([spend, longer]) },
     },
   };
 }

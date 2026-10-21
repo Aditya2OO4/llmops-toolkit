@@ -47,34 +47,16 @@
   border-bottom: var(--hairline) solid var(--line);
 }
 
-.severity {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-}
-
-.icon {
-  flex: none;
-  width: var(--icon-small);
-  height: var(--icon-small);
-}
-
-.bad {
-  color: var(--bad);
-}
-
-.warn {
-  color: var(--warn);
-}
-
-.info {
-  color: var(--info);
-}
-
 .finding {
   min-width: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+
+.finding:hover {
+  text-decoration-color: currentColor;
 }
 
 @media (max-width: 639.98px) {

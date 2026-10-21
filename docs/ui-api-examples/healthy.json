@@ -857,5 +857,53 @@
       "insights": [],
       "changes": []
     }
+  },
+  "insights": {
+    "job-hunter": {
+      "open": [],
+      "resolved": [
+        {
+          "id": "ins_healthy_fixed",
+          "rule_id": "ERR-001",
+          "app": "job-hunter",
+          "env": "production",
+          "severity": "look",
+          "status": "resolved",
+          "first_seen": 1759907000,
+          "last_seen": 1759910600,
+          "snoozed_until": null,
+          "title": "3 of every 100 requests to /apply are failing",
+          "why_it_matters": "Some people using /apply are seeing errors.",
+          "what_to_check": [
+            "Open a failed request and read its story",
+            "Look at the newest error message in the logs",
+            "Check whether it started after a deploy or prompt change"
+          ],
+          "evidence": {
+            "numbers": {
+              "failed_share": 0.031,
+              "usual_share": 0.004,
+              "window_min": 15,
+              "requests": 196
+            },
+            "links": [
+              {
+                "kind": "requests",
+                "label": "See failed requests",
+                "query": {
+                  "tab": "failed",
+                  "route": "/apply"
+                }
+              }
+            ]
+          },
+          "how_decided": "Failed requests to /apply over the last 15 minutes (3.1%) are at least 2.0% and at least 3 times the usual (0.4%), with 196 requests. Usual is the same hour on the previous 7 days."
+        }
+      ]
+    },
+    "research-agent": {
+      "open": [],
+      "resolved": []
+    }
   }
 }

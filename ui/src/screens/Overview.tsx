@@ -1,5 +1,5 @@
 import { Navigate, useParams } from "react-router-dom";
-import { useApps, useSummary } from "../api/hooks";
+import { useApps, useInsights, useSummary, waiting } from "../api/hooks";
 import type { Summary } from "../api/models";
 import { AttentionList } from "../components/AttentionList/AttentionList";
 import { ChangeList } from "../components/ChangeList/ChangeList";
@@ -17,6 +17,8 @@ export function Overview() {
   const { app } = useParams();
   const { env, range, keep } = useViewQuery();
   const summary = useSummary(app, env, range);
+  const open = useInsights(app, env, "open");
+  const total = waiting(open.data?.items).length;
   const apps = useApps();
   // Nothing has ever arrived: the first-run guide is the only useful page (PRODUCT_UX Section 6).
   // Only a fresh answer counts: a list cached from before the first event would bounce back to Setup.
@@ -35,26 +37,26 @@ export function Overview() {
         ) : summary.isError ? (
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         ) : (
-          <Answer summary={summary.data} keep={keep()} />
+          <Answer summary={summary.data} total={total} keep={keep()} />
         )}
       </div>
     </>
   );
 }
 
-function Answer({ summary, keep }: { summary: Summary; keep: string }) {
+function Answer({ summary, total, keep }: { summary: Summary; total: number; keep: string }) {
   return (
     <>
       <div aria-live="polite">
-        <Verdict summary={summary} />
+        <Verdict summary={summary} total={total} />
       </div>
       {summary.verdict.level === "no_data" ? null : (
         <>
           <Pulse pulse={summary.pulse} />
           <VitalsRow vitals={summary.vitals} range={summary.range} />
-          {/* "Nothing needs your attention" would contradict a quiet or failing verdict (findings arrive in U3) */}
+          {/* "Nothing needs your attention" would contradict a quiet or failing verdict */}
           {summary.insights.length || summary.verdict.level === "ok" ? (
-            <AttentionList app={summary.app} insights={summary.insights} keep={keep} />
+            <AttentionList app={summary.app} insights={summary.insights} total={total} keep={keep} />
           ) : null}
           <ChangeList summary={summary} />
         </>

@@ -139,3 +139,10 @@ Histogram bounds: `llmops_server/metrics.py` `_HTTP_BUCKETS` (0.005 ... 30 s, 12
 2. Production: keep the UI private (SSH tunnel, current Phase 14 gate unchanged), or build `LLMOPS_UI_AUTH=password` and expose it through Caddy (changes a green gate)?
 3. Phase 14 (`b0768ec`): did the CI run go green, and do you approve it before U0 starts?
 4. TASK-002 (queue backing up) needs a new small table because queue depth is metrics-only today. Add it in U3, or leave the rule disabled?
+
+## Addendum (U3, 2026-10-21)
+- `insights` (migration 0003) follows INSIGHTS Section 2 with the repo's naming: `service` is the app, times are
+  timestamptz; extra columns `fingerprint` (sha1 of rule + app + env + subject), `subject`, `critical` (ERR-001 at
+  10% or more: critical wording / verdict), `resolved_at`, `snoozed_rank`. Rules read `minute_rollups`,
+  `route_rollups`, `logs`, `llm_calls`, `spans`, `eval_runs`/`eval_scores`; `tasks` via the `tasks_ok/failed`
+  rollup columns. TASK-002 stays disabled: queue depth is a Prometheus metric only (no table).

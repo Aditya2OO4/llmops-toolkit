@@ -1,4 +1,4 @@
-"""Product UI tables (docs/UI_ARCHITECTURE.md Section 2): per-minute rollups and a logs copy.
+"""Product UI tables (docs/UI_ARCHITECTURE.md Section 2): per-minute rollups, a logs copy, insights.
 
 Rollups are written at ingest (same transaction as the raw rows) and rebuilt by the backfill.
 `service` is the repo's name for what the UI calls an "app". Histogram bucket counts are one
@@ -8,7 +8,7 @@ PostgreSQL and the SQLite dev fallback; bounds are the ones in llmops_server/met
 
 from __future__ import annotations
 
-from sqlalchemy import Column, DateTime, Float, Index, Integer, String, Table
+from sqlalchemy import Boolean, Column, DateTime, Float, Index, Integer, String, Table
 
 from llmops_server.models import Base, IdType, JSONType
 
@@ -85,6 +85,34 @@ logs = Table(
 )
 Index("ix_logs_service_env_ts", logs.c.service, logs.c.env, logs.c.ts)
 Index("ix_logs_trace_id", logs.c.trace_id)
+
+# docs/INSIGHTS.md: one row per occurrence of a problem. `fingerprint` (rule + app + env + subject)
+# identifies the problem; at most one open row per fingerprint, a recurrence after resolving is new.
+insights = Table(
+    "insights",
+    Base.metadata,
+    Column("id", String(40), primary_key=True),
+    Column("fingerprint", String(40), nullable=False),
+    Column("rule_id", String(16), nullable=False),
+    Column("service", String(64), nullable=False),
+    Column("env", String(32), nullable=False),
+    Column("subject", String(300), nullable=False),
+    Column("severity", String(8), nullable=False),
+    Column("critical", Boolean, nullable=False),
+    Column("status", String(8), nullable=False),
+    Column("first_seen", TS, nullable=False),
+    Column("last_seen", TS, nullable=False),
+    Column("resolved_at", TS),
+    Column("snoozed_until", TS),
+    Column("snoozed_rank", Integer),  # severity rank when snoozed; higher later = re-appears
+    Column("title", String(500), nullable=False),
+    Column("why_it_matters", String(500), nullable=False),
+    Column("what_to_check", JSONType, nullable=False),
+    Column("evidence", JSONType, nullable=False),
+    Column("how_decided", String(1000), nullable=False),
+)
+Index("ix_insights_service_env_status", insights.c.service, insights.c.env, insights.c.status)
+Index("ix_insights_fingerprint", insights.c.fingerprint)
 
 ROLLUPS = {
     "minute_rollups": (minute_rollups, KEY_MINUTE),

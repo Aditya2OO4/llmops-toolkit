@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: U2 in progress (owner said go 2026-10-20). Only the owner's "go" starts a phase.
+Current phase: U3 in progress (owner said go 2026-10-21). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -23,8 +23,8 @@ Current phase: U2 in progress (owner said go 2026-10-20). Only the owner's "go" 
 | - | U-audit Adoption audit (no code) | done | docs/ui-review/adoption-audit.md; owner said go 2026-10-18 |
 | - | U0 UI foundations | done | CI green on 8d120e1 (ci: unit, stack, cli, prod; ui: ui, ui-e2e, pages); owner approved 2026-10-20 |
 | - | U1 Setup and first run | done | CI green on e8e907c (ui, ui-e2e, ui-live, pages); owner approved 2026-10-20 |
-| - | U2 Overview | in progress | see sub-steps below |
-| - | U3 Needs attention (insights engine) | todo | |
+| - | U2 Overview | done | CI green on 2a35975 (ci + ui workflows); owner approved 2026-10-21 |
+| - | U3 Needs attention (insights engine) | in progress | see sub-steps below |
 | - | U4 Requests and request story | todo | |
 | - | U5 AI usage | todo | |
 | - | U6 Quality and changes | todo | |
@@ -34,6 +34,15 @@ Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
+## U3 sub-steps
+- [x] server: `insights` table (migration 0003), rules from INSIGHTS.md in `llmops_server/insights/` (insights.yaml thresholds), evaluator thread (60 s), store (upsert by fingerprint, auto-resolve after 10 quiet min, snooze 24 h + re-appear on escalation)
+- [x] API: `/apps/{app}/insights?status=`, `POST .../snooze`; summary verdict + top 3 from findings; `/apps` state from findings
+- [x] UI: Needs attention screen (Open / Resolved tabs, item detail, evidence chips, "How we decided", snooze, snoozed group), Overview top-3 + verdict count + nav badge wired in, mock fixtures with findings
+- [x] tests: unit per enabled rule (INSIGHTS 6 cases), store behaviour, API, scenario fixtures -> exact findings; vitest + e2e + axe; shots
+- [x] stack check `ci_ui3`: failures through the demo app -> ERR-001 within 2 min -> recovery -> auto-resolved (verified locally on SQLite; CI runs it on Postgres)
+- [x] UI review rounds (docs/ui-review/U3.md)
+- [ ] CI green on the final U3 commit + owner approval
+
 ## U2 sub-steps
 - [x] Overview: verdict, Pulse (60 ticks, dots for failing, gaps for silence, text summary, Slow/Failing key), four vitals with comparisons
 - [x] attention list (top 3 with evidence links; empty until U3), recent changes, little-data wording, "Not measured yet" quality
@@ -41,7 +50,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] tests: vitest (formats, vitals, Pulse), e2e per scenario (verdict, vital values, Pulse summary), evidence link, range switch
 - [x] stack check `ci_ui2`: demo traffic with failures, summary = database within 1% (verified locally on SQLite; CI runs it on Postgres)
 - [x] UI review rounds 1-2 and 5-second test (docs/ui-review/U2.md)
-- [ ] CI green on the final U2 commit + owner approval
+- [x] CI green on 2a35975 + owner approval (2026-10-21)
 
 ## U1 sub-steps
 - [x] Setup screen: answer + three steps, CodeSnippet (copy), FastAPI / Celery / Plain Python tabs, URL + key prefilled
@@ -69,6 +78,19 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] unit tests (retention, compose/Caddy/rules lint)
 - [x] ci.yml `prod` job + scripts/ci_prod_check.py; docs/prod-deploy.md
 - [x] CI green on the final phase-14 commit (8d120e1, prod job) + owner approval (2026-10-20)
+
+## File map (read this instead of exploring; update it when files move)
+- Server: `llmops_server/` - `main.py` (startup: migrate, backfill, retention + insights threads), `config.py` (LLMOPS_* settings),
+  `db.py` (writer), `rollups.py` + `models_ui.py` (rollup/logs/insights tables), `migrations/versions/000N_*.py`.
+- UI read API: `llmops_server/api_ui/` - `router.py` (endpoints), `models.py` (frozen Pydantic shapes), `summary.py` (Overview), `queries.py`.
+- Insights engine: `llmops_server/insights/` - `insights.yaml` (thresholds), `rules/{requests,ai,quality,apps}.py`, `templates.py` (wording),
+  `store.py` (upsert/resolve/snooze), `evaluator.py` (thread).
+- Contracts: `docs/UI_API.md`, `docs/INSIGHTS.md`, `docs/EVENT_CONTRACT.md`; OpenAPI `docs/ui-api/openapi.json` (`python scripts/export_ui_openapi.py`, then `cd ui && npm run gen:api`).
+- UI: `ui/src/` - `routes.tsx`, `screens/` (Overview, Attention, Setup), `components/`, `copy/en.ts` (all strings), `api/` (client, mockClient, hooks),
+  `mocks/scenarios/*.ts` (fixtures = golden examples in `docs/ui-api-examples/`, `npm run gen:examples`).
+- Tests: `tests/test_ui_*.py`, `tests/test_insights_*.py` (+ `insights_helpers.py`); UI `ui/src/**/*.test.tsx`, `ui/e2e/*.spec.ts`.
+- Stack checks: `scripts/ci_stack_check.py` -> `ci_phaseN.py`, `ci_ui0/2/3.py`; CI in `.github/workflows/ci.yml`, `ui.yml`.
+- Reviews: `docs/ui-review/U*.md`; decisions `DECISIONS.md` (newest at the end of the log section).
 
 ## Resume notes (checkpoint 2026-10-16, end of session)
 - State: phases 0-8 done and green in CI (last phase commit 617cbae). Working tree clean, stack torn down.

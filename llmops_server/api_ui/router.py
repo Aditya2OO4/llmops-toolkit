@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -17,10 +17,13 @@ from llmops_server.api_ui.models import (
     AppItem,
     AppsResponse,
     ErrorResponse,
+    Insight,
+    InsightsResponse,
     Range,
     SetupStatus,
     Summary,
 )
+from llmops_server.insights import store
 
 PREFIX = "/api/v1"
 ERRORS = {404: "not_found", 400: "bad_request", 422: "bad_request", 401: "unauthorized"}
@@ -65,19 +68,20 @@ def list_apps(request: Request, response: Response) -> AppsResponse:
     with request.app.state.engine.connect() as conn:
         for service, env, ts in q.apps(conn):
             by_app.setdefault(service, []).append((env, ts))
-    items = []
-    for app, envs in by_app.items():  # q.apps is newest first, so envs[0] is the active env
-        last = envs[0][1]
-        quiet = now - (last + 60) >= summary_mod.SILENT_AFTER_S
-        items.append(
-            AppItem(
-                app=app,
-                env=envs[0][0],
-                envs=[e for e, _ in envs],
-                last_event_at=last + 60 if last + 60 < now else now,
-                state="silent" if quiet else "ok",
+        items = []
+        for app, envs in by_app.items():  # q.apps is newest first: envs[0] is the active env
+            env, last = envs[0]
+            quiet = now - (last + 60) >= summary_mod.SILENT_AFTER_S
+            state = "silent" if quiet else summary_mod.level(store.visible(conn, app, env, now))
+            items.append(
+                AppItem(
+                    app=app,
+                    env=env,
+                    envs=[e for e, _ in envs],
+                    last_event_at=last + 60 if last + 60 < now else now,
+                    state=state,
+                )
             )
-        )
     return AppsResponse(items=items, next_cursor=None)
 
 
@@ -115,7 +119,42 @@ def app_summary(
 ) -> Summary:
     _no_store(response)
     with request.app.state.engine.connect() as conn:
-        if env is None:
-            envs = [e for s, e, _ in q.apps(conn) if s == app]
-            env = envs[0] if envs else "local"
-        return summary_mod.build(conn, app, env, range, _now(request))
+        return summary_mod.build(conn, app, _env(conn, app, env), range, _now(request))
+
+
+def _env(conn, app: str, env: str | None) -> str:
+    """The requested environment, else the app's most recently active one."""
+    if env is not None:
+        return env
+    envs = [e for s, e, _ in q.apps(conn) if s == app]
+    return envs[0] if envs else "local"
+
+
+@router.get("/apps/{app}/insights", response_model=InsightsResponse)
+def app_insights(
+    request: Request,
+    response: Response,
+    app: str,
+    env: Annotated[str | None, Query(max_length=32)] = None,
+    status: Annotated[Literal["open", "resolved"], Query()] = "open",
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    cursor: Annotated[str | None, Query(pattern=r"^\d{1,9}$")] = None,
+) -> InsightsResponse:
+    """Open findings (snoozed ones last, with snoozed_until set) or resolved ones, newest first."""
+    _no_store(response)
+    with request.app.state.engine.connect() as conn:
+        items, nxt = store.listing(
+            conn, app, _env(conn, app, env), status, _now(request), limit, int(cursor or 0)
+        )
+    return InsightsResponse(items=items, next_cursor=nxt)
+
+
+@router.post("/apps/{app}/insights/{insight_id}/snooze", response_model=Insight)
+def snooze_insight(request: Request, response: Response, app: str, insight_id: str) -> Insight:
+    """Hide an open finding for 24 hours. It re-appears earlier if it gets worse."""
+    _no_store(response)
+    with request.app.state.engine.begin() as conn:
+        found = store.snooze(conn, app, insight_id, _now(request), request.app.state.insights_cfg)
+    if found is None:
+        raise HTTPException(404, "There is no open finding with this id for this app.")
+    return found

@@ -43,7 +43,7 @@ const EXPECTED: Record<string, Expected> = {
     pulse: "Last hour: 13 normal minutes, 0 failing, 47 silent.",
     vitals: ["99.4%", "about 0.8 s", "$1.42", "87 / 100"],
     compare: ["Up 0.2% from yesterday", "Usual: 2.9 s.", "Usual: $1.10 per day.", "Up 1 from the previous version"],
-    attention: null,
+    attention: 1, // SILENT-001
   },
 };
 

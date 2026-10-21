@@ -1,11 +1,14 @@
 """GET /api/v1/apps/{app}/summary: verdict, Pulse and vitals with their comparisons.
 
 Rules (docs/INSIGHTS.md Sections 4-5): usual = the previous 7 days when at least 3 days of data
-exist, otherwise the previous 24 hours; no usual value when neither has data. Until the insights
-engine exists (U3) the verdict is ok / silent / no_data only.
+exist, otherwise the previous 24 hours; no usual value when neither has data. The verdict comes
+from the open, not snoozed findings of the insights engine; silence (no events for 10 minutes) is
+checked directly so it holds even when the engine has not run yet.
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 from sqlalchemy import Connection
 
@@ -23,6 +26,7 @@ from llmops_server.api_ui.models import (
     Verdict,
     Vitals,
 )
+from llmops_server.insights import store
 from llmops_server.models_ui import HTTP_COLS
 
 SILENT_AFTER_S = 600  # SILENT-001: no events for 10 minutes
@@ -60,6 +64,15 @@ def _pulse(minutes: dict[int, dict], end_minute: int, usual_slow: float | None) 
             counts["normal"] += 1
         out.append(PulseMinute(ts=ts, requests=requests, failed=failed, slow=slow))
     return Pulse(minutes=out, summary=PulseSummary(**counts))
+
+
+def level(rows: list[Any]) -> str:
+    """docs/INSIGHTS.md Section 4, for open, not snoozed findings."""
+    if any(r.critical for r in rows):
+        return "critical"
+    if any(r.severity in ("action", "look") for r in rows):
+        return "attention"
+    return "ok"
 
 
 def _ok_ratio(t: dict) -> float | None:
@@ -105,14 +118,16 @@ def build(conn: Connection, app: str, env: str, rng: str, now: float) -> Summary
         quality=(lambda d: Quality(**d) if d else None)(q.quality(conn, app)),
     )
 
+    found = store.visible(conn, app, env, now)  # most severe first
+    top = found[0].id if found else None
     if first is None:
         verdict = Verdict(level="no_data")
     else:
         quiet_s = now - (q.last_seen(conn, app, env) + 60)
         verdict = (
-            Verdict(level="silent", silent_minutes=max(int(quiet_s // 60), 10))
+            Verdict(level="silent", top_insight_id=top, silent_minutes=max(int(quiet_s // 60), 10))
             if quiet_s >= SILENT_AFTER_S
-            else Verdict(level="ok")
+            else Verdict(level=level(found), top_insight_id=top)
         )
 
     changes = [
@@ -129,6 +144,6 @@ def build(conn: Connection, app: str, env: str, rng: str, now: float) -> Summary
         requests_total=requests,
         pulse=pulse,
         vitals=vitals,
-        insights=[],
+        insights=[store.to_api(r) for r in found[:3]],
         changes=changes,
     )

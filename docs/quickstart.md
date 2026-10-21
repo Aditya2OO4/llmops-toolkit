@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U2 (Overview).
+Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U3 (Needs attention).
 
 Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
 
@@ -296,3 +296,21 @@ requests), four numbers with their comparison (reliability, speed, AI spend, ans
 needs attention (with a link to the evidence) and recent prompt-version changes. The time range
 switch (last hour / 24 hours / 7 days) is kept in the URL. Against a running stack: `npm run dev` (proxies `/api` to http://127.0.0.1:8765).
 Checks: `npm run typecheck && npm run lint && npm run lint:copy && npm test -- --run && npm run build && npm run e2e`.
+
+### Needs attention (phase U3)
+`/apps/<app>/attention` answers "What should I fix first?". The server checks every app and
+environment every 60 seconds with simple, fixed rules (no AI involved; `docs/INSIGHTS.md`): failing
+or slow routes, new error messages, AI rate limits and timeouts, spend spikes, longer prompts, quality
+drops between prompt versions, failing background jobs, and apps that went quiet. Each finding says
+why it matters, what to check, links to the evidence, and shows "How we decided" (the rule and its
+numbers). "Snooze for 24 hours" hides one (it comes back sooner if it gets worse); a problem that
+stops for 10 minutes moves to the Resolved tab by itself. Overview shows the top three.
+
+Tune the thresholds by copying `llmops_server/insights/insights.yaml`, changing what you need and
+pointing the server at it:
+```bash
+LLMOPS_INSIGHTS_CONFIG=/path/to/insights.yaml   # keys you leave out keep the defaults
+LLMOPS_INSIGHTS_INTERVAL_S=60                   # how often the rules run; 0 turns them off
+LLMOPS_INSIGHTS_RESOLVE_AFTER_S=0               # 0 = resolve after 10 quiet minutes (insights.yaml)
+```
+Findings live in the `insights` table; resolved ones are deleted after `LLMOPS_RETENTION_ROLLUPS_DAYS` (90).

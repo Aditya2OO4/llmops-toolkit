@@ -20,3 +20,6 @@ class ServerSettings(BaseSettings):
     retention_logs_days: float = Field(default=7, gt=0)  # Postgres logs copy (product UI)
     retention_rollups_days: float = Field(default=90, gt=0)  # UI rollup tables
     ui_dir: str = ""  # built UI (index.html + assets); empty = llmops_server/static
+    insights_interval_s: float = Field(default=60, ge=0)  # evaluator period; 0 disables it
+    insights_resolve_after_s: float = Field(default=0, ge=0)  # 0 = insights.yaml (10 minutes)
+    insights_config: str = ""  # optional insights.yaml that overrides the packaged thresholds

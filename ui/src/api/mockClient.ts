@@ -1,9 +1,10 @@
 // Mock API for the demo build and for screenshots: serves the scenario fixtures, never the network.
 import { isScenario, SCENARIOS, type ScenarioName } from "../mocks/scenarios";
 import { pulse } from "../mocks/scenarios/lib";
-import { ApiError, type Api, type Summary } from "./models";
+import { ApiError, type Api, type Insight, type Summary } from "./models";
 
 const KEY = "llmops.scenario";
+const DAY_S = 86_400;
 
 export function currentScenario(): ScenarioName {
   const fromUrl = new URLSearchParams(window.location.search).get("scenario");
@@ -29,6 +30,17 @@ function data() {
   if (scenario.kind === "error") throw new ApiError("network", scenario.error.error.message);
   return scenario.data;
 }
+
+// Snoozes made in the demo last until the page is reloaded (the real server stores them).
+const snoozed = new Map<string, number>();
+
+/** A fixture finding with the demo's own snoozes applied. */
+function withSnooze(i: Insight): Insight {
+  const until = snoozed.get(i.id);
+  return until === undefined ? i : { ...i, snoozed_until: until };
+}
+
+const isSnoozed = (i: Insight, now: number) => i.snoozed_until !== null && i.snoozed_until > now;
 
 function noData(app: string, range: Summary["range"]): Summary {
   const now = Date.now() / 1000;
@@ -56,6 +68,32 @@ export const mockApi: Api = {
   setupStatus: async () => data().setup,
   summary: async (app, { range }) => {
     const found = data().summaries[app];
-    return found ? { ...found, range } : noData(app, range);
+    if (!found) return noData(app, range);
+    const now = Date.now() / 1000;
+    const insights = found.insights.map(withSnooze).filter((i) => !isSnoozed(i, now));
+    let verdict = found.verdict;
+    // The top finding was snoozed: like the server, the verdict follows what is left.
+    const busy = verdict.level === "attention" || verdict.level === "critical";
+    if (busy && !insights.some((i) => i.id === verdict.top_insight_id)) {
+      const next = insights[0];
+      verdict = next
+        ? { level: "attention", top_insight_id: next.id, silent_minutes: null }
+        : { level: "ok", top_insight_id: null, silent_minutes: null };
+    }
+    return { ...found, range, insights, verdict };
+  },
+  insights: async (app, { status }) => {
+    const lists = data().insights[app];
+    const now = Date.now() / 1000;
+    const items = (lists?.[status] ?? []).map(withSnooze);
+    // Same order as the server: not snoozed first, the rest keep their order.
+    items.sort((a, b) => Number(isSnoozed(a, now)) - Number(isSnoozed(b, now)));
+    return { items, next_cursor: null };
+  },
+  snooze: async (app, id) => {
+    const found = data().insights[app]?.open.find((i) => i.id === id);
+    if (!found) throw new ApiError("http", "There is no open finding with this id for this app.", 404, "not_found");
+    snoozed.set(id, Date.now() / 1000 + DAY_S);
+    return withSnooze(found);
   },
 };

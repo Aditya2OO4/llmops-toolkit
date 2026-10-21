@@ -1,0 +1,75 @@
+# Insights engine thresholds (docs/INSIGHTS.md Section 3). Heuristics, tuned by tests.
+# Point LLMOPS_INSIGHTS_CONFIG at your own copy to change them; keys you leave out keep these values.
+# A rule with `enabled: false` is registered but never evaluated and never shown.
+
+resolve_after_min: 10   # a finding that stops matching this long is resolved
+snooze_hours: 24
+
+rules:
+  ERR-001:   # failing requests on a route
+    enabled: true
+    window_min: 15
+    min_share: 0.02
+    min_factor: 3
+    min_requests: 20
+    critical_share: 0.10
+  ERR-002:   # new error message
+    enabled: true
+    new_within_min: 60
+    min_count: 3
+    max_findings: 5
+  SLOW-001:  # slow route
+    enabled: true
+    window_min: 15
+    min_factor: 2
+    min_slow_ms: 1000
+    min_requests: 30
+  SLOW-002:  # where the waiting is
+    enabled: true
+    window_min: 15
+    min_ai_share: 0.70
+    min_requests: 20
+  LLM-001:   # AI provider rate limits
+    enabled: true
+    window_min: 15
+    min_share: 0.05
+    min_calls: 10
+  LLM-002:   # AI timeouts
+    enabled: true
+    window_min: 15
+    min_share: 0.03
+    min_calls: 10
+  COST-001:  # spend spike
+    enabled: true
+    window_min: 60
+    min_factor: 2
+    min_extra_usd: 0.50
+  COST-002:  # prompt got bigger
+    enabled: true
+    window_min: 60
+    min_factor: 1.3
+    min_calls: 10
+  QUAL-001:  # quality dropped between prompt versions
+    enabled: true
+    min_drop: 0.05
+    min_cases: 20
+  QUAL-002:  # live quality drifting
+    enabled: true
+    window_min: 60
+    min_drop: 0.10
+    min_samples: 20
+  TASK-001:  # background jobs failing
+    enabled: true
+    window_min: 15
+    min_share: 0.05
+    min_tasks: 10
+  TASK-002:  # queue backing up: queue depth is a metric only (no table), so no data to read yet
+    enabled: false
+    polls: 10
+    min_depth: 100
+  SILENT-001:  # app went quiet
+    enabled: true
+    quiet_min: 10
+    active_within_h: 24
+  SETUP-001:   # not connected yet: the Overview shows its no_data state instead
+    enabled: false

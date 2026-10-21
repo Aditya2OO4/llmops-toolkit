@@ -143,6 +143,7 @@ def test_purge_ui_deletes_old_logs_and_rollups(client, service):
         "minute_rollups": 0,
         "route_rollups": 0,
         "model_rollups": 0,
+        "insights": 0,
     }
     later = now + timedelta(days=8)
     counts = retention.purge_ui(engine, 7, 90, now=later)

@@ -21,6 +21,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * App Insights
+         * @description Open findings (snoozed ones last, with snoozed_until set) or resolved ones, newest first.
+         */
+        get: operations["app_insights_api_v1_apps__app__insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app}/insights/{insight_id}/snooze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Snooze Insight
+         * @description Hide an open finding for 24 hours. It re-appears earlier if it gets worse.
+         */
+        post: operations["snooze_insight_api_v1_apps__app__insights__insight_id__snooze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps/{app}/summary": {
         parameters: {
             query?: never;
@@ -121,7 +161,7 @@ export interface components {
         };
         /**
          * Insight
-         * @description docs/INSIGHTS.md Section 2. Produced from phase U3 on; summaries carry [] until then.
+         * @description docs/INSIGHTS.md Section 2. `last_seen` of a resolved finding is when it was resolved.
          */
         Insight: {
             /** App */
@@ -180,6 +220,13 @@ export interface components {
             query: {
                 [key: string]: string;
             };
+        };
+        /** InsightsResponse */
+        InsightsResponse: {
+            /** Items */
+            items: components["schemas"]["Insight"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** Pulse */
         Pulse: {
@@ -334,6 +381,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppsResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    app_insights_api_v1_apps__app__insights_get: {
+        parameters: {
+            query?: {
+                env?: string | null;
+                status?: "open" | "resolved";
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    snooze_insight_api_v1_apps__app__insights__insight_id__snooze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app: string;
+                insight_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Insight"];
                 };
             };
             /** @description Default Response */

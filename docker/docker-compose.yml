@@ -38,6 +38,8 @@ services:
       LLMOPS_DB_URL: postgresql+psycopg://llmops:${LLMOPS_POSTGRES_PASSWORD:?set LLMOPS_POSTGRES_PASSWORD in .env}@postgres:5432/llmops
       LLMOPS_LOKI_URL: http://loki:3100
       LLMOPS_API_KEY: ${LLMOPS_API_KEY:?set LLMOPS_API_KEY in .env}
+      LLMOPS_INSIGHTS_INTERVAL_S: ${LLMOPS_INSIGHTS_INTERVAL_S:-60}  # Needs attention checks
+      LLMOPS_INSIGHTS_RESOLVE_AFTER_S: ${LLMOPS_INSIGHTS_RESOLVE_AFTER_S:-0}  # 0 = insights.yaml
     depends_on:
       postgres: {condition: service_healthy}
       loki: {condition: service_healthy}

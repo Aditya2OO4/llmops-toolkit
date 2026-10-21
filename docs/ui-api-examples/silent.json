@@ -32,7 +32,7 @@
       "generated_at": 1760000600,
       "verdict": {
         "level": "silent",
-        "top_insight_id": null,
+        "top_insight_id": "ins_silent",
         "silent_minutes": 47
       },
       "requests_total": 860,
@@ -433,7 +433,41 @@
           "kind": "test_run"
         }
       },
-      "insights": [],
+      "insights": [
+        {
+          "id": "ins_silent",
+          "rule_id": "SILENT-001",
+          "app": "job-hunter",
+          "env": "production",
+          "severity": "action",
+          "status": "open",
+          "first_seen": 1759998380,
+          "last_seen": 1760000570,
+          "snoozed_until": null,
+          "title": "job-hunter has sent nothing for 47 minutes",
+          "why_it_matters": "It may be down, or the toolkit may have stopped sending data.",
+          "what_to_check": [
+            "Check that your app is running",
+            "Run llmops doctor in your project folder",
+            "Look at your app's own output for messages from the toolkit"
+          ],
+          "evidence": {
+            "numbers": {
+              "quiet_min": 47
+            },
+            "links": [
+              {
+                "kind": "requests",
+                "label": "See the last requests",
+                "query": {
+                  "tab": "recent"
+                }
+              }
+            ]
+          },
+          "how_decided": "No data has arrived from job-hunter for 47 minutes (the rule flags 10 minutes or more), and it sent data in the 24 hours before."
+        }
+      ],
       "changes": [
         {
           "ts": 1759989780,
@@ -441,6 +475,46 @@
           "label": "Prompt version v4 started being used"
         }
       ]
+    }
+  },
+  "insights": {
+    "job-hunter": {
+      "open": [
+        {
+          "id": "ins_silent",
+          "rule_id": "SILENT-001",
+          "app": "job-hunter",
+          "env": "production",
+          "severity": "action",
+          "status": "open",
+          "first_seen": 1759998380,
+          "last_seen": 1760000570,
+          "snoozed_until": null,
+          "title": "job-hunter has sent nothing for 47 minutes",
+          "why_it_matters": "It may be down, or the toolkit may have stopped sending data.",
+          "what_to_check": [
+            "Check that your app is running",
+            "Run llmops doctor in your project folder",
+            "Look at your app's own output for messages from the toolkit"
+          ],
+          "evidence": {
+            "numbers": {
+              "quiet_min": 47
+            },
+            "links": [
+              {
+                "kind": "requests",
+                "label": "See the last requests",
+                "query": {
+                  "tab": "recent"
+                }
+              }
+            ]
+          },
+          "how_decided": "No data has arrived from job-hunter for 47 minutes (the rule flags 10 minutes or more), and it sent data in the 24 hours before."
+        }
+      ],
+      "resolved": []
     }
   }
 }

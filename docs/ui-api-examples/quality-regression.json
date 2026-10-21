@@ -445,17 +445,18 @@
           "last_seen": 1760000570,
           "snoozed_until": null,
           "title": "Answers stick to the sources less since prompt version v4: 89 to 76",
-          "why_it_matters": "The new prompt makes the AI invent details that are not in your documents more often.",
+          "why_it_matters": "The answers from prompt version v4 do worse on 'Sticks to the sources' than v3 did.",
           "what_to_check": [
             "Compare v3 and v4 on Quality",
-            "Read the cases that got worse",
+            "Read the test cases that got worse",
             "Consider switching back to v3 until it is fixed"
           ],
           "evidence": {
             "numbers": {
               "score_a": 89,
               "score_b": 76,
-              "cases": 40
+              "cases_a": 40,
+              "cases_b": 40
             },
             "links": [
               {
@@ -468,7 +469,7 @@
               }
             ]
           },
-          "how_decided": "The newest prompt version (v4) scores 0.13 lower than v3 on 'Sticks to the sources', both with 40 test cases."
+          "how_decided": "The newest prompt version (v4) scores 0.13 lower than v3 on 'Sticks to the sources' (the rule flags 0.05 or more), with 40 and 40 test cases (at least 20 each)."
         }
       ],
       "changes": [
@@ -478,6 +479,50 @@
           "label": "Prompt version v4 started being used"
         }
       ]
+    }
+  },
+  "insights": {
+    "job-hunter": {
+      "open": [
+        {
+          "id": "ins_quality_drop",
+          "rule_id": "QUAL-001",
+          "app": "job-hunter",
+          "env": "production",
+          "severity": "action",
+          "status": "open",
+          "first_seen": 1759989800,
+          "last_seen": 1760000570,
+          "snoozed_until": null,
+          "title": "Answers stick to the sources less since prompt version v4: 89 to 76",
+          "why_it_matters": "The answers from prompt version v4 do worse on 'Sticks to the sources' than v3 did.",
+          "what_to_check": [
+            "Compare v3 and v4 on Quality",
+            "Read the test cases that got worse",
+            "Consider switching back to v3 until it is fixed"
+          ],
+          "evidence": {
+            "numbers": {
+              "score_a": 89,
+              "score_b": 76,
+              "cases_a": 40,
+              "cases_b": 40
+            },
+            "links": [
+              {
+                "kind": "quality",
+                "label": "Compare v3 and v4",
+                "query": {
+                  "a": "v3",
+                  "b": "v4"
+                }
+              }
+            ]
+          },
+          "how_decided": "The newest prompt version (v4) scores 0.13 lower than v3 on 'Sticks to the sources' (the rule flags 0.05 or more), with 40 and 40 test cases (at least 20 each)."
+        }
+      ],
+      "resolved": []
     }
   }
 }

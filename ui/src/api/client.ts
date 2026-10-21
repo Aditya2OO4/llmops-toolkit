@@ -2,13 +2,18 @@ import { ApiError, type Api, type ErrorResponse } from "./models";
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "";
 
-async function get<T>(path: string, query: Record<string, string | undefined> = {}): Promise<T> {
+async function call<T>(
+  method: "GET" | "POST",
+  path: string,
+  query: Record<string, string | undefined> = {},
+): Promise<T> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
   const qs = params.toString();
   let res: Response;
   try {
     res = await fetch(`${BASE}/api/v1${path}${qs ? `?${qs}` : ""}`, {
+      method,
       headers: { Accept: "application/json" },
     });
   } catch {
@@ -22,11 +27,15 @@ async function get<T>(path: string, query: Record<string, string | undefined> = 
   return (await res.json()) as T;
 }
 
+const get = <T>(path: string, query: Record<string, string | undefined> = {}) => call<T>("GET", path, query);
+const appPath = (app: string) => `/apps/${encodeURIComponent(app)}`;
+
 export const httpApi: Api = {
   apps: () => get("/apps"),
   setupStatus: () => get("/setup/status"),
-  summary: (app, { env, range }) =>
-    get(`/apps/${encodeURIComponent(app)}/summary`, { env, range }),
+  summary: (app, { env, range }) => get(`${appPath(app)}/summary`, { env, range }),
+  insights: (app, { env, status }) => get(`${appPath(app)}/insights`, { env, status, limit: "100" }),
+  snooze: (app, id) => call("POST", `${appPath(app)}/insights/${encodeURIComponent(id)}/snooze`),
 };
 
 /** Where the UI expects the server, for error messages. */

@@ -11,7 +11,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from llmops_server.api_ui import spa
-from llmops_server.api_ui.models import AppsResponse, ErrorResponse, SetupStatus, Summary
+from llmops_server.api_ui.models import (
+    AppsResponse,
+    ErrorResponse,
+    InsightsResponse,
+    SetupStatus,
+    Summary,
+)
 from llmops_server.config import ServerSettings
 from llmops_server.main import create_app
 from tests.conftest import API_KEY, AUTH, make_events
@@ -167,6 +173,11 @@ def test_golden_examples_match_the_models(path):
     SetupStatus.model_validate(data["setup"])
     for summary in data["summaries"].values():
         Summary.model_validate(summary)
+    assert set(data["insights"]) <= set(data["summaries"])
+    for lists in data["insights"].values():
+        for status in ("open", "resolved"):
+            for item in InsightsResponse.model_validate({"items": lists[status]}).items:
+                assert item.status == status
 
 
 def test_every_scenario_has_a_golden_example():

@@ -1,4 +1,4 @@
-import { appsList, baseSummary, setup, type Scenario } from "./lib";
+import { appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
 
 export function healthy(now: number): Scenario {
   const main = baseSummary(now, "job-hunter", "production", 11);
@@ -10,6 +10,25 @@ export function healthy(now: number): Scenario {
   second.vitals.ai_spend = { cost_usd: 0.21, per_request_usd: 0.00068, usual_cost_usd: null, calls: 290 };
   second.vitals.quality = null;
   second.changes = [];
+  // Fixed yesterday: nothing open, one item in the Resolved tab.
+  const fixed = insight(now, "job-hunter", "production", {
+    id: "ins_healthy_fixed",
+    rule_id: "ERR-001",
+    severity: "look",
+    startedMinAgo: 26 * 60,
+    resolvedMinAgo: 25 * 60,
+    title: "3 of every 100 requests to /apply are failing",
+    why_it_matters: "Some people using /apply are seeing errors.",
+    what_to_check: [
+      "Open a failed request and read its story",
+      "Look at the newest error message in the logs",
+      "Check whether it started after a deploy or prompt change",
+    ],
+    numbers: { failed_share: 0.031, usual_share: 0.004, window_min: 15, requests: 196 },
+    links: [{ kind: "requests", label: "See failed requests", query: { tab: "failed", route: "/apply" } }],
+    how_decided:
+      "Failed requests to /apply over the last 15 minutes (3.1%) are at least 2.0% and at least 3 times the usual (0.4%), with 196 requests. Usual is the same hour on the previous 7 days.",
+  });
   return {
     kind: "data",
     data: {
@@ -19,6 +38,7 @@ export function healthy(now: number): Scenario {
       ]),
       setup: setup(now, ["job-hunter", "research-agent"], 48210),
       summaries: { "job-hunter": main, "research-agent": second },
+      insights: { "job-hunter": appInsights([], [fixed]), "research-agent": appInsights([]) },
     },
   };
 }

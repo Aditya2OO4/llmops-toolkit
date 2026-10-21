@@ -11,10 +11,16 @@ export type ScenarioName =
   | "empty"
   | "error";
 
+export interface AppInsights {
+  open: Insight[]; // not snoozed first, most severe first (what GET /insights?status=open returns)
+  resolved: Insight[];
+}
+
 export interface ScenarioData {
   apps: AppsResponse;
   setup: SetupStatus;
   summaries: Record<string, Summary>;
+  insights: Record<string, AppInsights>;
 }
 
 export type Scenario =
@@ -93,8 +99,11 @@ type InsightInput = Pick<Insight, "id" | "rule_id" | "severity" | "title" | "why
   startedMinAgo: number;
   numbers: Record<string, number>;
   links: Insight["evidence"]["links"];
+  resolvedMinAgo?: number; // set for a resolved finding
+  snoozedForMin?: number; // set for a snoozed finding: minutes until it shows again
 };
 
+/** A finding. Open ones were seen by the last evaluation, 30 seconds ago. */
 export function insight(now: number, app: string, env: string, i: InsightInput): Insight {
   return {
     id: i.id,
@@ -102,16 +111,22 @@ export function insight(now: number, app: string, env: string, i: InsightInput):
     app,
     env,
     severity: i.severity,
-    status: "open",
+    status: i.resolvedMinAgo === undefined ? "open" : "resolved",
     first_seen: now - i.startedMinAgo * 60,
-    last_seen: now - 30,
-    snoozed_until: null,
+    last_seen: i.resolvedMinAgo === undefined ? now - 30 : now - i.resolvedMinAgo * 60,
+    snoozed_until: i.snoozedForMin === undefined ? null : now + i.snoozedForMin * 60,
     title: i.title,
     why_it_matters: i.why_it_matters,
     what_to_check: i.what_to_check,
     evidence: { numbers: i.numbers, links: i.links },
     how_decided: i.how_decided,
   };
+}
+
+/** The Needs attention lists for one app: Overview shows the first three not snoozed. */
+export function appInsights(open: Insight[], resolved: Insight[] = []): AppInsights {
+  const shown = open.filter((i) => i.snoozed_until === null);
+  return { open: [...shown, ...open.filter((i) => i.snoozed_until !== null)], resolved };
 }
 
 /** A healthy-looking summary; scenarios override the parts that differ. */

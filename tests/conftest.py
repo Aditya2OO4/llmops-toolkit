@@ -134,6 +134,7 @@ def client(tmp_path, loki_calls):
         loki_url="http://loki.test",
         api_key=API_KEY,
         retention_interval_s=0,  # tests use 2025 timestamps; retention tested on its own
+        insights_interval_s=0,  # tests run the evaluator themselves with a fixed clock
     )
     app = create_app(settings, loki_transport=httpx.MockTransport(handler))
     with TestClient(app) as c:

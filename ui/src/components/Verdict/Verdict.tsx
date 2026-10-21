@@ -6,9 +6,10 @@ import { StatusBadge } from "../StatusBadge/StatusBadge";
 import styles from "./Verdict.module.css";
 
 /** One sentence that answers "Is my app OK right now?" (P1). Server sends the level; wording is ours. */
-export function verdictText(s: Summary): { headline: string; detail: string } {
+export function verdictText(s: Summary, total?: number): { headline: string; detail: string } {
   const top = s.insights.find((i) => i.id === s.verdict.top_insight_id) ?? s.insights[0];
-  const open = s.insights.filter((i) => i.status === "open").length;
+  // The summary carries the top three; the full count comes from the open findings list.
+  const open = Math.max(total ?? 0, s.insights.filter((i) => i.status === "open").length);
   switch (s.verdict.level) {
     case "ok":
       return {
@@ -35,8 +36,8 @@ export function verdictText(s: Summary): { headline: string; detail: string } {
   }
 }
 
-export function Verdict({ summary }: { summary: Summary }) {
-  const { headline, detail } = verdictText(summary);
+export function Verdict({ summary, total }: { summary: Summary; total?: number }) {
+  const { headline, detail } = verdictText(summary, total);
   return (
     <div className={styles.verdict} data-level={summary.verdict.level}>
       <StatusBadge level={summary.verdict.level} />

@@ -104,6 +104,15 @@ async def slow() -> dict[str, bool]:
     return {"slow": True}
 
 
+@app.get("/checkout")
+def checkout(order: int = 0, fail: bool = False) -> dict[str, int]:
+    """One route that can fail and recover (U3 stack check: a problem appears, then resolves)."""
+    if fail:
+        log.error("payment provider rejected order %s", order)
+        raise HTTPException(status_code=500, detail="payment failed")
+    return {"order": order}
+
+
 @app.get("/error")
 def error() -> dict[str, str]:
     log.error("about to fail")

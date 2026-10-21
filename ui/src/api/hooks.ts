@@ -1,6 +1,6 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from ".";
-import type { Range } from "./models";
+import type { Insight, InsightStatus, Range } from "./models";
 
 const LIVE_MS = 5000; // Overview and Needs attention refresh every 5 s (docs/UI_ARCHITECTURE.md)
 
@@ -15,6 +15,34 @@ export function useSummary(app: string | undefined, env: string | undefined, ran
     enabled: Boolean(app),
     refetchInterval: LIVE_MS,
     placeholderData: keepPreviousData, // refresh in place; never blank the screen
+  });
+}
+
+export function useInsights(app: string | undefined, env: string | undefined, status: InsightStatus) {
+  return useQuery({
+    queryKey: ["insights", app, env, status],
+    queryFn: () => api.insights(app as string, { env, status }),
+    enabled: Boolean(app),
+    refetchInterval: LIVE_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Open findings that are not snoozed: the nav badge and the verdict count. */
+export function waiting(items: Insight[] | undefined, now = Date.now() / 1000): Insight[] {
+  return (items ?? []).filter((i) => i.status === "open" && !(i.snoozed_until && i.snoozed_until > now));
+}
+
+/** Snooze for 24 hours, then refresh everything that shows findings. */
+export function useSnooze(app: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.snooze(app, id),
+    onSettled: async () => {
+      await Promise.all(
+        [["insights", app], ["summary", app], ["apps"]].map((queryKey) => client.invalidateQueries({ queryKey })),
+      );
+    },
   });
 }
 

@@ -18,6 +18,8 @@ from llmops_server.backfill import backfill_if_empty
 from llmops_server.config import ServerSettings
 from llmops_server.db import DbWriter, make_engine, migrate
 from llmops_server.ingest import router as ingest_router
+from llmops_server.insights import config as insights_config
+from llmops_server.insights.evaluator import InsightsJob
 from llmops_server.loki import LokiClient
 from llmops_server.registry import REGISTRY
 from llmops_server.retention import RetentionJob
@@ -57,9 +59,17 @@ def create_app(
             cfg.retention_rollups_days,
         )
         retention.start()
+        insights_job = InsightsJob(
+            engine,
+            app.state.insights_cfg,
+            cfg.insights_interval_s,
+            clock=lambda: getattr(app.state, "clock", time.time)(),
+        )
+        insights_job.start()
         try:
             yield
         finally:
+            insights_job.stop()
             retention.stop()
             app.state.loki.stop()
             app.state.writer.stop()
@@ -67,6 +77,10 @@ def create_app(
 
     app = FastAPI(title="llmops-server", lifespan=lifespan)
     app.state.settings = settings or ServerSettings()
+    cfg = app.state.settings
+    app.state.insights_cfg = insights_config.load(
+        cfg.insights_config, cfg.insights_resolve_after_s or None
+    )
     app.state.services = ServiceTracker()
     app.state.started_at = time.time()
     app.include_router(ingest_router)

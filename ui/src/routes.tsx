@@ -1,5 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { AppShell } from "./components/AppShell/AppShell";
+import { Attention } from "./screens/Attention";
 import { Building } from "./screens/Building";
 import { NotFound } from "./screens/NotFound";
 import { Overview } from "./screens/Overview";
@@ -14,7 +15,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <RootRedirect /> },
       { path: "apps/:app", element: <Overview /> },
-      { path: "apps/:app/attention", element: <Building screen="attention" /> },
+      { path: "apps/:app/attention", element: <Attention /> },
       { path: "apps/:app/requests", element: <Building screen="requests" /> },
       { path: "apps/:app/ai", element: <Building screen="ai" /> },
       { path: "apps/:app/quality", element: <Building screen="quality" /> },

@@ -8,6 +8,8 @@ export type SetupStatus = S["SetupStatus"];
 export type Summary = S["Summary"];
 export type Verdict = S["Verdict"];
 export type Insight = S["Insight"];
+export type InsightsResponse = S["InsightsResponse"];
+export type InsightStatus = Insight["status"];
 export type ErrorResponse = S["ErrorResponse"];
 export type Range = Summary["range"];
 
@@ -15,6 +17,8 @@ export interface Api {
   apps(): Promise<AppsResponse>;
   setupStatus(): Promise<SetupStatus>;
   summary(app: string, query: { env?: string; range: Range }): Promise<Summary>;
+  insights(app: string, query: { env?: string; status: InsightStatus }): Promise<InsightsResponse>;
+  snooze(app: string, id: string): Promise<Insight>;
 }
 
 /** A failed API call. `network` means the server could not be reached at all. */

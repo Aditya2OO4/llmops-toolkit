@@ -3,7 +3,7 @@
 spans older than LLMOPS_RETENTION_SPANS_DAYS (default 7); llm_calls, tasks, eval_scores older
 than LLMOPS_RETENTION_DAYS (default 90), then eval_runs that have no scores left.
 Product UI tables: logs older than LLMOPS_RETENTION_LOGS_DAYS (default 7), rollups older than
-LLMOPS_RETENTION_ROLLUPS_DAYS (default 90).
+LLMOPS_RETENTION_ROLLUPS_DAYS (default 90), resolved insights after the same time.
 The server runs it every LLMOPS_RETENTION_INTERVAL_S (default daily; 0 = off). One-off / cron:
     python -m llmops_server.retention --once
 """
@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import Engine, delete, exists, select
 
 from llmops_server.models import EvalRun, EvalScore, LlmCall, Span, Task
-from llmops_server.models_ui import ROLLUPS, logs
+from llmops_server.models_ui import ROLLUPS, insights, logs
 
 log = logging.getLogger("llmops_server")
 
@@ -53,6 +53,8 @@ def purge_ui(
         cut = now - timedelta(days=rollups_days)
         for name, (table, _) in ROLLUPS.items():
             counts[name] = conn.execute(delete(table).where(table.c.bucket_ts < cut)).rowcount
+        stmt = delete(insights).where(insights.c.status == "resolved", insights.c.resolved_at < cut)
+        counts["insights"] = conn.execute(stmt).rowcount
     return counts
 
 

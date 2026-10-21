@@ -123,7 +123,7 @@ class InsightEvidence(_Model):
 
 
 class Insight(_Model):
-    """docs/INSIGHTS.md Section 2. Produced from phase U3 on; summaries carry [] until then."""
+    """docs/INSIGHTS.md Section 2. `last_seen` of a resolved finding is when it was resolved."""
 
     id: str
     rule_id: str
@@ -139,6 +139,11 @@ class Insight(_Model):
     what_to_check: list[str]
     evidence: InsightEvidence
     how_decided: str
+
+
+class InsightsResponse(_Model):
+    items: list[Insight]
+    next_cursor: str | None = None
 
 
 class Change(_Model):

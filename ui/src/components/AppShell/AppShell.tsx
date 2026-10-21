@@ -10,7 +10,7 @@ import {
   useNavigationType,
 } from "react-router-dom";
 import { isMock } from "../../api";
-import { useApps, useSummary } from "../../api/hooks";
+import { useApps, useInsights, waiting } from "../../api/hooks";
 import { en } from "../../copy/en";
 import { useViewQuery } from "../../lib/url";
 import { AppSwitcher } from "../AppSwitcher/AppSwitcher";
@@ -21,19 +21,20 @@ import styles from "./AppShell.module.css";
 import { ADVANCED, NAV, TAB_KEYS, type NavItem } from "./nav";
 
 export function AppShell() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const navigate = useNavigate();
   const navigationType = useNavigationType();
   const { range, env, setRange, keep } = useViewQuery();
   const routeApp = matchPath("/apps/:app/*", pathname)?.params.app;
   const apps = useApps();
   const app = routeApp ?? apps.data?.items[0]?.app;
-  const summary = useSummary(routeApp, env, range);
-  const attention = summary.data?.insights.filter((i) => i.status === "open").length ?? 0;
+  const open = useInsights(routeApp, env, "open");
+  const attention = waiting(open.data?.items).length;
   const [moreOpen, setMoreOpen] = useState(false);
 
   // Focus the screen title after the person navigates, so keyboard and screen-reader users land on
   // the answer. Not on first load and not on redirects (REPLACE): nothing was chosen there.
+  // A link to one item (#id) lets the screen focus that item instead.
   const first = useRef(true);
   useEffect(() => {
     setMoreOpen(false);
@@ -41,9 +42,9 @@ export function AppShell() {
       first.current = false;
       return;
     }
-    if (navigationType === "REPLACE") return;
+    if (navigationType === "REPLACE" || hash) return;
     document.getElementById("main-heading")?.focus();
-  }, [pathname, navigationType]);
+  }, [pathname, hash, navigationType]);
 
   useEffect(() => {
     if (!moreOpen) return;

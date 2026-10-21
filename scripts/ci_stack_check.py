@@ -17,6 +17,7 @@ import ci_phase12
 import ci_phase13
 import ci_ui0
 import ci_ui2
+import ci_ui3
 from ci_lib import summary
 
 
@@ -36,6 +37,7 @@ def main() -> None:
     ci_phase13.run()
     ci_ui0.run()
     ci_ui2.run()
+    ci_ui3.run()
     summary()
 
 
