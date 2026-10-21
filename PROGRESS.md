@@ -24,7 +24,7 @@ Current phase: U3 in progress (owner said go 2026-10-21). Only the owner's "go" 
 | - | U0 UI foundations | done | CI green on 8d120e1 (ci: unit, stack, cli, prod; ui: ui, ui-e2e, pages); owner approved 2026-10-20 |
 | - | U1 Setup and first run | done | CI green on e8e907c (ui, ui-e2e, ui-live, pages); owner approved 2026-10-20 |
 | - | U2 Overview | done | CI green on 2a35975 (ci + ui workflows); owner approved 2026-10-21 |
-| - | U3 Needs attention (insights engine) | in progress | see sub-steps below |
+| - | U3 Needs attention (insights engine) | in progress | CI green on bf19a9d (ci + ui workflows); awaiting owner approval / go for U4 |
 | - | U4 Requests and request story | todo | |
 | - | U5 AI usage | todo | |
 | - | U6 Quality and changes | todo | |
@@ -41,7 +41,8 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] tests: unit per enabled rule (INSIGHTS 6 cases), store behaviour, API, scenario fixtures -> exact findings; vitest + e2e + axe; shots
 - [x] stack check `ci_ui3`: failures through the demo app -> ERR-001 within 2 min -> recovery -> auto-resolved (verified locally on SQLite; CI runs it on Postgres)
 - [x] UI review rounds (docs/ui-review/U3.md)
-- [ ] CI green on the final U3 commit + owner approval
+- [x] CI green on bf19a9d (2026-10-21)
+- [ ] owner approval
 
 ## U2 sub-steps
 - [x] Overview: verdict, Pulse (60 ticks, dots for failing, gaps for silence, text summary, Slow/Failing key), four vitals with comparisons
