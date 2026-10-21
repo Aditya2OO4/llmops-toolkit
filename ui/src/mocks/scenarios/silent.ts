@@ -1,4 +1,5 @@
 import { appInsights, appsList, baseSummary, insight, minuteOf, pulse, setup, type Scenario } from "./lib";
+import { KINDS, traffic } from "./requests";
 
 export function silent(now: number): Scenario {
   const app = "job-hunter";
@@ -26,6 +27,10 @@ export function silent(now: number): Scenario {
   s.pulse = pulse(now, { seed: 51, perMinute: 12, silent: (i) => i >= 60 - quietMin });
   s.requests_total = 860;
   s.vitals.reliability = { ok_ratio: 0.994, previous_ok_ratio: 0.992, requests: 860 };
+  const t = traffic(now, app, env, 51, [
+    { kind: KINDS.apply, count: 5, minutesAgo: [48, 60] },
+    { kind: KINDS.jobs, count: 5, minutesAgo: [48, 60] },
+  ]);
   return {
     kind: "data",
     data: {
@@ -33,6 +38,8 @@ export function silent(now: number): Scenario {
       setup: setup(now, [app], 47100),
       summaries: { [app]: s },
       insights: { [app]: appInsights([quiet]) },
+      requests: { [app]: t.rows },
+      stories: t.stories,
     },
   };
 }

@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U3 (Needs attention).
+Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U4 (Requests and request story).
 
 Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
 
@@ -314,3 +314,11 @@ LLMOPS_INSIGHTS_INTERVAL_S=60                   # how often the rules run; 0 tur
 LLMOPS_INSIGHTS_RESOLVE_AFTER_S=0               # 0 = resolve after 10 quiet minutes (insights.yaml)
 ```
 Findings live in the `insights` table; resolved ones are deleted after `LLMOPS_RETENTION_ROLLUPS_DAYS` (90).
+
+### Requests and request story (phase U4)
+`/apps/<app>/requests` answers "Which requests failed or were slow?" with Failed, Slowest and Recent tabs
+(time, request, how long, result, AI cost); links from Needs attention open it already filtered to the
+route. Each row opens `/requests/<id>`, the request story: how long it took and how much of that was
+the AI model, every step in plain words with a bar for its share of the time, the request's log lines at
+the moment they were written, tokens and cost, and "Details" with the raw spans. Stories are kept for
+7 days (`LLMOPS_RETENTION_SPANS_DAYS`). The older page at `/ui/traces/<id>` still works.

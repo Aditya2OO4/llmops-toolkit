@@ -1,4 +1,5 @@
 import { appInsights, appsList, baseSummary, insight, pulse, setup, type Scenario } from "./lib";
+import { KINDS, traffic } from "./requests";
 
 // Error spike on one route plus a slow route: "critical" (>= 10% failing uses critical wording).
 // Words are exactly what the insights engine writes for this data (tests/test_insights_api.py).
@@ -60,6 +61,12 @@ export function degraded(now: number): Scenario {
   s.vitals.reliability = { ok_ratio: 0.951, previous_ok_ratio: 0.993, requests: 1310 };
   s.vitals.speed = { typical_ms: 1100, slow_ms: 6200, usual_typical_ms: 700, usual_slow_ms: 2900, approx: true };
   s.requests_total = 1310;
+  const t = traffic(now, app, env, 21, [
+    { kind: KINDS.applyFails, count: 6, minutesAgo: [1, 14] },
+    { kind: KINDS.apply, count: 4, minutesAgo: [2, 60] },
+    { kind: KINDS.searchSlow, count: 5, minutesAgo: [1, 30] },
+    { kind: KINDS.jobs, count: 5, minutesAgo: [1, 120] },
+  ]);
   return {
     kind: "data",
     data: {
@@ -67,6 +74,8 @@ export function degraded(now: number): Scenario {
       setup: setup(now, [app], 51330),
       summaries: { [app]: s },
       insights: { [app]: appInsights([failing, slow], [jobs]) },
+      requests: { [app]: t.rows },
+      stories: t.stories,
     },
   };
 }

@@ -4,6 +4,6 @@ import { setup, type Scenario } from "./lib";
 export function empty(now: number): Scenario {
   return {
     kind: "data",
-    data: { apps: { items: [], next_cursor: null }, setup: setup(now, [], 0), summaries: {}, insights: {} },
+    data: { apps: { items: [], next_cursor: null }, setup: setup(now, [], 0), summaries: {}, insights: {}, requests: {}, stories: {} },
   };
 }

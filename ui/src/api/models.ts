@@ -10,6 +10,10 @@ export type Verdict = S["Verdict"];
 export type Insight = S["Insight"];
 export type InsightsResponse = S["InsightsResponse"];
 export type InsightStatus = Insight["status"];
+export type RequestRow = S["RequestRow"];
+export type RequestsResponse = S["RequestsResponse"];
+export type RequestStory = S["RequestStory"];
+export type RequestTab = "failed" | "slowest" | "recent";
 export type ErrorResponse = S["ErrorResponse"];
 export type Range = Summary["range"];
 
@@ -19,6 +23,11 @@ export interface Api {
   summary(app: string, query: { env?: string; range: Range }): Promise<Summary>;
   insights(app: string, query: { env?: string; status: InsightStatus }): Promise<InsightsResponse>;
   snooze(app: string, id: string): Promise<Insight>;
+  requests(
+    app: string,
+    query: { env?: string; range: Range; tab: RequestTab; route?: string; limit: number },
+  ): Promise<RequestsResponse>;
+  story(traceId: string): Promise<RequestStory>;
 }
 
 /** A failed API call. `network` means the server could not be reached at all. */

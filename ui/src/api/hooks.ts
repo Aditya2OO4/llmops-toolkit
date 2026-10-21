@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from ".";
-import type { Insight, InsightStatus, Range } from "./models";
+import type { Insight, InsightStatus, Range, RequestTab } from "./models";
 
 const LIVE_MS = 5000; // Overview and Needs attention refresh every 5 s (docs/UI_ARCHITECTURE.md)
 
@@ -43,6 +43,29 @@ export function useSnooze(app: string) {
         [["insights", app], ["summary", app], ["apps"]].map((queryKey) => client.invalidateQueries({ queryKey })),
       );
     },
+  });
+}
+
+export function useRequests(
+  app: string | undefined,
+  query: { env?: string; range: Range; tab: RequestTab; route?: string; limit: number },
+) {
+  return useQuery({
+    queryKey: ["requests", app, query],
+    queryFn: () => api.requests(app as string, query),
+    enabled: Boolean(app),
+    refetchInterval: LIVE_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** A finished request never changes: fetched once, kept while the person reads it. */
+export function useStory(traceId: string | undefined) {
+  return useQuery({
+    queryKey: ["story", traceId],
+    queryFn: () => api.story(traceId as string),
+    enabled: Boolean(traceId),
+    staleTime: Infinity,
   });
 }
 

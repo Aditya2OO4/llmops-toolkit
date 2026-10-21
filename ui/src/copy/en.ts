@@ -185,6 +185,51 @@ export const en = {
     noneResolved: "Nothing has been resolved in the last 90 days.",
     resolvedNote: "Problems move here by themselves once they stop for 10 minutes.",
   },
+  requests: {
+    tabs: "Which requests",
+    tab: { failed: "Failed", slowest: "Slowest", recent: "Recent" },
+    answer: {
+      failed: (n: number, to: string, range: string) =>
+        n
+          ? `${count(n)} ${plural(n, "request", "requests")}${to} failed in ${range}.`
+          : `No failed requests${to} in ${range}.`,
+      slowest: (n: number, to: string, range: string, slowest: string) =>
+        n ? `The slowest request${to} in ${range} took ${slowest}.` : `No requests${to} in ${range}.`,
+      recent: (n: number, to: string, range: string) =>
+        n ? `${count(n)} ${plural(n, "request", "requests")}${to} in ${range}.` : `No requests${to} in ${range}.`,
+      to: (route: string) => ` to ${route}`,
+      order: { failed: "Newest first.", slowest: "Slowest first.", recent: "Newest first." },
+    },
+    onlyRoute: (route: string) => `Showing requests to ${route} only.`,
+    allRoutes: "Show all requests",
+    seeRecent: "See recent requests",
+    columns: { when: "When", what: "Request", took: "Took", result: "Result", cost: "AI cost" },
+    worked: "Worked",
+    failed: (status: number | null) => (status ? `Failed (${status})` : "Failed"),
+    noAi: "No AI",
+    more: "Show more",
+    shown: (shown: number, total: number) => `Showing ${count(shown)} of ${count(total)}.`,
+  },
+  story: {
+    took: (time: string) => `This request took ${time}.`,
+    failedAfter: (time: string, status: number | null) =>
+      status ? `This request failed after ${time} with error ${status}.` : `This request failed after ${time}.`,
+    waited: (time: string, share: string, model: string) =>
+      `About ${time} of that (${share}) was waiting for the AI model (${model}).`,
+    noAi: "It did not use the AI model.",
+    words: (total: number, input: number, output: number, cost: string) =>
+      `The AI read and wrote ${count(total)} words (tokens): ${count(input)} in, ${count(output)} out. It cost ${cost}.`,
+    back: (app: string) => `All requests for ${app}`,
+    steps: "Step by step",
+    logCount: (n: number) =>
+      n ? `Includes ${count(n)} ${plural(n, "log line", "log lines")} from this request, at the moment they were written.` : "",
+    log: "Log",
+    failedStep: "Failed",
+    sent: "Sent the response",
+    status: (status: number) => `Status ${status}`,
+    details: "Details",
+    notFoundAction: "Open overview",
+  },
   setup: {
     badge: { waiting: "Waiting", late: "Needs a check", connected: "Connected" },
     answer: {
@@ -256,6 +301,11 @@ export const en = {
       error: "Server unreachable",
     },
   },
-  details: {},
+  details: {
+    traceId: "Trace id",
+    app: "App (service)",
+    environment: "Environment (env)",
+    rawSpans: (n: number) => `Raw spans (${n})`,
+  },
   advanced: {},
 };

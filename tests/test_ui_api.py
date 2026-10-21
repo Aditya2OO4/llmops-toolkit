@@ -15,6 +15,8 @@ from llmops_server.api_ui.models import (
     AppsResponse,
     ErrorResponse,
     InsightsResponse,
+    RequestRow,
+    RequestStory,
     SetupStatus,
     Summary,
 )
@@ -178,6 +180,11 @@ def test_golden_examples_match_the_models(path):
         for status in ("open", "resolved"):
             for item in InsightsResponse.model_validate({"items": lists[status]}).items:
                 assert item.status == status
+    for app, rows in data["requests"].items():
+        for row in rows:
+            RequestRow.model_validate(row)
+            story = RequestStory.model_validate(data["stories"][row["trace_id"]])
+            assert story.app == app and story.total_ms == row["duration_ms"]
 
 
 def test_every_scenario_has_a_golden_example():

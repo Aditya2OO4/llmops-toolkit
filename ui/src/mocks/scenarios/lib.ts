@@ -1,6 +1,6 @@
 // Helpers for deterministic fixtures. Every scenario is a pure function of `now` (epoch seconds),
 // so screenshots are stable and the golden files in docs/ui-api-examples never drift.
-import type { AppsResponse, Insight, SetupStatus, Summary } from "../../api/models";
+import type { AppsResponse, Insight, RequestRow, RequestStory, SetupStatus, Summary } from "../../api/models";
 
 export type ScenarioName =
   | "healthy"
@@ -21,6 +21,8 @@ export interface ScenarioData {
   setup: SetupStatus;
   summaries: Record<string, Summary>;
   insights: Record<string, AppInsights>;
+  requests: Record<string, RequestRow[]>; // every row for the app, newest first; the mock API filters
+  stories: Record<string, RequestStory>; // by trace id
 }
 
 export type Scenario =

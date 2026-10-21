@@ -4,6 +4,8 @@ import { Attention } from "./screens/Attention";
 import { Building } from "./screens/Building";
 import { NotFound } from "./screens/NotFound";
 import { Overview } from "./screens/Overview";
+import { Requests } from "./screens/Requests";
+import { RequestStory } from "./screens/RequestStory";
 import { RootRedirect } from "./screens/RootRedirect";
 import { Setup } from "./screens/Setup";
 
@@ -16,10 +18,10 @@ export const routes: RouteObject[] = [
       { index: true, element: <RootRedirect /> },
       { path: "apps/:app", element: <Overview /> },
       { path: "apps/:app/attention", element: <Attention /> },
-      { path: "apps/:app/requests", element: <Building screen="requests" /> },
+      { path: "apps/:app/requests", element: <Requests /> },
       { path: "apps/:app/ai", element: <Building screen="ai" /> },
       { path: "apps/:app/quality", element: <Building screen="quality" /> },
-      { path: "requests/:traceId", element: <Building screen="story" /> },
+      { path: "requests/:traceId", element: <RequestStory /> },
       { path: "setup", element: <Setup /> },
       { path: "advanced", element: <Building screen="advanced" /> },
       { path: "*", element: <NotFound /> },

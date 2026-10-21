@@ -1,4 +1,5 @@
 import { appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
+import { KINDS, traffic } from "./requests";
 
 export function qualityRegression(now: number): Scenario {
   const app = "job-hunter";
@@ -20,6 +21,11 @@ export function qualityRegression(now: number): Scenario {
   s.verdict = { level: "attention", top_insight_id: drop.id, silent_minutes: null };
   s.insights = [drop];
   s.vitals.quality = { score: 76, previous_score: 89, version: "v4", previous_version: "v3", kind: "test_run" };
+  const t = traffic(now, app, env, 41, [
+    { kind: KINDS.apply, count: 8, minutesAgo: [1, 180] },
+    { kind: KINDS.search, count: 6, minutesAgo: [2, 120] },
+    { kind: KINDS.jobs, count: 4, minutesAgo: [1, 90] },
+  ]);
   return {
     kind: "data",
     data: {
@@ -27,6 +33,8 @@ export function qualityRegression(now: number): Scenario {
       setup: setup(now, [app], 49870),
       summaries: { [app]: s },
       insights: { [app]: appInsights([drop]) },
+      requests: { [app]: t.rows },
+      stories: t.stories,
     },
   };
 }

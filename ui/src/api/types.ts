@@ -61,6 +61,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * App Requests
+         * @description Failed (newest first), slowest, or recent requests in the range, optionally for one route.
+         */
+        get: operations["app_requests_api_v1_apps__app__requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps/{app}/summary": {
         parameters: {
             query?: never;
@@ -70,6 +90,26 @@ export interface paths {
         };
         /** App Summary */
         get: operations["app_summary_api_v1_apps__app__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{trace_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Request Story
+         * @description Everything that happened in one request: steps, AI use, logs and the raw spans.
+         */
+        get: operations["request_story_api_v1_requests__trace_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -281,6 +321,68 @@ export interface components {
             /** Requests */
             requests: number;
         };
+        /**
+         * RequestRow
+         * @description One row on Requests: time, what, how long, outcome, AI cost (PRODUCT_UX 5.3).
+         */
+        RequestRow: {
+            /** Ai Calls */
+            ai_calls: number;
+            /** Ai Cost Usd */
+            ai_cost_usd: number | null;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Method */
+            method: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "failed";
+            /** Route */
+            route: string;
+            /** Status */
+            status: number | null;
+            /** Trace Id */
+            trace_id: string;
+            /** Ts */
+            ts: number;
+        };
+        /** RequestStory */
+        RequestStory: {
+            ai: components["schemas"]["StoryAi"];
+            /** App */
+            app: string;
+            /** Env */
+            env: string;
+            headline: components["schemas"]["StoryHeadline"];
+            http: components["schemas"]["StoryHttp"] | null;
+            /** Logs */
+            logs: components["schemas"]["StoryLog"][];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "failed";
+            raw: components["schemas"]["StoryRaw"];
+            /** Started At */
+            started_at: number;
+            /** Steps */
+            steps: components["schemas"]["StoryStep"][];
+            /** Total Ms */
+            total_ms: number;
+            /** Trace Id */
+            trace_id: string;
+        };
+        /** RequestsResponse */
+        RequestsResponse: {
+            /** Items */
+            items: components["schemas"]["RequestRow"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total: number;
+        };
         /** SetupStatus */
         SetupStatus: {
             /** Api Key */
@@ -313,6 +415,77 @@ export interface components {
             usual_slow_ms: number | null;
             /** Usual Typical Ms */
             usual_typical_ms: number | null;
+        };
+        /** StoryAi */
+        StoryAi: {
+            /** Calls */
+            calls: number;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+        };
+        /** StoryHeadline */
+        StoryHeadline: {
+            /** Ai Ms */
+            ai_ms: number;
+            /** Ai Share */
+            ai_share: number;
+            /** Model */
+            model: string | null;
+            /** Provider */
+            provider: string | null;
+        };
+        /** StoryHttp */
+        StoryHttp: {
+            /** Method */
+            method: string;
+            /** Route */
+            route: string;
+            /** Status */
+            status: number | null;
+        };
+        /** StoryLog */
+        StoryLog: {
+            /** Level */
+            level: string;
+            /** Message */
+            message: string;
+            /** Offset Ms */
+            offset_ms: number;
+            /** Ts */
+            ts: number;
+        };
+        /** StoryRaw */
+        StoryRaw: {
+            /** Spans */
+            spans: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** StoryStep */
+        StoryStep: {
+            /** Detail */
+            detail: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Offset Ms */
+            offset_ms: number;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Span Id */
+            span_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "error";
         };
         /** Summary */
         Summary: {
@@ -462,6 +635,44 @@ export interface operations {
             };
         };
     };
+    app_requests_api_v1_apps__app__requests_get: {
+        parameters: {
+            query?: {
+                env?: string | null;
+                range?: "1h" | "6h" | "24h" | "7d";
+                tab?: "failed" | "slowest" | "recent";
+                route?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestsResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     app_summary_api_v1_apps__app__summary_get: {
         parameters: {
             query?: {
@@ -483,6 +694,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Summary"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    request_story_api_v1_requests__trace_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestStory"];
                 };
             };
             /** @description Default Response */

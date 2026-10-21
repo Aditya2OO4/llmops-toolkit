@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException
 
 import llmops_toolkit
 from llmops_server.api_ui import queries as q
+from llmops_server.api_ui import requests as req
 from llmops_server.api_ui import summary as summary_mod
 from llmops_server.api_ui.models import (
     AppItem,
@@ -20,10 +21,13 @@ from llmops_server.api_ui.models import (
     Insight,
     InsightsResponse,
     Range,
+    RequestsResponse,
+    RequestStory,
     SetupStatus,
     Summary,
 )
 from llmops_server.insights import store
+from llmops_server.trace_data import TRACE_RE
 
 PREFIX = "/api/v1"
 ERRORS = {404: "not_found", 400: "bad_request", 422: "bad_request", 401: "unauthorized"}
@@ -157,4 +161,48 @@ def snooze_insight(request: Request, response: Response, app: str, insight_id: s
         found = store.snooze(conn, app, insight_id, _now(request), request.app.state.insights_cfg)
     if found is None:
         raise HTTPException(404, "There is no open finding with this id for this app.")
+    return found
+
+
+@router.get("/apps/{app}/requests", response_model=RequestsResponse)
+def app_requests(
+    request: Request,
+    response: Response,
+    app: str,
+    env: Annotated[str | None, Query(max_length=32)] = None,
+    range: Annotated[Range, Query()] = "24h",  # the API parameter is called range
+    tab: Annotated[req.Tab, Query()] = "failed",
+    route: Annotated[str | None, Query(max_length=200)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    cursor: Annotated[str | None, Query(pattern=r"^\d{1,9}$")] = None,
+) -> RequestsResponse:
+    """Failed (newest first), slowest, or recent requests in the range, optionally for one route."""
+    _no_store(response)
+    now = _now(request)
+    with request.app.state.engine.connect() as conn:
+        items, nxt, total = req.request_list(
+            conn,
+            app,
+            _env(conn, app, env),
+            now - q.RANGES[range],
+            now + 60,
+            tab,
+            route,
+            limit,
+            int(cursor or 0),
+        )
+    return RequestsResponse(items=items, next_cursor=nxt, total=total)
+
+
+@router.get("/requests/{trace_id}", response_model=RequestStory)
+def request_story(request: Request, response: Response, trace_id: str) -> RequestStory:
+    """Everything that happened in one request: steps, AI use, logs and the raw spans."""
+    _no_store(response)
+    trace_id = trace_id.strip().lower()
+    if not TRACE_RE.match(trace_id):
+        raise HTTPException(400, "A request id has 32 characters, 0-9 and a-f.")
+    with request.app.state.engine.connect() as conn:
+        found = req.story(conn, trace_id)
+    if found is None:
+        raise HTTPException(404, "There is no request with this id. Stories are kept for 7 days.")
     return found

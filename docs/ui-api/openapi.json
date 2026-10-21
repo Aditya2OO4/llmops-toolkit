@@ -534,6 +534,194 @@
         "title": "Reliability",
         "type": "object"
       },
+      "RequestRow": {
+        "additionalProperties": false,
+        "description": "One row on Requests: time, what, how long, outcome, AI cost (PRODUCT_UX 5.3).",
+        "properties": {
+          "ai_calls": {
+            "title": "Ai Calls",
+            "type": "integer"
+          },
+          "ai_cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Cost Usd"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "number"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "ok",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "number"
+          }
+        },
+        "required": [
+          "trace_id",
+          "ts",
+          "method",
+          "route",
+          "status",
+          "duration_ms",
+          "outcome",
+          "ai_calls",
+          "ai_cost_usd"
+        ],
+        "title": "RequestRow",
+        "type": "object"
+      },
+      "RequestStory": {
+        "additionalProperties": false,
+        "properties": {
+          "ai": {
+            "$ref": "#/components/schemas/StoryAi"
+          },
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "headline": {
+            "$ref": "#/components/schemas/StoryHeadline"
+          },
+          "http": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoryHttp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/StoryLog"
+            },
+            "title": "Logs",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "ok",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "raw": {
+            "$ref": "#/components/schemas/StoryRaw"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StoryStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "total_ms": {
+            "title": "Total Ms",
+            "type": "number"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trace_id",
+          "app",
+          "env",
+          "started_at",
+          "total_ms",
+          "outcome",
+          "http",
+          "headline",
+          "ai",
+          "steps",
+          "logs",
+          "raw"
+        ],
+        "title": "RequestStory",
+        "type": "object"
+      },
+      "RequestsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RequestRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "RequestsResponse",
+        "type": "object"
+      },
       "SetupStatus": {
         "additionalProperties": false,
         "properties": {
@@ -662,6 +850,216 @@
           "usual_slow_ms"
         ],
         "title": "Speed",
+        "type": "object"
+      },
+      "StoryAi": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calls",
+          "input_tokens",
+          "output_tokens",
+          "cost_usd"
+        ],
+        "title": "StoryAi",
+        "type": "object"
+      },
+      "StoryHeadline": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_ms": {
+            "title": "Ai Ms",
+            "type": "number"
+          },
+          "ai_share": {
+            "title": "Ai Share",
+            "type": "number"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          }
+        },
+        "required": [
+          "ai_ms",
+          "ai_share",
+          "model",
+          "provider"
+        ],
+        "title": "StoryHeadline",
+        "type": "object"
+      },
+      "StoryHttp": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "method",
+          "route",
+          "status"
+        ],
+        "title": "StoryHttp",
+        "type": "object"
+      },
+      "StoryLog": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "offset_ms": {
+            "title": "Offset Ms",
+            "type": "number"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ts",
+          "offset_ms",
+          "level",
+          "message"
+        ],
+        "title": "StoryLog",
+        "type": "object"
+      },
+      "StoryRaw": {
+        "additionalProperties": false,
+        "properties": {
+          "spans": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Spans",
+            "type": "array"
+          }
+        },
+        "required": [
+          "spans"
+        ],
+        "title": "StoryRaw",
+        "type": "object"
+      },
+      "StoryStep": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "offset_ms": {
+            "title": "Offset Ms",
+            "type": "number"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "span_id": {
+            "title": "Span Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "span_id",
+          "parent_id",
+          "offset_ms",
+          "duration_ms",
+          "kind",
+          "label",
+          "detail",
+          "status"
+        ],
+        "title": "StoryStep",
         "type": "object"
       },
       "Summary": {
@@ -992,6 +1390,140 @@
         "summary": "Snooze Insight"
       }
     },
+    "/api/v1/apps/{app}/requests": {
+      "get": {
+        "description": "Failed (newest first), slowest, or recent requests in the range, optionally for one route.",
+        "operationId": "app_requests_api_v1_apps__app__requests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          },
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d"
+              ],
+              "title": "Range",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tab",
+            "required": false,
+            "schema": {
+              "default": "failed",
+              "enum": [
+                "failed",
+                "slowest",
+                "recent"
+              ],
+              "title": "Tab",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "route",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{1,9}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "App Requests"
+      }
+    },
     "/api/v1/apps/{app}/summary": {
       "get": {
         "operationId": "app_summary_api_v1_apps__app__summary_get",
@@ -1062,6 +1594,46 @@
           }
         },
         "summary": "App Summary"
+      }
+    },
+    "/api/v1/requests/{trace_id}": {
+      "get": {
+        "description": "Everything that happened in one request: steps, AI use, logs and the raw spans.",
+        "operationId": "request_story_api_v1_requests__trace_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trace_id",
+            "required": true,
+            "schema": {
+              "title": "Trace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Request Story"
       }
     },
     "/api/v1/setup/status": {

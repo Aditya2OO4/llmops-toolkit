@@ -1,5 +1,6 @@
 .details {
-  max-width: var(--prose);
+  min-width: 0;
+  max-width: min(var(--prose), 100%);
 }
 
 .summary {

@@ -51,9 +51,15 @@ def _history() -> None:
 
 
 class DemoApp:
+    """The real demo app as a process, sending to the stack under its own environment."""
+
+    def __init__(self, env: str = ENV, **extra: str) -> None:
+        self.env, self.extra = env, extra
+
     def __enter__(self) -> httpx.Client:
         port = _free_port()
-        env = {**os.environ, "LLMOPS_URL": SERVER, "LLMOPS_API_KEY": API_KEY, "LLMOPS_ENV": ENV}
+        env = {**os.environ, "LLMOPS_URL": SERVER, "LLMOPS_API_KEY": API_KEY}
+        env |= {"LLMOPS_ENV": self.env, **self.extra}
         cmd = [sys.executable, "-m", "uvicorn", "examples.demo_app.app:app", "--port", str(port)]
         self.proc = subprocess.Popen(
             cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL

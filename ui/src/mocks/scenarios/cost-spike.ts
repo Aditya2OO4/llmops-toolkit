@@ -1,4 +1,5 @@
 import { appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
+import { KINDS, traffic } from "./requests";
 
 export function costSpike(now: number): Scenario {
   const app = "job-hunter";
@@ -39,6 +40,11 @@ export function costSpike(now: number): Scenario {
   s.verdict = { level: "attention", top_insight_id: spend.id, silent_minutes: null };
   s.insights = [spend];
   s.vitals.ai_spend = { cost_usd: 3.38, per_request_usd: 0.0026, usual_cost_usd: 1.4, calls: 2610 };
+  const t = traffic(now, app, env, 31, [
+    { kind: { ...KINDS.apply, ai: { ...KINDS.apply.ai, input: 2240, cost: 0.0011 } }, count: 8, minutesAgo: [1, 60] },
+    { kind: KINDS.search, count: 6, minutesAgo: [2, 120] },
+    { kind: KINDS.jobs, count: 4, minutesAgo: [1, 90] },
+  ]);
   return {
     kind: "data",
     data: {
@@ -46,6 +52,8 @@ export function costSpike(now: number): Scenario {
       setup: setup(now, [app], 50120),
       summaries: { [app]: s },
       insights: { [app]: appInsights([spend, longer]) },
+      requests: { [app]: t.rows },
+      stories: t.stories,
     },
   };
 }

@@ -1,0 +1,153 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  max-width: var(--content);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  max-width: var(--prose);
+}
+
+.headline {
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+  font-weight: var(--fw-strong);
+}
+
+.detail,
+.filter {
+  color: var(--muted);
+}
+
+.link {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.table {
+  width: 100%;
+  margin-top: var(--s3);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: var(--fw-medium);
+  text-align: left;
+}
+
+.table td {
+  padding: var(--s1) var(--s3) var(--s1) 0;
+  border-bottom: var(--hairline) solid var(--line);
+  vertical-align: middle;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.table .num {
+  text-align: right;
+}
+
+.when,
+.cost {
+  color: var(--muted);
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
+}
+
+.result {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--muted);
+}
+
+.bad {
+  color: var(--bad);
+  font-weight: var(--fw-medium);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-small);
+  height: var(--icon-small);
+}
+
+.more {
+  align-self: flex-start;
+  min-height: var(--tap);
+  margin-top: var(--s4);
+  padding: 0 var(--s5);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.more:hover {
+  background: var(--hover);
+}
+
+/* Phones: each row becomes two lines - the request, then when / took / result / cost. */
+@media (max-width: 639.98px) {
+  .table thead {
+    position: absolute;
+    width: var(--hairline);
+    height: var(--hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    gap: 0 var(--s3);
+    padding: var(--s2) 0;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .what {
+    grid-column: 1 / -1;
+    order: -1; /* the request first, then when / took / result / cost on one line */
+  }
+
+  .table .num {
+    text-align: left;
+  }
+
+  .cost {
+    justify-self: end;
+  }
+}

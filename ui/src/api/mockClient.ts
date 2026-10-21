@@ -96,4 +96,19 @@ export const mockApi: Api = {
     snoozed.set(id, Date.now() / 1000 + DAY_S);
     return withSnooze(found);
   },
+  requests: async (app, { range, tab, route, limit }) => {
+    const since = Date.now() / 1000 - RANGE_S[range];
+    let rows = (data().requests[app] ?? []).filter((r) => r.ts >= since && (!route || r.route === route));
+    if (tab === "failed") rows = rows.filter((r) => r.outcome === "failed");
+    // Same order as the server: slowest first, otherwise newest first.
+    if (tab === "slowest") rows = [...rows].sort((a, b) => b.duration_ms - a.duration_ms);
+    return { items: rows.slice(0, limit), next_cursor: rows.length > limit ? String(limit) : null, total: rows.length };
+  },
+  story: async (traceId) => {
+    const found = data().stories[traceId];
+    if (!found) throw new ApiError("http", "There is no request with this id. Stories are kept for 7 days.", 404, "not_found");
+    return found;
+  },
 };
+
+const RANGE_S = { "1h": 3600, "6h": 6 * 3600, "24h": DAY_S, "7d": 7 * DAY_S } as const;

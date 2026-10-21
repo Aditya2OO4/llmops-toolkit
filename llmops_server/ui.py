@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 import time
 from pathlib import Path
 from typing import Any
@@ -17,14 +16,12 @@ import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from sqlalchemy import select
 
-from llmops_server.models import LlmCall, Span
+from llmops_server.trace_data import TRACE_RE, load_trace
 from llmops_server.ui_view import attach_logs, epoch, summary, waterfall
 
 log = logging.getLogger("llmops_server")
 router = APIRouter()
-_TRACE_RE = re.compile(r"^[0-9a-f]{32}$")
 _LOG_WINDOW_S = 300  # search Loki this far around the trace's spans
 _env = Environment(
     loader=FileSystemLoader(Path(__file__).parent / "templates"),
@@ -85,22 +82,13 @@ def _page(template: str, status: int, **ctx: Any) -> HTMLResponse:
 @router.get("/ui/traces/{trace_id}", response_class=HTMLResponse)
 def trace_page(trace_id: str, request: Request) -> HTMLResponse:
     trace_id = trace_id.strip().lower()
-    if not _TRACE_RE.match(trace_id):
+    if not TRACE_RE.match(trace_id):
         return _page(
             "not_found.html", 400, trace_id=trace_id, reason="not a 32-character hex trace id"
         )
     state = request.app.state
     with state.engine.connect() as conn:
-        spans = [
-            dict(r._mapping)
-            for r in conn.execute(select(Span.__table__).where(Span.trace_id == trace_id))
-        ]
-        llm_calls = [
-            dict(r._mapping)
-            for r in conn.execute(
-                select(LlmCall.__table__).where(LlmCall.trace_id == trace_id).order_by(LlmCall.ts)
-            )
-        ]
+        spans, llm_calls = load_trace(conn, trace_id)
     if not spans and not llm_calls:
         return _page(
             "not_found.html", 404, trace_id=trace_id, reason="no spans or LLM calls stored"

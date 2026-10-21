@@ -1,4 +1,5 @@
 import { appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
+import { KINDS, KNOWN_TRACE, story, traffic } from "./requests";
 
 export function healthy(now: number): Scenario {
   const main = baseSummary(now, "job-hunter", "production", 11);
@@ -29,6 +30,13 @@ export function healthy(now: number): Scenario {
     how_decided:
       "Failed requests to /apply over the last 15 minutes (3.1%) are at least 2.0% and at least 3 times the usual (0.4%), with 196 requests. Usual is the same hour on the previous 7 days.",
   });
+  const known = story(KNOWN_TRACE, Math.floor(now - 120), "job-hunter", "production", KINDS.apply);
+  const jobs = traffic(now, "job-hunter", "production", 11, [
+    { kind: KINDS.apply, count: 6, minutesAgo: [5, 180] },
+    { kind: KINDS.search, count: 6, minutesAgo: [3, 200] },
+    { kind: KINDS.jobs, count: 8, minutesAgo: [1, 240] },
+  ], [known]);
+  const research = traffic(now, "research-agent", "production", 12, [{ kind: KINDS.ask, count: 6, minutesAgo: [2, 300] }]);
   return {
     kind: "data",
     data: {
@@ -39,6 +47,8 @@ export function healthy(now: number): Scenario {
       setup: setup(now, ["job-hunter", "research-agent"], 48210),
       summaries: { "job-hunter": main, "research-agent": second },
       insights: { "job-hunter": appInsights([], [fixed]), "research-agent": appInsights([]) },
+      requests: { "job-hunter": jobs.rows, "research-agent": research.rows },
+      stories: { ...jobs.stories, ...research.stories },
     },
   };
 }

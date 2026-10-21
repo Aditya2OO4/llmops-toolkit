@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: U3 in progress (owner said go 2026-10-21). Only the owner's "go" starts a phase.
+Current phase: U4 in progress (owner said go 2026-10-21). Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -24,8 +24,8 @@ Current phase: U3 in progress (owner said go 2026-10-21). Only the owner's "go" 
 | - | U0 UI foundations | done | CI green on 8d120e1 (ci: unit, stack, cli, prod; ui: ui, ui-e2e, pages); owner approved 2026-10-20 |
 | - | U1 Setup and first run | done | CI green on e8e907c (ui, ui-e2e, ui-live, pages); owner approved 2026-10-20 |
 | - | U2 Overview | done | CI green on 2a35975 (ci + ui workflows); owner approved 2026-10-21 |
-| - | U3 Needs attention (insights engine) | in progress | CI green on bf19a9d (ci + ui workflows); awaiting owner approval / go for U4 |
-| - | U4 Requests and request story | todo | |
+| - | U3 Needs attention (insights engine) | done | CI green on bf19a9d (ci + ui workflows); owner approved 2026-10-21 |
+| - | U4 Requests and request story | in progress | see sub-steps below |
 | - | U5 AI usage | todo | |
 | - | U6 Quality and changes | todo | |
 | - | U7 Polish and simplify the default stack | todo | |
@@ -33,6 +33,13 @@ Current phase: U3 in progress (owner said go 2026-10-21). Only the owner's "go" 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
+
+## U4 sub-steps
+- [x] server: shared trace loader (`trace_data.py`, also used by /ui/traces), `GET /apps/{app}/requests` (failed/slowest/recent, route, range), `GET /requests/{trace_id}` (story)
+- [x] UI: Requests (tabs, table, route filter, show more, empty states), Request story (headline, AI share, steps with bars, inline logs, tokens and cost, Details with raw spans), mock fixtures with rows + stories
+- [x] tests: pytest (story, list, validation), vitest, mock e2e (known story, logs, keyboard path, axe), live e2e (seeded story), stack check `ci_ui4` (verified locally on the Docker stack)
+- [x] UI review rounds (docs/ui-review/U4.md)
+- [ ] CI green on the final U4 commit + owner approval
 
 ## U3 sub-steps
 - [x] server: `insights` table (migration 0003), rules from INSIGHTS.md in `llmops_server/insights/` (insights.yaml thresholds), evaluator thread (60 s), store (upsert by fingerprint, auto-resolve after 10 quiet min, snooze 24 h + re-appear on escalation)
@@ -42,7 +49,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] stack check `ci_ui3`: failures through the demo app -> ERR-001 within 2 min -> recovery -> auto-resolved (verified locally on SQLite; CI runs it on Postgres)
 - [x] UI review rounds (docs/ui-review/U3.md)
 - [x] CI green on bf19a9d (2026-10-21)
-- [ ] owner approval
+- [x] owner approval (2026-10-21)
 
 ## U2 sub-steps
 - [x] Overview: verdict, Pulse (60 ticks, dots for failing, gaps for silence, text summary, Slow/Failing key), four vitals with comparisons
@@ -83,14 +90,14 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 ## File map (read this instead of exploring; update it when files move)
 - Server: `llmops_server/` - `main.py` (startup: migrate, backfill, retention + insights threads), `config.py` (LLMOPS_* settings),
   `db.py` (writer), `rollups.py` + `models_ui.py` (rollup/logs/insights tables), `migrations/versions/000N_*.py`.
-- UI read API: `llmops_server/api_ui/` - `router.py` (endpoints), `models.py` (frozen Pydantic shapes), `summary.py` (Overview), `queries.py`.
+- UI read API: `llmops_server/api_ui/` - `router.py` (endpoints), `models.py` (frozen Pydantic shapes), `summary.py` (Overview), `requests.py` (Requests + story), `queries.py`; `llmops_server/trace_data.py` (one trace, shared with /ui/traces).
 - Insights engine: `llmops_server/insights/` - `insights.yaml` (thresholds), `rules/{requests,ai,quality,apps}.py`, `templates.py` (wording),
   `store.py` (upsert/resolve/snooze), `evaluator.py` (thread).
 - Contracts: `docs/UI_API.md`, `docs/INSIGHTS.md`, `docs/EVENT_CONTRACT.md`; OpenAPI `docs/ui-api/openapi.json` (`python scripts/export_ui_openapi.py`, then `cd ui && npm run gen:api`).
-- UI: `ui/src/` - `routes.tsx`, `screens/` (Overview, Attention, Setup), `components/`, `copy/en.ts` (all strings), `api/` (client, mockClient, hooks),
+- UI: `ui/src/` - `routes.tsx`, `screens/` (Overview, Attention, Requests, RequestStory, Setup), `components/`, `copy/en.ts` (all strings), `api/` (client, mockClient, hooks),
   `mocks/scenarios/*.ts` (fixtures = golden examples in `docs/ui-api-examples/`, `npm run gen:examples`).
-- Tests: `tests/test_ui_*.py`, `tests/test_insights_*.py` (+ `insights_helpers.py`); UI `ui/src/**/*.test.tsx`, `ui/e2e/*.spec.ts`.
-- Stack checks: `scripts/ci_stack_check.py` -> `ci_phaseN.py`, `ci_ui0/2/3.py`; CI in `.github/workflows/ci.yml`, `ui.yml`.
+- Tests: `tests/test_ui_*.py`, `tests/test_insights_*.py` (+ `insights_helpers.py`); UI `ui/src/**/*.test.tsx`, `ui/e2e/*.spec.ts`, live `ui/e2e-live/*.spec.ts`.
+- Stack checks: `scripts/ci_stack_check.py` -> `ci_phaseN.py`, `ci_ui0/2/3/4.py`; CI in `.github/workflows/ci.yml`, `ui.yml`.
 - Reviews: `docs/ui-review/U*.md`; decisions `DECISIONS.md` (newest at the end of the log section).
 
 ## Resume notes (checkpoint 2026-10-16, end of session)

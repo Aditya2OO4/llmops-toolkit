@@ -36,6 +36,9 @@ export const httpApi: Api = {
   summary: (app, { env, range }) => get(`${appPath(app)}/summary`, { env, range }),
   insights: (app, { env, status }) => get(`${appPath(app)}/insights`, { env, status, limit: "100" }),
   snooze: (app, id) => call("POST", `${appPath(app)}/insights/${encodeURIComponent(id)}/snooze`),
+  requests: (app, { env, range, tab, route, limit }) =>
+    get(`${appPath(app)}/requests`, { env, range, tab, route, limit: String(limit) }),
+  story: (traceId) => get(`/requests/${encodeURIComponent(traceId)}`),
 };
 
 /** Where the UI expects the server, for error messages. */

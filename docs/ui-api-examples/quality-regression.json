@@ -524,5 +524,2343 @@
       ],
       "resolved": []
     }
+  },
+  "requests": {
+    "job-hunter": [
+      {
+        "trace_id": "00000029000000097a72d4960004f450",
+        "ts": 1760000302,
+        "method": "GET",
+        "route": "/search",
+        "status": 200,
+        "duration_ms": 1474,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0002
+      },
+      {
+        "trace_id": "000000290000000f43aa498c0004f456",
+        "ts": 1759999815,
+        "method": "GET",
+        "route": "/jobs",
+        "status": 200,
+        "duration_ms": 104,
+        "outcome": "ok",
+        "ai_calls": 0,
+        "ai_cost_usd": null
+      },
+      {
+        "trace_id": "00000029000000018243d4d90004f448",
+        "ts": 1759999397,
+        "method": "POST",
+        "route": "/apply",
+        "status": 200,
+        "duration_ms": 2529,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0004
+      },
+      {
+        "trace_id": "000000290000000ad9d3c6c40004f451",
+        "ts": 1759999255,
+        "method": "GET",
+        "route": "/search",
+        "status": 200,
+        "duration_ms": 1395,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0002
+      },
+      {
+        "trace_id": "0000002900000002da1abf560004f449",
+        "ts": 1759998470,
+        "method": "POST",
+        "route": "/apply",
+        "status": 200,
+        "duration_ms": 2392,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0004
+      },
+      {
+        "trace_id": "00000029000000103b7041360004f457",
+        "ts": 1759998252,
+        "method": "GET",
+        "route": "/jobs",
+        "status": 200,
+        "duration_ms": 73,
+        "outcome": "ok",
+        "ai_calls": 0,
+        "ai_cost_usd": null
+      },
+      {
+        "trace_id": "000000290000000ba9daa73f0004f452",
+        "ts": 1759998083,
+        "method": "GET",
+        "route": "/search",
+        "status": 200,
+        "duration_ms": 1587,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0002
+      },
+      {
+        "trace_id": "00000029000000110046cdd60004f458",
+        "ts": 1759997557,
+        "method": "GET",
+        "route": "/jobs",
+        "status": 200,
+        "duration_ms": 89,
+        "outcome": "ok",
+        "ai_calls": 0,
+        "ai_cost_usd": null
+      },
+      {
+        "trace_id": "00000029000000037176470c0004f44a",
+        "ts": 1759996627,
+        "method": "POST",
+        "route": "/apply",
+        "status": 200,
+        "duration_ms": 1975,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0004
+      },
+      {
+        "trace_id": "000000290000000cc1bf6faf0004f453",
+        "ts": 1759996352,
+        "method": "GET",
+        "route": "/search",
+        "status": 200,
+        "duration_ms": 1419,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0002
+      },
+      {
+        "trace_id": "00000029000000129013271d0004f459",
+        "ts": 1759996290,
+        "method": "GET",
+        "route": "/jobs",
+        "status": 200,
+        "duration_ms": 77,
+        "outcome": "ok",
+        "ai_calls": 0,
+        "ai_cost_usd": null
+      },
+      {
+        "trace_id": "0000002900000004d4e5d7be0004f44b",
+        "ts": 1759995560,
+        "method": "POST",
+        "route": "/apply",
+        "status": 200,
+        "duration_ms": 2238,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0004
+      },
+      {
+        "trace_id": "000000290000000d752a1a4b0004f454",
+        "ts": 1759994912,
+        "method": "GET",
+        "route": "/search",
+        "status": 200,
+        "duration_ms": 1635,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0002
+      },
+      {
+        "trace_id": "0000002900000005f4e8a0140004f44c",
+        "ts": 1759994711,
+        "method": "POST",
+        "route": "/apply",
+        "status": 200,
+        "duration_ms": 2310,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0004
+      },
+      {
+        "trace_id": "000000290000000e310d28630004f455",
+        "ts": 1759994368,
+        "method": "GET",
+        "route": "/search",
+        "status": 200,
+        "duration_ms": 1739,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0002
+      },
+      {
+        "trace_id": "0000002900000006434d6d580004f44d",
+        "ts": 1759993542,
+        "method": "POST",
+        "route": "/apply",
+        "status": 200,
+        "duration_ms": 2605,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0004
+      },
+      {
+        "trace_id": "00000029000000074f56181c0004f44e",
+        "ts": 1759991398,
+        "method": "POST",
+        "route": "/apply",
+        "status": 200,
+        "duration_ms": 2175,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0004
+      },
+      {
+        "trace_id": "0000002900000008376362440004f44f",
+        "ts": 1759990416,
+        "method": "POST",
+        "route": "/apply",
+        "status": 200,
+        "duration_ms": 2285,
+        "outcome": "ok",
+        "ai_calls": 1,
+        "ai_cost_usd": 0.0004
+      }
+    ]
+  },
+  "stories": {
+    "00000029000000097a72d4960004f450": {
+      "trace_id": "00000029000000097a72d4960004f450",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1760000302,
+      "total_ms": 1474,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/search",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 1106,
+        "ai_share": 0.7503,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 420,
+        "output_tokens": 90,
+        "cost_usd": 0.0002
+      },
+      "steps": [
+        {
+          "span_id": "7a72d4960004f450",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 1474,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /search",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f451",
+          "parent_id": "7a72d4960004f450",
+          "offset_ms": 100,
+          "duration_ms": 40,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f452",
+          "parent_id": "7a72d4960004f450",
+          "offset_ms": 200,
+          "duration_ms": 1106,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "00000029000000097a72d4960004f450",
+            "span_id": "7a72d4960004f450",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /search",
+            "kind": "http_server",
+            "start_ts": 1760000302,
+            "duration_ms": 1474,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/search",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "00000029000000097a72d4960004f450",
+            "span_id": "000000000004f451",
+            "parent_id": "7a72d4960004f450",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1760000302.1,
+            "duration_ms": 40,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "00000029000000097a72d4960004f450",
+            "span_id": "000000000004f452",
+            "parent_id": "7a72d4960004f450",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+            "kind": "llm",
+            "start_ts": 1760000302.2,
+            "duration_ms": 1106,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "000000290000000f43aa498c0004f456": {
+      "trace_id": "000000290000000f43aa498c0004f456",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759999815,
+      "total_ms": 104,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/jobs",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 0,
+        "ai_share": 0,
+        "model": null,
+        "provider": null
+      },
+      "ai": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0
+      },
+      "steps": [
+        {
+          "span_id": "43aa498c0004f456",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 104,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f457",
+          "parent_id": "43aa498c0004f456",
+          "offset_ms": 100,
+          "duration_ms": 25,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "000000290000000f43aa498c0004f456",
+            "span_id": "43aa498c0004f456",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /jobs",
+            "kind": "http_server",
+            "start_ts": 1759999815,
+            "duration_ms": 104,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/jobs",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "000000290000000f43aa498c0004f456",
+            "span_id": "000000000004f457",
+            "parent_id": "43aa498c0004f456",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1759999815.1,
+            "duration_ms": 25,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "00000029000000018243d4d90004f448": {
+      "trace_id": "00000029000000018243d4d90004f448",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759999397,
+      "total_ms": 2529,
+      "outcome": "ok",
+      "http": {
+        "method": "POST",
+        "route": "/apply",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 2213,
+        "ai_share": 0.875,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 812,
+        "output_tokens": 240,
+        "cost_usd": 0.0004
+      },
+      "steps": [
+        {
+          "span_id": "8243d4d90004f448",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 2529,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "POST /apply",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f449",
+          "parent_id": "8243d4d90004f448",
+          "offset_ms": 100,
+          "duration_ms": 30,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT resumes",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44a",
+          "parent_id": "8243d4d90004f448",
+          "offset_ms": 200,
+          "duration_ms": 2213,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44b",
+          "parent_id": "8243d4d90004f448",
+          "offset_ms": 2413,
+          "duration_ms": 20,
+          "kind": "task",
+          "label": "Ran a background job",
+          "detail": "score_resume",
+          "status": "ok"
+        }
+      ],
+      "logs": [
+        {
+          "ts": 1759999397.0526881,
+          "offset_ms": 53,
+          "level": "INFO",
+          "message": "scoring resume"
+        },
+        {
+          "ts": 1759999398.1380658,
+          "offset_ms": 1138,
+          "level": "INFO",
+          "message": "asked the model to score the resume"
+        },
+        {
+          "ts": 1759999399.476347,
+          "offset_ms": 2476,
+          "level": "INFO",
+          "message": "score saved"
+        }
+      ],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "00000029000000018243d4d90004f448",
+            "span_id": "8243d4d90004f448",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "POST /apply",
+            "kind": "http_server",
+            "start_ts": 1759999397,
+            "duration_ms": 2529,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/apply",
+              "http.method": "POST",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "00000029000000018243d4d90004f448",
+            "span_id": "000000000004f449",
+            "parent_id": "8243d4d90004f448",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT resumes",
+            "kind": "db",
+            "start_ts": 1759999397.1,
+            "duration_ms": 30,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "00000029000000018243d4d90004f448",
+            "span_id": "000000000004f44a",
+            "parent_id": "8243d4d90004f448",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+            "kind": "llm",
+            "start_ts": 1759999397.2,
+            "duration_ms": 2213,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "00000029000000018243d4d90004f448",
+            "span_id": "000000000004f44b",
+            "parent_id": "8243d4d90004f448",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "score_resume",
+            "kind": "task",
+            "start_ts": 1759999399.413,
+            "duration_ms": 20,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "000000290000000ad9d3c6c40004f451": {
+      "trace_id": "000000290000000ad9d3c6c40004f451",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759999255,
+      "total_ms": 1395,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/search",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 1046,
+        "ai_share": 0.7498,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 420,
+        "output_tokens": 90,
+        "cost_usd": 0.0002
+      },
+      "steps": [
+        {
+          "span_id": "d9d3c6c40004f451",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 1395,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /search",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f452",
+          "parent_id": "d9d3c6c40004f451",
+          "offset_ms": 100,
+          "duration_ms": 40,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f453",
+          "parent_id": "d9d3c6c40004f451",
+          "offset_ms": 200,
+          "duration_ms": 1046,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "000000290000000ad9d3c6c40004f451",
+            "span_id": "d9d3c6c40004f451",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /search",
+            "kind": "http_server",
+            "start_ts": 1759999255,
+            "duration_ms": 1395,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/search",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "000000290000000ad9d3c6c40004f451",
+            "span_id": "000000000004f452",
+            "parent_id": "d9d3c6c40004f451",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1759999255.1,
+            "duration_ms": 40,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "000000290000000ad9d3c6c40004f451",
+            "span_id": "000000000004f453",
+            "parent_id": "d9d3c6c40004f451",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+            "kind": "llm",
+            "start_ts": 1759999255.2,
+            "duration_ms": 1046,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "0000002900000002da1abf560004f449": {
+      "trace_id": "0000002900000002da1abf560004f449",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759998470,
+      "total_ms": 2392,
+      "outcome": "ok",
+      "http": {
+        "method": "POST",
+        "route": "/apply",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 2093,
+        "ai_share": 0.875,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 812,
+        "output_tokens": 240,
+        "cost_usd": 0.0004
+      },
+      "steps": [
+        {
+          "span_id": "da1abf560004f449",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 2392,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "POST /apply",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44a",
+          "parent_id": "da1abf560004f449",
+          "offset_ms": 100,
+          "duration_ms": 30,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT resumes",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44b",
+          "parent_id": "da1abf560004f449",
+          "offset_ms": 200,
+          "duration_ms": 2093,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44c",
+          "parent_id": "da1abf560004f449",
+          "offset_ms": 2293,
+          "duration_ms": 20,
+          "kind": "task",
+          "label": "Ran a background job",
+          "detail": "score_resume",
+          "status": "ok"
+        }
+      ],
+      "logs": [
+        {
+          "ts": 1759998470.0498378,
+          "offset_ms": 50,
+          "level": "INFO",
+          "message": "scoring resume"
+        },
+        {
+          "ts": 1759998471.076498,
+          "offset_ms": 1076,
+          "level": "INFO",
+          "message": "asked the model to score the resume"
+        },
+        {
+          "ts": 1759998472.34238,
+          "offset_ms": 2342,
+          "level": "INFO",
+          "message": "score saved"
+        }
+      ],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "0000002900000002da1abf560004f449",
+            "span_id": "da1abf560004f449",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "POST /apply",
+            "kind": "http_server",
+            "start_ts": 1759998470,
+            "duration_ms": 2392,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/apply",
+              "http.method": "POST",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "0000002900000002da1abf560004f449",
+            "span_id": "000000000004f44a",
+            "parent_id": "da1abf560004f449",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT resumes",
+            "kind": "db",
+            "start_ts": 1759998470.1,
+            "duration_ms": 30,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000002da1abf560004f449",
+            "span_id": "000000000004f44b",
+            "parent_id": "da1abf560004f449",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+            "kind": "llm",
+            "start_ts": 1759998470.2,
+            "duration_ms": 2093,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000002da1abf560004f449",
+            "span_id": "000000000004f44c",
+            "parent_id": "da1abf560004f449",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "score_resume",
+            "kind": "task",
+            "start_ts": 1759998472.293,
+            "duration_ms": 20,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "00000029000000103b7041360004f457": {
+      "trace_id": "00000029000000103b7041360004f457",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759998252,
+      "total_ms": 73,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/jobs",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 0,
+        "ai_share": 0,
+        "model": null,
+        "provider": null
+      },
+      "ai": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0
+      },
+      "steps": [
+        {
+          "span_id": "3b7041360004f457",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 73,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f458",
+          "parent_id": "3b7041360004f457",
+          "offset_ms": 100,
+          "duration_ms": 25,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "00000029000000103b7041360004f457",
+            "span_id": "3b7041360004f457",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /jobs",
+            "kind": "http_server",
+            "start_ts": 1759998252,
+            "duration_ms": 73,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/jobs",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "00000029000000103b7041360004f457",
+            "span_id": "000000000004f458",
+            "parent_id": "3b7041360004f457",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1759998252.1,
+            "duration_ms": 25,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "000000290000000ba9daa73f0004f452": {
+      "trace_id": "000000290000000ba9daa73f0004f452",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759998083,
+      "total_ms": 1587,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/search",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 1190,
+        "ai_share": 0.7498,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 420,
+        "output_tokens": 90,
+        "cost_usd": 0.0002
+      },
+      "steps": [
+        {
+          "span_id": "a9daa73f0004f452",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 1587,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /search",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f453",
+          "parent_id": "a9daa73f0004f452",
+          "offset_ms": 100,
+          "duration_ms": 40,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f454",
+          "parent_id": "a9daa73f0004f452",
+          "offset_ms": 200,
+          "duration_ms": 1190,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "000000290000000ba9daa73f0004f452",
+            "span_id": "a9daa73f0004f452",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /search",
+            "kind": "http_server",
+            "start_ts": 1759998083,
+            "duration_ms": 1587,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/search",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "000000290000000ba9daa73f0004f452",
+            "span_id": "000000000004f453",
+            "parent_id": "a9daa73f0004f452",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1759998083.1,
+            "duration_ms": 40,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "000000290000000ba9daa73f0004f452",
+            "span_id": "000000000004f454",
+            "parent_id": "a9daa73f0004f452",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+            "kind": "llm",
+            "start_ts": 1759998083.2,
+            "duration_ms": 1190,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "00000029000000110046cdd60004f458": {
+      "trace_id": "00000029000000110046cdd60004f458",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759997557,
+      "total_ms": 89,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/jobs",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 0,
+        "ai_share": 0,
+        "model": null,
+        "provider": null
+      },
+      "ai": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0
+      },
+      "steps": [
+        {
+          "span_id": "0046cdd60004f458",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 89,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f459",
+          "parent_id": "0046cdd60004f458",
+          "offset_ms": 100,
+          "duration_ms": 25,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "00000029000000110046cdd60004f458",
+            "span_id": "0046cdd60004f458",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /jobs",
+            "kind": "http_server",
+            "start_ts": 1759997557,
+            "duration_ms": 89,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/jobs",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "00000029000000110046cdd60004f458",
+            "span_id": "000000000004f459",
+            "parent_id": "0046cdd60004f458",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1759997557.1,
+            "duration_ms": 25,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "00000029000000037176470c0004f44a": {
+      "trace_id": "00000029000000037176470c0004f44a",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759996627,
+      "total_ms": 1975,
+      "outcome": "ok",
+      "http": {
+        "method": "POST",
+        "route": "/apply",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 1728,
+        "ai_share": 0.8749,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 812,
+        "output_tokens": 240,
+        "cost_usd": 0.0004
+      },
+      "steps": [
+        {
+          "span_id": "7176470c0004f44a",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 1975,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "POST /apply",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44b",
+          "parent_id": "7176470c0004f44a",
+          "offset_ms": 100,
+          "duration_ms": 30,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT resumes",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44c",
+          "parent_id": "7176470c0004f44a",
+          "offset_ms": 200,
+          "duration_ms": 1728,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44d",
+          "parent_id": "7176470c0004f44a",
+          "offset_ms": 1928,
+          "duration_ms": 20,
+          "kind": "task",
+          "label": "Ran a background job",
+          "detail": "score_resume",
+          "status": "ok"
+        }
+      ],
+      "logs": [
+        {
+          "ts": 1759996627.0411518,
+          "offset_ms": 41,
+          "level": "INFO",
+          "message": "scoring resume"
+        },
+        {
+          "ts": 1759996627.8888783,
+          "offset_ms": 889,
+          "level": "INFO",
+          "message": "asked the model to score the resume"
+        },
+        {
+          "ts": 1759996628.9341335,
+          "offset_ms": 1934,
+          "level": "INFO",
+          "message": "score saved"
+        }
+      ],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "00000029000000037176470c0004f44a",
+            "span_id": "7176470c0004f44a",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "POST /apply",
+            "kind": "http_server",
+            "start_ts": 1759996627,
+            "duration_ms": 1975,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/apply",
+              "http.method": "POST",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "00000029000000037176470c0004f44a",
+            "span_id": "000000000004f44b",
+            "parent_id": "7176470c0004f44a",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT resumes",
+            "kind": "db",
+            "start_ts": 1759996627.1,
+            "duration_ms": 30,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "00000029000000037176470c0004f44a",
+            "span_id": "000000000004f44c",
+            "parent_id": "7176470c0004f44a",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+            "kind": "llm",
+            "start_ts": 1759996627.2,
+            "duration_ms": 1728,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "00000029000000037176470c0004f44a",
+            "span_id": "000000000004f44d",
+            "parent_id": "7176470c0004f44a",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "score_resume",
+            "kind": "task",
+            "start_ts": 1759996628.928,
+            "duration_ms": 20,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "000000290000000cc1bf6faf0004f453": {
+      "trace_id": "000000290000000cc1bf6faf0004f453",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759996352,
+      "total_ms": 1419,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/search",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 1064,
+        "ai_share": 0.7498,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 420,
+        "output_tokens": 90,
+        "cost_usd": 0.0002
+      },
+      "steps": [
+        {
+          "span_id": "c1bf6faf0004f453",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 1419,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /search",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f454",
+          "parent_id": "c1bf6faf0004f453",
+          "offset_ms": 100,
+          "duration_ms": 40,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f455",
+          "parent_id": "c1bf6faf0004f453",
+          "offset_ms": 200,
+          "duration_ms": 1064,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "000000290000000cc1bf6faf0004f453",
+            "span_id": "c1bf6faf0004f453",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /search",
+            "kind": "http_server",
+            "start_ts": 1759996352,
+            "duration_ms": 1419,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/search",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "000000290000000cc1bf6faf0004f453",
+            "span_id": "000000000004f454",
+            "parent_id": "c1bf6faf0004f453",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1759996352.1,
+            "duration_ms": 40,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "000000290000000cc1bf6faf0004f453",
+            "span_id": "000000000004f455",
+            "parent_id": "c1bf6faf0004f453",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+            "kind": "llm",
+            "start_ts": 1759996352.2,
+            "duration_ms": 1064,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "00000029000000129013271d0004f459": {
+      "trace_id": "00000029000000129013271d0004f459",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759996290,
+      "total_ms": 77,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/jobs",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 0,
+        "ai_share": 0,
+        "model": null,
+        "provider": null
+      },
+      "ai": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0
+      },
+      "steps": [
+        {
+          "span_id": "9013271d0004f459",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 77,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f45a",
+          "parent_id": "9013271d0004f459",
+          "offset_ms": 100,
+          "duration_ms": 25,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "00000029000000129013271d0004f459",
+            "span_id": "9013271d0004f459",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /jobs",
+            "kind": "http_server",
+            "start_ts": 1759996290,
+            "duration_ms": 77,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/jobs",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "00000029000000129013271d0004f459",
+            "span_id": "000000000004f45a",
+            "parent_id": "9013271d0004f459",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1759996290.1,
+            "duration_ms": 25,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "0000002900000004d4e5d7be0004f44b": {
+      "trace_id": "0000002900000004d4e5d7be0004f44b",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759995560,
+      "total_ms": 2238,
+      "outcome": "ok",
+      "http": {
+        "method": "POST",
+        "route": "/apply",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 1958,
+        "ai_share": 0.8749,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 812,
+        "output_tokens": 240,
+        "cost_usd": 0.0004
+      },
+      "steps": [
+        {
+          "span_id": "d4e5d7be0004f44b",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 2238,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "POST /apply",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44c",
+          "parent_id": "d4e5d7be0004f44b",
+          "offset_ms": 100,
+          "duration_ms": 30,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT resumes",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44d",
+          "parent_id": "d4e5d7be0004f44b",
+          "offset_ms": 200,
+          "duration_ms": 1958,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44e",
+          "parent_id": "d4e5d7be0004f44b",
+          "offset_ms": 2158,
+          "duration_ms": 20,
+          "kind": "task",
+          "label": "Ran a background job",
+          "detail": "score_resume",
+          "status": "ok"
+        }
+      ],
+      "logs": [
+        {
+          "ts": 1759995560.0466158,
+          "offset_ms": 47,
+          "level": "INFO",
+          "message": "scoring resume"
+        },
+        {
+          "ts": 1759995561.0069036,
+          "offset_ms": 1007,
+          "level": "INFO",
+          "message": "asked the model to score the resume"
+        },
+        {
+          "ts": 1759995562.1909478,
+          "offset_ms": 2191,
+          "level": "INFO",
+          "message": "score saved"
+        }
+      ],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "0000002900000004d4e5d7be0004f44b",
+            "span_id": "d4e5d7be0004f44b",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "POST /apply",
+            "kind": "http_server",
+            "start_ts": 1759995560,
+            "duration_ms": 2238,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/apply",
+              "http.method": "POST",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "0000002900000004d4e5d7be0004f44b",
+            "span_id": "000000000004f44c",
+            "parent_id": "d4e5d7be0004f44b",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT resumes",
+            "kind": "db",
+            "start_ts": 1759995560.1,
+            "duration_ms": 30,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000004d4e5d7be0004f44b",
+            "span_id": "000000000004f44d",
+            "parent_id": "d4e5d7be0004f44b",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+            "kind": "llm",
+            "start_ts": 1759995560.2,
+            "duration_ms": 1958,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000004d4e5d7be0004f44b",
+            "span_id": "000000000004f44e",
+            "parent_id": "d4e5d7be0004f44b",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "score_resume",
+            "kind": "task",
+            "start_ts": 1759995562.158,
+            "duration_ms": 20,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "000000290000000d752a1a4b0004f454": {
+      "trace_id": "000000290000000d752a1a4b0004f454",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759994912,
+      "total_ms": 1635,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/search",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 1226,
+        "ai_share": 0.7498,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 420,
+        "output_tokens": 90,
+        "cost_usd": 0.0002
+      },
+      "steps": [
+        {
+          "span_id": "752a1a4b0004f454",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 1635,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /search",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f455",
+          "parent_id": "752a1a4b0004f454",
+          "offset_ms": 100,
+          "duration_ms": 40,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f456",
+          "parent_id": "752a1a4b0004f454",
+          "offset_ms": 200,
+          "duration_ms": 1226,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "000000290000000d752a1a4b0004f454",
+            "span_id": "752a1a4b0004f454",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /search",
+            "kind": "http_server",
+            "start_ts": 1759994912,
+            "duration_ms": 1635,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/search",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "000000290000000d752a1a4b0004f454",
+            "span_id": "000000000004f455",
+            "parent_id": "752a1a4b0004f454",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1759994912.1,
+            "duration_ms": 40,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "000000290000000d752a1a4b0004f454",
+            "span_id": "000000000004f456",
+            "parent_id": "752a1a4b0004f454",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+            "kind": "llm",
+            "start_ts": 1759994912.2,
+            "duration_ms": 1226,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "0000002900000005f4e8a0140004f44c": {
+      "trace_id": "0000002900000005f4e8a0140004f44c",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759994711,
+      "total_ms": 2310,
+      "outcome": "ok",
+      "http": {
+        "method": "POST",
+        "route": "/apply",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 2021,
+        "ai_share": 0.8749,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 812,
+        "output_tokens": 240,
+        "cost_usd": 0.0004
+      },
+      "steps": [
+        {
+          "span_id": "f4e8a0140004f44c",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 2310,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "POST /apply",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44d",
+          "parent_id": "f4e8a0140004f44c",
+          "offset_ms": 100,
+          "duration_ms": 30,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT resumes",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44e",
+          "parent_id": "f4e8a0140004f44c",
+          "offset_ms": 200,
+          "duration_ms": 2021,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44f",
+          "parent_id": "f4e8a0140004f44c",
+          "offset_ms": 2221,
+          "duration_ms": 20,
+          "kind": "task",
+          "label": "Ran a background job",
+          "detail": "score_resume",
+          "status": "ok"
+        }
+      ],
+      "logs": [
+        {
+          "ts": 1759994711.0481267,
+          "offset_ms": 48,
+          "level": "INFO",
+          "message": "scoring resume"
+        },
+        {
+          "ts": 1759994712.0395372,
+          "offset_ms": 1040,
+          "level": "INFO",
+          "message": "asked the model to score the resume"
+        },
+        {
+          "ts": 1759994713.261956,
+          "offset_ms": 2262,
+          "level": "INFO",
+          "message": "score saved"
+        }
+      ],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "0000002900000005f4e8a0140004f44c",
+            "span_id": "f4e8a0140004f44c",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "POST /apply",
+            "kind": "http_server",
+            "start_ts": 1759994711,
+            "duration_ms": 2310,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/apply",
+              "http.method": "POST",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "0000002900000005f4e8a0140004f44c",
+            "span_id": "000000000004f44d",
+            "parent_id": "f4e8a0140004f44c",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT resumes",
+            "kind": "db",
+            "start_ts": 1759994711.1,
+            "duration_ms": 30,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000005f4e8a0140004f44c",
+            "span_id": "000000000004f44e",
+            "parent_id": "f4e8a0140004f44c",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+            "kind": "llm",
+            "start_ts": 1759994711.2,
+            "duration_ms": 2021,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000005f4e8a0140004f44c",
+            "span_id": "000000000004f44f",
+            "parent_id": "f4e8a0140004f44c",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "score_resume",
+            "kind": "task",
+            "start_ts": 1759994713.221,
+            "duration_ms": 20,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "000000290000000e310d28630004f455": {
+      "trace_id": "000000290000000e310d28630004f455",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759994368,
+      "total_ms": 1739,
+      "outcome": "ok",
+      "http": {
+        "method": "GET",
+        "route": "/search",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 1304,
+        "ai_share": 0.7499,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 420,
+        "output_tokens": 90,
+        "cost_usd": 0.0002
+      },
+      "steps": [
+        {
+          "span_id": "310d28630004f455",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 1739,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "GET /search",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f456",
+          "parent_id": "310d28630004f455",
+          "offset_ms": 100,
+          "duration_ms": 40,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT jobs",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f457",
+          "parent_id": "310d28630004f455",
+          "offset_ms": 200,
+          "duration_ms": 1304,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+          "status": "ok"
+        }
+      ],
+      "logs": [],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "000000290000000e310d28630004f455",
+            "span_id": "310d28630004f455",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "GET /search",
+            "kind": "http_server",
+            "start_ts": 1759994368,
+            "duration_ms": 1739,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/search",
+              "http.method": "GET",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "000000290000000e310d28630004f455",
+            "span_id": "000000000004f456",
+            "parent_id": "310d28630004f455",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT jobs",
+            "kind": "db",
+            "start_ts": 1759994368.1,
+            "duration_ms": 40,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "000000290000000e310d28630004f455",
+            "span_id": "000000000004f457",
+            "parent_id": "310d28630004f455",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
+            "kind": "llm",
+            "start_ts": 1759994368.2,
+            "duration_ms": 1304,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "0000002900000006434d6d580004f44d": {
+      "trace_id": "0000002900000006434d6d580004f44d",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759993542,
+      "total_ms": 2605,
+      "outcome": "ok",
+      "http": {
+        "method": "POST",
+        "route": "/apply",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 2279,
+        "ai_share": 0.8749,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 812,
+        "output_tokens": 240,
+        "cost_usd": 0.0004
+      },
+      "steps": [
+        {
+          "span_id": "434d6d580004f44d",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 2605,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "POST /apply",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44e",
+          "parent_id": "434d6d580004f44d",
+          "offset_ms": 100,
+          "duration_ms": 30,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT resumes",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44f",
+          "parent_id": "434d6d580004f44d",
+          "offset_ms": 200,
+          "duration_ms": 2279,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f450",
+          "parent_id": "434d6d580004f44d",
+          "offset_ms": 2479,
+          "duration_ms": 20,
+          "kind": "task",
+          "label": "Ran a background job",
+          "detail": "score_resume",
+          "status": "ok"
+        }
+      ],
+      "logs": [
+        {
+          "ts": 1759993542.0542665,
+          "offset_ms": 54,
+          "level": "INFO",
+          "message": "scoring resume"
+        },
+        {
+          "ts": 1759993543.1721575,
+          "offset_ms": 1172,
+          "level": "INFO",
+          "message": "asked the model to score the resume"
+        },
+        {
+          "ts": 1759993544.5505278,
+          "offset_ms": 2551,
+          "level": "INFO",
+          "message": "score saved"
+        }
+      ],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "0000002900000006434d6d580004f44d",
+            "span_id": "434d6d580004f44d",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "POST /apply",
+            "kind": "http_server",
+            "start_ts": 1759993542,
+            "duration_ms": 2605,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/apply",
+              "http.method": "POST",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "0000002900000006434d6d580004f44d",
+            "span_id": "000000000004f44e",
+            "parent_id": "434d6d580004f44d",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT resumes",
+            "kind": "db",
+            "start_ts": 1759993542.1,
+            "duration_ms": 30,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000006434d6d580004f44d",
+            "span_id": "000000000004f44f",
+            "parent_id": "434d6d580004f44d",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+            "kind": "llm",
+            "start_ts": 1759993542.2,
+            "duration_ms": 2279,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000006434d6d580004f44d",
+            "span_id": "000000000004f450",
+            "parent_id": "434d6d580004f44d",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "score_resume",
+            "kind": "task",
+            "start_ts": 1759993544.479,
+            "duration_ms": 20,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "00000029000000074f56181c0004f44e": {
+      "trace_id": "00000029000000074f56181c0004f44e",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759991398,
+      "total_ms": 2175,
+      "outcome": "ok",
+      "http": {
+        "method": "POST",
+        "route": "/apply",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 1903,
+        "ai_share": 0.8749,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 812,
+        "output_tokens": 240,
+        "cost_usd": 0.0004
+      },
+      "steps": [
+        {
+          "span_id": "4f56181c0004f44e",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 2175,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "POST /apply",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f44f",
+          "parent_id": "4f56181c0004f44e",
+          "offset_ms": 100,
+          "duration_ms": 30,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT resumes",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f450",
+          "parent_id": "4f56181c0004f44e",
+          "offset_ms": 200,
+          "duration_ms": 1903,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f451",
+          "parent_id": "4f56181c0004f44e",
+          "offset_ms": 2103,
+          "duration_ms": 20,
+          "kind": "task",
+          "label": "Ran a background job",
+          "detail": "score_resume",
+          "status": "ok"
+        }
+      ],
+      "logs": [
+        {
+          "ts": 1759991398.0453186,
+          "offset_ms": 45,
+          "level": "INFO",
+          "message": "scoring resume"
+        },
+        {
+          "ts": 1759991398.9788797,
+          "offset_ms": 979,
+          "level": "INFO",
+          "message": "asked the model to score the resume"
+        },
+        {
+          "ts": 1759991400.1299698,
+          "offset_ms": 2130,
+          "level": "INFO",
+          "message": "score saved"
+        }
+      ],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "00000029000000074f56181c0004f44e",
+            "span_id": "4f56181c0004f44e",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "POST /apply",
+            "kind": "http_server",
+            "start_ts": 1759991398,
+            "duration_ms": 2175,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/apply",
+              "http.method": "POST",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "00000029000000074f56181c0004f44e",
+            "span_id": "000000000004f44f",
+            "parent_id": "4f56181c0004f44e",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT resumes",
+            "kind": "db",
+            "start_ts": 1759991398.1,
+            "duration_ms": 30,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "00000029000000074f56181c0004f44e",
+            "span_id": "000000000004f450",
+            "parent_id": "4f56181c0004f44e",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+            "kind": "llm",
+            "start_ts": 1759991398.2,
+            "duration_ms": 1903,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "00000029000000074f56181c0004f44e",
+            "span_id": "000000000004f451",
+            "parent_id": "4f56181c0004f44e",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "score_resume",
+            "kind": "task",
+            "start_ts": 1759991400.103,
+            "duration_ms": 20,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    },
+    "0000002900000008376362440004f44f": {
+      "trace_id": "0000002900000008376362440004f44f",
+      "app": "job-hunter",
+      "env": "production",
+      "started_at": 1759990416,
+      "total_ms": 2285,
+      "outcome": "ok",
+      "http": {
+        "method": "POST",
+        "route": "/apply",
+        "status": 200
+      },
+      "headline": {
+        "ai_ms": 2000,
+        "ai_share": 0.8753,
+        "model": "llama-3.3-70b",
+        "provider": "groq"
+      },
+      "ai": {
+        "calls": 1,
+        "input_tokens": 812,
+        "output_tokens": 240,
+        "cost_usd": 0.0004
+      },
+      "steps": [
+        {
+          "span_id": "376362440004f44f",
+          "parent_id": null,
+          "offset_ms": 0,
+          "duration_ms": 2285,
+          "kind": "http_server",
+          "label": "Your app received the request",
+          "detail": "POST /apply",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f450",
+          "parent_id": "376362440004f44f",
+          "offset_ms": 100,
+          "duration_ms": 30,
+          "kind": "db",
+          "label": "Looked something up in the database",
+          "detail": "SELECT resumes",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f451",
+          "parent_id": "376362440004f44f",
+          "offset_ms": 200,
+          "duration_ms": 2000,
+          "kind": "llm",
+          "label": "Asked the AI model",
+          "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+          "status": "ok"
+        },
+        {
+          "span_id": "000000000004f452",
+          "parent_id": "376362440004f44f",
+          "offset_ms": 2200,
+          "duration_ms": 20,
+          "kind": "task",
+          "label": "Ran a background job",
+          "detail": "score_resume",
+          "status": "ok"
+        }
+      ],
+      "logs": [
+        {
+          "ts": 1759990416.0476131,
+          "offset_ms": 48,
+          "level": "INFO",
+          "message": "scoring resume"
+        },
+        {
+          "ts": 1759990417.0284421,
+          "offset_ms": 1028,
+          "level": "INFO",
+          "message": "asked the model to score the resume"
+        },
+        {
+          "ts": 1759990418.237814,
+          "offset_ms": 2238,
+          "level": "INFO",
+          "message": "score saved"
+        }
+      ],
+      "raw": {
+        "spans": [
+          {
+            "trace_id": "0000002900000008376362440004f44f",
+            "span_id": "376362440004f44f",
+            "parent_id": null,
+            "service": "job-hunter",
+            "env": "production",
+            "name": "POST /apply",
+            "kind": "http_server",
+            "start_ts": 1759990416,
+            "duration_ms": 2285,
+            "status": "ok",
+            "attrs": {
+              "http.route": "/apply",
+              "http.method": "POST",
+              "http.status": 200
+            }
+          },
+          {
+            "trace_id": "0000002900000008376362440004f44f",
+            "span_id": "000000000004f450",
+            "parent_id": "376362440004f44f",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "SELECT resumes",
+            "kind": "db",
+            "start_ts": 1759990416.1,
+            "duration_ms": 30,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000008376362440004f44f",
+            "span_id": "000000000004f451",
+            "parent_id": "376362440004f44f",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
+            "kind": "llm",
+            "start_ts": 1759990416.2,
+            "duration_ms": 2000,
+            "status": "ok",
+            "attrs": {}
+          },
+          {
+            "trace_id": "0000002900000008376362440004f44f",
+            "span_id": "000000000004f452",
+            "parent_id": "376362440004f44f",
+            "service": "job-hunter",
+            "env": "production",
+            "name": "score_resume",
+            "kind": "task",
+            "start_ts": 1759990418.2,
+            "duration_ms": 20,
+            "status": "ok",
+            "attrs": {}
+          }
+        ]
+      }
+    }
   }
 }
