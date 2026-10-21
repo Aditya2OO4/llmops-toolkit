@@ -53,8 +53,8 @@ test("skip link and focus on navigation", async ({ page }) => {
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
   await expect(skip).toBeInViewport();
-  await page.getByRole("link", { name: "AI usage" }).first().click();
-  await expect(page.locator("#main-heading")).toHaveText("Where do my time and money go?");
+  await page.getByRole("link", { name: "Quality" }).first().click(); // still a placeholder with "Open overview"
+  await expect(page.locator("#main-heading")).toHaveText("Did my last change make answers better or worse?");
   await expect(page.locator("#main-heading")).toBeFocused();
   await page.getByRole("link", { name: "Open overview" }).click();
   await expect(page).toHaveURL(/\/apps\/job-hunter$/);

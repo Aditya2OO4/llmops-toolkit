@@ -1,3 +1,4 @@
+import { aiFixture, JOB_HUNTER } from "./ai";
 import { appInsights, appsList, baseSummary, insight, minuteOf, pulse, setup, type Scenario } from "./lib";
 import { KINDS, traffic } from "./requests";
 
@@ -40,6 +41,7 @@ export function silent(now: number): Scenario {
       insights: { [app]: appInsights([quiet]) },
       requests: { [app]: t.rows },
       stories: t.stories,
+      ai: { [app]: aiFixture(now, s, 51, JOB_HUNTER, t) },
     },
   };
 }

@@ -1,3 +1,4 @@
+import { aiFixture, JOB_HUNTER } from "./ai";
 import { appInsights, appsList, baseSummary, insight, pulse, setup, type Scenario } from "./lib";
 import { KINDS, traffic } from "./requests";
 
@@ -76,6 +77,7 @@ export function degraded(now: number): Scenario {
       insights: { [app]: appInsights([failing, slow], [jobs]) },
       requests: { [app]: t.rows },
       stories: t.stories,
+      ai: { [app]: aiFixture(now, s, 21, JOB_HUNTER, t) },
     },
   };
 }

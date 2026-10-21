@@ -12,11 +12,13 @@ from fastapi.testclient import TestClient
 
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.models import (
+    AiUsage,
     AppsResponse,
     ErrorResponse,
     InsightsResponse,
     RequestRow,
     RequestStory,
+    Series,
     SetupStatus,
     Summary,
 )
@@ -185,6 +187,14 @@ def test_golden_examples_match_the_models(path):
             RequestRow.model_validate(row)
             story = RequestStory.model_validate(data["stories"][row["trace_id"]])
             assert story.app == app and story.total_ms == row["duration_ms"]
+    for app, fx in data["ai"].items():
+        ai = AiUsage.model_validate(fx["ai"])
+        assert ai.app == app
+        assert sum(g.cost_usd for g in ai.by_model) == pytest.approx(ai.spend.cost_usd, rel=1e-3)
+        for rng, series in fx["series"].items():
+            s = Series.model_validate(series)
+            if rng == "24h":  # the chart adds up to the spend on screen
+                assert sum(v for _, v in s.points) == pytest.approx(ai.spend.cost_usd, rel=1e-3)
 
 
 def test_every_scenario_has_a_golden_example():

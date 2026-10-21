@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from ".";
-import type { Insight, InsightStatus, Range, RequestTab } from "./models";
+import type { Insight, InsightStatus, Range, RequestTab, SeriesMetric } from "./models";
 
 const LIVE_MS = 5000; // Overview and Needs attention refresh every 5 s (docs/UI_ARCHITECTURE.md)
 
@@ -55,6 +55,28 @@ export function useRequests(
     queryFn: () => api.requests(app as string, query),
     enabled: Boolean(app),
     refetchInterval: LIVE_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useAi(app: string | undefined, env: string | undefined, range: Range) {
+  return useQuery({
+    queryKey: ["ai", app, env, range],
+    queryFn: () => api.ai(app as string, { env, range }),
+    enabled: Boolean(app),
+    refetchInterval: LIVE_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
+const SERIES_MS = 15_000; // the server marks series cacheable for 15 s
+
+export function useSeries(app: string | undefined, env: string | undefined, range: Range, metric: SeriesMetric) {
+  return useQuery({
+    queryKey: ["series", app, env, range, metric],
+    queryFn: () => api.series(app as string, { env, range, metric }),
+    enabled: Boolean(app),
+    refetchInterval: SERIES_MS,
     placeholderData: keepPreviousData,
   });
 }

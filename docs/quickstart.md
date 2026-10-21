@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U4 (Requests and request story).
+Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U5 (AI usage).
 
 Built on Prometheus (metrics), Loki (logs), PostgreSQL (traces, LLM calls, evals) and Grafana (UI).
 
@@ -322,3 +322,10 @@ route. Each row opens `/requests/<id>`, the request story: how long it took and 
 the AI model, every step in plain words with a bar for its share of the time, the request's log lines at
 the moment they were written, tokens and cost, and "Details" with the raw spans. Stories are kept for
 7 days (`LLMOPS_RETENTION_SPANS_DAYS`). The older page at `/ui/traces/<id>` still works.
+
+### AI usage (phase U5)
+`/apps/<app>/ai` answers "Where do my time and money go?": what you spent on AI in the chosen range
+and how that compares with usual, spend over time (shaded: the usual range at this time of day; a
+dashed line where a new prompt version started), ranked bars by model and by prompt version (calls,
+typical speed, failures) and the five most expensive requests, each opening its story. Numbers come
+from what `lo.track_llm` records; prices are in `llmops_toolkit/data/prices.json`.

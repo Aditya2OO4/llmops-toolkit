@@ -66,6 +66,33 @@ def _pulse(minutes: dict[int, dict], end_minute: int, usual_slow: float | None) 
     return Pulse(minutes=out, summary=PulseSummary(**counts))
 
 
+def spend(
+    cur: dict, usual: dict | None, window: tuple[float, float] | None, length: float
+) -> AiSpend:
+    """AI spend in the range, per request, and the usual spend for a range this long."""
+    usual_cost = None
+    if usual and window:
+        usual_cost = usual["cost_usd"] * length / (window[1] - window[0])
+    requests = int(cur["requests"])
+    return AiSpend(
+        cost_usd=round(cur["cost_usd"], 6),
+        per_request_usd=(cur["cost_usd"] / requests) if requests else None,
+        usual_cost_usd=round(usual_cost, 6) if usual_cost is not None else None,
+        calls=int(cur["llm_calls"]),
+    )
+
+
+def range_totals(conn: Connection, app: str, env: str, rng: str, now: float):
+    """(totals in the range, usual totals or None, usual window or None, range length)."""
+    length = q.RANGES[rng]
+    start = now - length
+    first = q.first_seen(conn, app, env)
+    cur = q.totals(conn, app, env, start, now + 60)
+    window = usual_window(first, start) if first is not None else None
+    usual = q.totals(conn, app, env, *window) if window else None
+    return cur, usual, window, length
+
+
 def level(rows: list[Any]) -> str:
     """docs/INSIGHTS.md Section 4, for open, not snoozed findings."""
     if any(r.critical for r in rows):
@@ -95,9 +122,6 @@ def build(conn: Connection, app: str, env: str, rng: str, now: float) -> Summary
     pulse_rows = q.minutes(conn, app, env, end_minute - 59 * 60, end_minute + 60)
     pulse = _pulse(pulse_rows, end_minute, usual_slow)
 
-    usual_cost = None
-    if usual and window:
-        usual_cost = usual["cost_usd"] * length / (window[1] - window[0])
     requests = int(cur["requests"])
     vitals = Vitals(
         reliability=Reliability(
@@ -109,12 +133,7 @@ def build(conn: Connection, app: str, env: str, rng: str, now: float) -> Summary
             usual_typical_ms=q.percentile(usual_hist, 0.5) if usual_hist else None,
             usual_slow_ms=usual_slow,
         ),
-        ai_spend=AiSpend(
-            cost_usd=round(cur["cost_usd"], 6),
-            per_request_usd=(cur["cost_usd"] / requests) if requests else None,
-            usual_cost_usd=round(usual_cost, 6) if usual_cost is not None else None,
-            calls=int(cur["llm_calls"]),
-        ),
+        ai_spend=spend(cur, usual, window, length),
         quality=(lambda d: Quality(**d) if d else None)(q.quality(conn, app)),
     )
 

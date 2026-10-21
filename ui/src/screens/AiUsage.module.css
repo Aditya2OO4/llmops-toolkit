@@ -1,0 +1,115 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  max-width: var(--content);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  max-width: var(--prose);
+}
+
+.headline {
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+  font-weight: var(--fw-strong);
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+}
+
+.detail,
+.muted {
+  color: var(--muted);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+  font-weight: var(--fw-strong);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s6);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: var(--fw-medium);
+  text-align: left;
+}
+
+.table td {
+  padding: var(--s1) var(--s3) var(--s1) 0;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.table .num {
+  text-align: right;
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639.98px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Phones: the request first, then when / model / cost on one line. */
+  .table thead {
+    position: absolute;
+    width: var(--hairline);
+    height: var(--hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0 var(--s3);
+    padding: var(--s2) 0;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .table td:nth-child(2) {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}

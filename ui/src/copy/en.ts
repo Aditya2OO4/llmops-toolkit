@@ -210,6 +210,46 @@ export const en = {
     more: "Show more",
     shown: (shown: number, total: number) => `Showing ${count(shown)} of ${count(total)}.`,
   },
+  ai: {
+    answer: {
+      spent: (cost: string, range: string) => `You spent ${cost} on AI in ${range}.`,
+      times: (ratio: string, usual: string) => `That is ${ratio} times the usual ${usual}.`,
+      less: (usual: string) => `That is less than the usual ${usual}.`,
+      bitMore: (usual: string) => `A bit more than the usual ${usual}.`,
+      same: (usual: string) => `About the same as usual (${usual}).`,
+      detail: (calls: number, per: string | null) =>
+        `${count(calls)} AI ${plural(calls, "call", "calls")}${per ? `, about ${per} per request` : ""}.`,
+      none: (range: string) => `No AI calls in ${range}.`,
+      noneDetail: "When your app calls an AI model through lo.track_llm, its cost and speed show up here.",
+    },
+    chart: {
+      title: "AI spend over time",
+      per: { "1h": "per minute", "6h": "per 10 minutes", "24h": "per 30 minutes", "7d": "per 6 hours" } satisfies Record<RangeKey, string>,
+      summary: (per: string, total: string, max: string, at: string) =>
+        `AI spend ${per}. ${total} in total; the most was ${max}, at ${at}.`,
+      usual: "Shaded: the usual range at this time of day",
+      marker: (version: string) => `${version} started`,
+      numbers: "See the numbers",
+      time: "Time",
+      spent: "Spent",
+      usualCol: "Usual",
+      usualRange: (low: string, high: string) => `${low} to ${high}`,
+    },
+    byModel: "By model",
+    byVersion: "By prompt version",
+    noVersion: "No prompt version",
+    group: (calls: number, typical: string | null, failed: number) =>
+      `${count(calls)} ${plural(calls, "call", "calls")}` +
+      (typical ? `, typically about ${typical}` : "") +
+      (failed ? `, ${count(failed)} failed` : ""),
+    expensive: {
+      title: "Most expensive requests",
+      none: "No AI calls cost anything in this time range.",
+      columns: { when: "When", what: "Request", model: "Model", cost: "AI cost" },
+      notRequest: "Outside a request",
+      calls: (n: number) => (n > 1 ? `${count(n)} AI calls` : ""),
+    },
+  },
   story: {
     took: (time: string) => `This request took ${time}.`,
     failedAfter: (time: string, status: number | null) =>

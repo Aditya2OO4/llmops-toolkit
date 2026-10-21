@@ -1,5 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { AppShell } from "./components/AppShell/AppShell";
+import { AiUsage } from "./screens/AiUsage";
 import { Attention } from "./screens/Attention";
 import { Building } from "./screens/Building";
 import { NotFound } from "./screens/NotFound";
@@ -19,7 +20,7 @@ export const routes: RouteObject[] = [
       { path: "apps/:app", element: <Overview /> },
       { path: "apps/:app/attention", element: <Attention /> },
       { path: "apps/:app/requests", element: <Requests /> },
-      { path: "apps/:app/ai", element: <Building screen="ai" /> },
+      { path: "apps/:app/ai", element: <AiUsage /> },
       { path: "apps/:app/quality", element: <Building screen="quality" /> },
       { path: "requests/:traceId", element: <RequestStory /> },
       { path: "setup", element: <Setup /> },

@@ -1,6 +1,65 @@
 {
   "components": {
     "schemas": {
+      "AiGroup": {
+        "additionalProperties": false,
+        "description": "One bar on AI usage: a model, or a prompt version (\"\" = calls without one).",
+        "properties": {
+          "approx": {
+            "default": true,
+            "title": "Approx",
+            "type": "boolean"
+          },
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "typical_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical Ms"
+          }
+        },
+        "required": [
+          "name",
+          "provider",
+          "calls",
+          "cost_usd",
+          "typical_ms",
+          "failed"
+        ],
+        "title": "AiGroup",
+        "type": "object"
+      },
       "AiSpend": {
         "additionalProperties": false,
         "properties": {
@@ -42,6 +101,69 @@
           "calls"
         ],
         "title": "AiSpend",
+        "type": "object"
+      },
+      "AiUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "by_model": {
+            "items": {
+              "$ref": "#/components/schemas/AiGroup"
+            },
+            "title": "By Model",
+            "type": "array"
+          },
+          "by_prompt_version": {
+            "items": {
+              "$ref": "#/components/schemas/AiGroup"
+            },
+            "title": "By Prompt Version",
+            "type": "array"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "expensive": {
+            "items": {
+              "$ref": "#/components/schemas/ExpensiveRequest"
+            },
+            "title": "Expensive",
+            "type": "array"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "number"
+          },
+          "range": {
+            "enum": [
+              "1h",
+              "6h",
+              "24h",
+              "7d"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "spend": {
+            "$ref": "#/components/schemas/AiSpend"
+          }
+        },
+        "required": [
+          "app",
+          "env",
+          "range",
+          "generated_at",
+          "spend",
+          "by_model",
+          "by_prompt_version",
+          "expensive"
+        ],
+        "title": "AiUsage",
         "type": "object"
       },
       "AppItem": {
@@ -179,6 +301,52 @@
           "error"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ExpensiveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "number"
+          },
+          "what": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "What"
+          }
+        },
+        "required": [
+          "trace_id",
+          "ts",
+          "what",
+          "calls",
+          "cost_usd",
+          "model"
+        ],
+        "title": "ExpensiveRequest",
         "type": "object"
       },
       "Insight": {
@@ -363,6 +531,25 @@
           "items"
         ],
         "title": "InsightsResponse",
+        "type": "object"
+      },
+      "Marker": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ts",
+          "label"
+        ],
+        "title": "Marker",
         "type": "object"
       },
       "Pulse": {
@@ -720,6 +907,108 @@
           "total"
         ],
         "title": "RequestsResponse",
+        "type": "object"
+      },
+      "Series": {
+        "additionalProperties": false,
+        "description": "docs/UI_API.md: points [[ts, value]], usual [[ts, low, high]] or null, markers.",
+        "properties": {
+          "markers": {
+            "items": {
+              "$ref": "#/components/schemas/Marker"
+            },
+            "title": "Markers",
+            "type": "array"
+          },
+          "metric": {
+            "enum": [
+              "requests",
+              "failed_requests",
+              "typical_ms",
+              "slow_ms",
+              "ai_cost_usd",
+              "ai_tokens",
+              "quality"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "step_s": {
+            "title": "Step S",
+            "type": "integer"
+          },
+          "unit": {
+            "enum": [
+              "requests",
+              "ms",
+              "usd",
+              "tokens",
+              "score"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "usual": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual"
+          }
+        },
+        "required": [
+          "metric",
+          "unit",
+          "step_s",
+          "points",
+          "usual",
+          "markers"
+        ],
+        "title": "Series",
         "type": "object"
       },
       "SetupStatus": {
@@ -1241,6 +1530,79 @@
         "summary": "List Apps"
       }
     },
+    "/api/v1/apps/{app}/ai": {
+      "get": {
+        "description": "AI spend with its usual, by model and by prompt version, and the most expensive requests.",
+        "operationId": "app_ai_api_v1_apps__app__ai_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          },
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d"
+              ],
+              "title": "Range",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiUsage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "App Ai"
+      }
+    },
     "/api/v1/apps/{app}/insights": {
       "get": {
         "description": "Open findings (snoozed ones last, with snoozed_until set) or resolved ones, newest first.",
@@ -1522,6 +1884,97 @@
           }
         },
         "summary": "App Requests"
+      }
+    },
+    "/api/v1/apps/{app}/series": {
+      "get": {
+        "description": "One metric over the range, a usual band (same time on earlier days) and change markers.",
+        "operationId": "app_series_api_v1_apps__app__series_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "metric",
+            "required": true,
+            "schema": {
+              "enum": [
+                "requests",
+                "failed_requests",
+                "typical_ms",
+                "slow_ms",
+                "ai_cost_usd",
+                "ai_tokens",
+                "quality"
+              ],
+              "title": "Metric",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          },
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d"
+              ],
+              "title": "Range",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Series"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "App Series"
       }
     },
     "/api/v1/apps/{app}/summary": {

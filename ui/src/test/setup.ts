@@ -1,3 +1,4 @@
+import { configure } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
@@ -18,3 +19,7 @@ if (typeof window !== "undefined" && !window.matchMedia) {
       dispatchEvent: () => false,
     }) as MediaQueryList;
 }
+
+// findBy*/waitFor wait up to 3 s: the first test in a file also pays for loading the app, and test
+// files run in parallel, so the 1 s default fails on slower machines without anything being wrong.
+configure({ asyncUtilTimeout: 3000 });

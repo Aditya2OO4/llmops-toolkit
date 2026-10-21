@@ -38,9 +38,13 @@ def _payload(prompt: str, stream: bool = False) -> dict:
 @lo.track_llm(provider="fake", model="fake-model", prompt_version="v1")
 def chat(prompt: str) -> dict:
     """One OpenAI-compatible request; groq/gemini/openai differ only by base URL + model."""
+    return _chat(prompt, "fake-model")
+
+
+def _chat(prompt: str, model: str) -> dict:
     resp = httpx.post(
         f"{LLM_BASE}/chat/completions",
-        json=_payload(prompt),
+        json={**_payload(prompt), "model": model},
         headers={"Authorization": f"Bearer {LLM_KEY}"},
         timeout=1.5,
     )
@@ -60,10 +64,17 @@ def chat_stream(prompt: str) -> Iterator[dict]:
 
 
 @app.get("/llm")
-def llm(prompt: str = "hello world", stream: bool = False) -> dict:
-    """Prefix the prompt with [429], [timeout] or [badjson] to make the fake LLM misbehave."""
+def llm(
+    prompt: str = "hello world", stream: bool = False, model: str = "", version: str = ""
+) -> dict:
+    """Prefix the prompt with [429], [timeout] or [badjson] to make the fake LLM misbehave.
+    `model` / `version` pick another model and prompt version (AI usage demo, phase U5)."""
     log.info("calling the LLM (stream=%s)", stream)
     try:
+        if model or version:
+            m, v = model or "fake-model", version or "v1"
+            tracked = lo.track_llm(provider="fake", model=m, prompt_version=v)(_chat)
+            return {"reply": tracked(prompt, m)["choices"][0]["message"]["content"]}
         if stream:
             parts = []
             for chunk in chat_stream(prompt):

@@ -60,8 +60,8 @@ describe("app shell", () => {
   });
 
   it("never dead-ends on a screen that is still being built", async () => {
-    renderAt("/apps/job-hunter/ai", "healthy");
-    expect(await screen.findByRole("heading", { name: "Where do my time and money go?" })).toBeInTheDocument();
+    renderAt("/apps/job-hunter/quality", "healthy");
+    expect(await screen.findByRole("heading", { name: "Did my last change make answers better or worse?" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open overview" })).toHaveAttribute("href", "/apps/job-hunter");
   });
 

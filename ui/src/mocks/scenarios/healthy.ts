@@ -1,3 +1,4 @@
+import { aiFixture, JOB_HUNTER } from "./ai";
 import { appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
 import { KINDS, KNOWN_TRACE, story, traffic } from "./requests";
 
@@ -49,6 +50,16 @@ export function healthy(now: number): Scenario {
       insights: { "job-hunter": appInsights([], [fixed]), "research-agent": appInsights([]) },
       requests: { "job-hunter": jobs.rows, "research-agent": research.rows },
       stories: { ...jobs.stories, ...research.stories },
+      ai: {
+        "job-hunter": aiFixture(now, main, 11, JOB_HUNTER, jobs),
+        "research-agent": aiFixture(
+          now,
+          second,
+          12,
+          { models: [["groq", "llama-3.3-70b", 1, 1, 1100, 0]], versions: [["", 1, 1, 1100, 0]] },
+          research,
+        ),
+      },
     },
   };
 }

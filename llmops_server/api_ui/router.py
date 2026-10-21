@@ -11,10 +11,12 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 import llmops_toolkit
+from llmops_server.api_ui import ai as ai_mod
 from llmops_server.api_ui import queries as q
 from llmops_server.api_ui import requests as req
 from llmops_server.api_ui import summary as summary_mod
 from llmops_server.api_ui.models import (
+    AiUsage,
     AppItem,
     AppsResponse,
     ErrorResponse,
@@ -23,6 +25,8 @@ from llmops_server.api_ui.models import (
     Range,
     RequestsResponse,
     RequestStory,
+    Series,
+    SeriesMetric,
     SetupStatus,
     Summary,
 )
@@ -206,3 +210,32 @@ def request_story(request: Request, response: Response, trace_id: str) -> Reques
     if found is None:
         raise HTTPException(404, "There is no request with this id. Stories are kept for 7 days.")
     return found
+
+
+@router.get("/apps/{app}/ai", response_model=AiUsage)
+def app_ai(
+    request: Request,
+    response: Response,
+    app: str,
+    env: Annotated[str | None, Query(max_length=32)] = None,
+    range: Annotated[Range, Query()] = "24h",  # the API parameter is called range
+) -> AiUsage:
+    """AI spend with its usual, by model and by prompt version, and the most expensive requests."""
+    _no_store(response)
+    with request.app.state.engine.connect() as conn:
+        return ai_mod.ai_usage(conn, app, _env(conn, app, env), range, _now(request))
+
+
+@router.get("/apps/{app}/series", response_model=Series)
+def app_series(
+    request: Request,
+    response: Response,
+    app: str,
+    metric: Annotated[SeriesMetric, Query()],
+    env: Annotated[str | None, Query(max_length=32)] = None,
+    range: Annotated[Range, Query()] = "24h",  # the API parameter is called range
+) -> Series:
+    """One metric over the range, a usual band (same time on earlier days) and change markers."""
+    response.headers["Cache-Control"] = "max-age=15"
+    with request.app.state.engine.connect() as conn:
+        return ai_mod.series(conn, app, _env(conn, app, env), metric, range, _now(request))

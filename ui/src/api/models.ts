@@ -14,6 +14,10 @@ export type RequestRow = S["RequestRow"];
 export type RequestsResponse = S["RequestsResponse"];
 export type RequestStory = S["RequestStory"];
 export type RequestTab = "failed" | "slowest" | "recent";
+export type AiUsage = S["AiUsage"];
+export type AiGroup = S["AiGroup"];
+export type Series = S["Series"];
+export type SeriesMetric = Series["metric"];
 export type ErrorResponse = S["ErrorResponse"];
 export type Range = Summary["range"];
 
@@ -28,6 +32,8 @@ export interface Api {
     query: { env?: string; range: Range; tab: RequestTab; route?: string; limit: number },
   ): Promise<RequestsResponse>;
   story(traceId: string): Promise<RequestStory>;
+  ai(app: string, query: { env?: string; range: Range }): Promise<AiUsage>;
+  series(app: string, query: { env?: string; range: Range; metric: SeriesMetric }): Promise<Series>;
 }
 
 /** A failed API call. `network` means the server could not be reached at all. */

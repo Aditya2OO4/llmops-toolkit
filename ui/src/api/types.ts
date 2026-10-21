@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app}/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * App Ai
+         * @description AI spend with its usual, by model and by prompt version, and the most expensive requests.
+         */
+        get: operations["app_ai_api_v1_apps__app__ai_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps/{app}/insights": {
         parameters: {
             query?: never;
@@ -73,6 +93,26 @@ export interface paths {
          * @description Failed (newest first), slowest, or recent requests in the range, optionally for one route.
          */
         get: operations["app_requests_api_v1_apps__app__requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * App Series
+         * @description One metric over the range, a usual band (same time on earlier days) and change markers.
+         */
+        get: operations["app_series_api_v1_apps__app__series_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -139,6 +179,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AiGroup
+         * @description One bar on AI usage: a model, or a prompt version ("" = calls without one).
+         */
+        AiGroup: {
+            /**
+             * Approx
+             * @default true
+             */
+            approx: boolean;
+            /** Calls */
+            calls: number;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Failed */
+            failed: number;
+            /** Name */
+            name: string;
+            /** Provider */
+            provider: string | null;
+            /** Typical Ms */
+            typical_ms: number | null;
+        };
         /** AiSpend */
         AiSpend: {
             /** Calls */
@@ -149,6 +212,27 @@ export interface components {
             per_request_usd: number | null;
             /** Usual Cost Usd */
             usual_cost_usd: number | null;
+        };
+        /** AiUsage */
+        AiUsage: {
+            /** App */
+            app: string;
+            /** By Model */
+            by_model: components["schemas"]["AiGroup"][];
+            /** By Prompt Version */
+            by_prompt_version: components["schemas"]["AiGroup"][];
+            /** Env */
+            env: string;
+            /** Expensive */
+            expensive: components["schemas"]["ExpensiveRequest"][];
+            /** Generated At */
+            generated_at: number;
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "1h" | "6h" | "24h" | "7d";
+            spend: components["schemas"]["AiSpend"];
         };
         /** AppItem */
         AppItem: {
@@ -198,6 +282,21 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /** ExpensiveRequest */
+        ExpensiveRequest: {
+            /** Calls */
+            calls: number;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Model */
+            model: string;
+            /** Trace Id */
+            trace_id: string;
+            /** Ts */
+            ts: number;
+            /** What */
+            what: string | null;
         };
         /**
          * Insight
@@ -267,6 +366,13 @@ export interface components {
             items: components["schemas"]["Insight"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** Marker */
+        Marker: {
+            /** Label */
+            label: string;
+            /** Ts */
+            ts: number;
         };
         /** Pulse */
         Pulse: {
@@ -382,6 +488,37 @@ export interface components {
             next_cursor?: string | null;
             /** Total */
             total: number;
+        };
+        /**
+         * Series
+         * @description docs/UI_API.md: points [[ts, value]], usual [[ts, low, high]] or null, markers.
+         */
+        Series: {
+            /** Markers */
+            markers: components["schemas"]["Marker"][];
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "requests" | "failed_requests" | "typical_ms" | "slow_ms" | "ai_cost_usd" | "ai_tokens" | "quality";
+            /** Points */
+            points: [
+                number,
+                number | null
+            ][];
+            /** Step S */
+            step_s: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "requests" | "ms" | "usd" | "tokens" | "score";
+            /** Usual */
+            usual: [
+                number,
+                number,
+                number
+            ][] | null;
         };
         /** SetupStatus */
         SetupStatus: {
@@ -567,6 +704,40 @@ export interface operations {
             };
         };
     };
+    app_ai_api_v1_apps__app__ai_get: {
+        parameters: {
+            query?: {
+                env?: string | null;
+                range?: "1h" | "6h" | "24h" | "7d";
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiUsage"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     app_insights_api_v1_apps__app__insights_get: {
         parameters: {
             query?: {
@@ -660,6 +831,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestsResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    app_series_api_v1_apps__app__series_get: {
+        parameters: {
+            query: {
+                metric: "requests" | "failed_requests" | "typical_ms" | "slow_ms" | "ai_cost_usd" | "ai_tokens" | "quality";
+                env?: string | null;
+                range?: "1h" | "6h" | "24h" | "7d";
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Series"];
                 };
             };
             /** @description Default Response */

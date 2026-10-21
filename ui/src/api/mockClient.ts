@@ -25,8 +25,14 @@ export function currentScenario(): ScenarioName {
   return "healthy";
 }
 
+// Building a scenario (stories, four cost series) takes a moment; reuse it for a few seconds.
+let cache: { key: string; value: ReturnType<(typeof SCENARIOS)[ScenarioName]> } | null = null;
+
 function data() {
-  const scenario = SCENARIOS[currentScenario()](Date.now() / 1000);
+  const name = currentScenario();
+  const key = `${name}:${Math.floor(Date.now() / 5000)}`;
+  if (cache?.key !== key) cache = { key, value: SCENARIOS[name](Date.now() / 1000) };
+  const scenario = cache.value;
   if (scenario.kind === "error") throw new ApiError("network", scenario.error.error.message);
   return scenario.data;
 }
@@ -104,11 +110,44 @@ export const mockApi: Api = {
     if (tab === "slowest") rows = [...rows].sort((a, b) => b.duration_ms - a.duration_ms);
     return { items: rows.slice(0, limit), next_cursor: rows.length > limit ? String(limit) : null, total: rows.length };
   },
+  ai: async (app, { range }) => {
+    const found = data().ai[app];
+    if (!found) return emptyAi(app, range);
+    // The fixture is for 24 hours; other ranges scale the spend like the chart does.
+    const scale = RANGE_S[range] / DAY_S;
+    const spend = found.ai.spend;
+    const scaled = {
+      ...spend,
+      cost_usd: Math.round(found.series[range].points.reduce((sum, [, v]) => sum + (v ?? 0), 0) * 1e6) / 1e6,
+      calls: Math.round(spend.calls * scale),
+      usual_cost_usd: spend.usual_cost_usd === null ? null : Math.round(spend.usual_cost_usd * scale * 1e6) / 1e6,
+    };
+    return { ...found.ai, range, spend: range === "24h" ? spend : scaled };
+  },
+  series: async (app, { range, metric }) => {
+    const found = data().ai[app];
+    if (metric === "ai_cost_usd" && found) return found.series[range];
+    return { metric, unit: "usd", step_s: 3600, points: [], usual: null, markers: [] };
+  },
   story: async (traceId) => {
     const found = data().stories[traceId];
     if (!found) throw new ApiError("http", "There is no request with this id. Stories are kept for 7 days.", 404, "not_found");
     return found;
   },
 };
+
+function emptyAi(app: string, range: Summary["range"]) {
+  const now = Date.now() / 1000;
+  return {
+    app,
+    env: "local",
+    range,
+    generated_at: now,
+    spend: { cost_usd: 0, per_request_usd: null, usual_cost_usd: null, calls: 0 },
+    by_model: [],
+    by_prompt_version: [],
+    expensive: [],
+  };
+}
 
 const RANGE_S = { "1h": 3600, "6h": 6 * 3600, "24h": DAY_S, "7d": 7 * DAY_S } as const;
