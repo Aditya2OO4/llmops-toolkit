@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: U7 pushed, awaiting CI + approval (owner said go 2026-10-21). Only the owner's "go" starts a phase.
+Current phase: none running; U7 done (CI green on f3364de). Next: Phase 15 Polish. Only the owner's "go" starts a phase.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -28,14 +28,14 @@ Current phase: U7 pushed, awaiting CI + approval (owner said go 2026-10-21). Onl
 | - | U4 Requests and request story | done | CI green on afb490e (ci + ui workflows); owner approved 2026-10-21 |
 | - | U5 AI usage | done | CI green on 3c56260 (ci + ui workflows); owner approved 2026-10-21 |
 | - | U6 Quality and changes | done | CI green on de0e6b8 (ci + ui workflows); owner approved 2026-10-21 |
-| - | U7 Polish and simplify the default stack | in progress | |
+| - | U7 Polish and simplify the default stack | done | CI green on f3364de (ci + ui workflows); owner approved 2026-10-22 |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **State (2026-10-22):** U7 Polish and simplify the default stack pushed, waiting for CI + owner approval. Working tree clean,
+- **State (2026-10-22):** U7 done (CI green on f3364de, owner approved). All U-phases done. Working tree clean,
   Docker stack down. Open question for the owner: retire the old trace page `/ui/traces/{id}` (Phase 7)? Not retired.
 - **Next:** backend Phase 15 Polish (the last phase), only after the owner says "go".
 - **Phase 15 brief (docs/PHASES.md):** README with GIF and screenshots (README + docs/img/*.png exist since U7; a GIF is
@@ -60,7 +60,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] advanced mode: all 142 checks OK locally on fresh volumes (an earlier run hit a Postgres crash under local memory pressure)
 - [x] Lighthouse: real build 94-96 perf / 100 a11y after gzip; mock build 67-71 (fake data generated in the browser); review docs/ui-review/U7.md
 - [x] commit + push
-- [ ] CI green + owner approval; owner decides on the old trace page (not retired)
+- [x] CI green on f3364de + owner approval; old trace page decision still open (not retired)
 
 ## File map (read this instead of exploring; update it when files move)
 - Server: `llmops_server/` - `main.py` (startup: migrate, backfill, retention + insights threads), `config.py` (LLMOPS_* settings),
