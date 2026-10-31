@@ -54,3 +54,22 @@ rules:
     window_min: 60
     max_spans: 2000
     min_entropy: 4.0
+  # Browser rules need guard.js on your pages (Setup, step 4). They ship OFF: their false-positive rate is
+  # measured in G2. Turn on with LLMOPS_GUARD_BROWSER_RULES=true or enabled: true here.
+  GUARD-006:   # faster than a person can click
+    enabled: false
+    window_min: 15
+    min_clicks: 8
+    max_p10_ms: 120
+    normal_share: 0.5     # skip a page where at least this share of visitors click that fast (it is normal there)
+    normal_min_visitors: 3
+  GUARD-007:   # pages loaded faster than a person can read
+    enabled: false
+    window_min: 15
+    max_nav_gap_ms: 400
+    min_pages_per_min: 30
+  GUARD-008:   # form filled instantly
+    enabled: false
+    window_min: 60
+    max_fill_ms: 800
+    min_fields: 5

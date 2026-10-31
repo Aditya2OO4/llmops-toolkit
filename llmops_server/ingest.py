@@ -8,10 +8,10 @@ import zlib
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from llmops_server import metrics
+from llmops_server import beacon, metrics
 from llmops_server.auth import check_api_key
 from llmops_server.routing import route
-from llmops_server.schemas import Event, EventRejected, parse_event
+from llmops_server.schemas import Event, EventRejected, InteractionEvent, parse_event
 
 MAX_BODY = 1_048_576  # 1 MB, applied to the raw body and to the decompressed body
 MAX_EVENTS = 500
@@ -20,15 +20,15 @@ MAX_ERRORS_REPORTED = 100
 router = APIRouter()
 
 
-async def _read_body(request: Request) -> bytes:
+async def _read_body(request: Request, limit: int = MAX_BODY) -> bytes:
     length = request.headers.get("content-length")
-    if length and length.isdigit() and int(length) > MAX_BODY:
-        raise HTTPException(413, "body over 1 MB")
+    if length and length.isdigit() and int(length) > limit:
+        raise HTTPException(413, "body too large")
     buf = bytearray()
     async for chunk in request.stream():
         buf += chunk
-        if len(buf) > MAX_BODY:
-            raise HTTPException(413, "body over 1 MB")
+        if len(buf) > limit:
+            raise HTTPException(413, "body too large")
     return bytes(buf)
 
 
@@ -60,21 +60,42 @@ def _parse_json_array(data: bytes) -> list:
     return payload
 
 
+def _limiter(state) -> beacon.Limiter:
+    if not hasattr(state, "beacon_limiter"):
+        state.beacon_limiter = beacon.Limiter()
+    return state.beacon_limiter
+
+
 @router.post("/v1/ingest", status_code=202)
 async def ingest(request: Request) -> JSONResponse:
     state = request.app.state
-    if not check_api_key(request.headers.get("authorization"), state.settings.api_key):
-        raise HTTPException(401, "missing or wrong API key")
-    body = await _read_body(request)
+    settings = state.settings
+    is_beacon = False
+    if not check_api_key(request.headers.get("authorization"), settings.api_key):
+        # guard.js (browser): the public beacon key, interaction events only
+        if not beacon.key_ok(request.query_params.get("key"), settings.api_key):
+            raise HTTPException(401, "missing or wrong API key")
+        is_beacon = True
+    body = await _read_body(request, beacon.MAX_BEACON_BODY if is_beacon else MAX_BODY)
     raw_events = _parse_json_array(_decode(body, request.headers.get("content-encoding")))
+    if is_beacon and len(raw_events) > beacon.MAX_BEACON_EVENTS:
+        raise HTTPException(413, f"more than {beacon.MAX_BEACON_EVENTS} events")
     if state.writer.overloaded or state.loki.overloaded:
         raise HTTPException(429, "server overloaded", headers={"Retry-After": "1"})
 
+    client = beacon.visitor(request, settings.guard_salt) if is_beacon else ""
+    if is_beacon and not _limiter(state).allow(client, len(raw_events)):
+        raise HTTPException(429, "too many reports", headers={"Retry-After": "10"})
     accepted: list[Event] = []
     errors: list[dict] = []
     for index, raw in enumerate(raw_events):
         try:
-            accepted.append(parse_event(raw))
+            event = parse_event(raw)
+            if is_beacon and not isinstance(event, InteractionEvent):
+                raise EventRejected("not_allowed", "this key may only send interaction events")
+            if isinstance(event, InteractionEvent):
+                event.client = client or event.client  # never trust a client-supplied id
+            accepted.append(event)
         except EventRejected as exc:
             metrics.events_rejected_total.labels(exc.reason).inc()
             if len(errors) < MAX_ERRORS_REPORTED:

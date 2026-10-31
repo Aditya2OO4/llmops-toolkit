@@ -20,7 +20,17 @@ from starlette.exceptions import HTTPException
 
 from llmops_server.api_ui.router import api_error
 
-EXCLUDED = ("/v1", "/api", "/metrics", "/healthz", "/ui", "/docs", "/redoc", "/openapi.json")
+EXCLUDED = (
+    "/v1",
+    "/api",
+    "/guard.js",
+    "/metrics",
+    "/healthz",
+    "/ui",
+    "/docs",
+    "/redoc",
+    "/openapi.json",
+)
 DEFAULT_DIR = Path(__file__).resolve().parent.parent / "static"
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self'; object-src 'none'; "

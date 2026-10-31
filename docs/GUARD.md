@@ -1,6 +1,6 @@
 # Guard: notify-only detection of unusual behavior
 
-Status: SPEC FOR A LATER PHASE (G0-G2, after U7). Do not build before the owner says "go" for a G phase.
+Status: G0 and G1 built (G1 rules GUARD-006..008 ship off until G2 measures them); G2-G3 are later phases. Do not build before the owner says "go" for a G phase.
 It reuses the insights machinery in `docs/INSIGHTS.md` (same finding shape, fingerprint dedupe, auto-resolve, snooze,
 "How we decided"). Guard adds new rules and one new data source: a tiny optional browser script.
 
@@ -53,6 +53,7 @@ What it measures, per page view (no text, no key contents, no form values, no co
 | `pages_per_min` | navigations in the last minute within the session |
 | `nav_gap_ms_min` | shortest time between two page loads in the session |
 | `form_fill_ms` | first focus to submit for a form; `chars_per_s` is NOT collected |
+| `form_fields`, `autofill` | (G1 addition) number of fields in that form; whether autofill, paste or drop was seen. Counts and a flag only |
 | `pointer_moved_before_click` | boolean: did a pointer move event precede the click |
 | `scrolled_before_click` | boolean |
 | `untrusted_events` | count of events with `isTrusted === false` (script-dispatched) |
@@ -133,3 +134,9 @@ Wording follows `docs/PRODUCT_UX.md` Section 8 (plain words, no "bot score", no 
 ## 8. Not in v1 (log under Ideas in `DECISIONS.md`)
 Blocking or challenging visitors, CAPTCHA, device attestation, IP reputation feeds, ML scoring, signed-agent (Web Bot Auth)
 verification, per-user (logged-in) behavior baselines.
+
+## 9. G1 as built
+- `guard.js` is served by the server at `/guard.js` (under 5 KB, no build step); `data-service`, `data-env`, `data-key` attributes.
+- Transport is `POST /v1/ingest?key=<beacon key>` as `text/plain` via `sendBeacon`, not a Bearer header: a page cannot hide a secret. See `docs/EVENT_CONTRACT.md` "interaction".
+- The server sees the visitor's IP on that request (it is the destination of the browser's request). It hashes it with `LLMOPS_GUARD_SALT` at once and never stores it.
+- GUARD-006..008 are `enabled: false` in `guard.yaml`; `LLMOPS_GUARD_BROWSER_RULES=true` turns them on. GUARD-006 skips a page and input mode where at least half of the visitors click that fast.

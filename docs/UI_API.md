@@ -136,3 +136,6 @@ Additive. `{client}` matches `^c_[0-9a-f]{12}$`; `env` defaults to the app's act
   `route` empty = ignore the visitor ("Ignore this client"); `route` set = "Mark as expected" on that page only.
 - `DELETE /api/v1/apps/{app}/guard/ignored?client=&route=` -> the list after removal; 404 if it was not on the list.
 Guard findings use the normal Insight shape (rule ids `GUARD-001..005`); the visitor is the `client` in the evidence link query.
+
+## Setup status additions (G1)
+`GET /api/v1/setup/status` also returns `beacon_key` (public key for `guard.js`; null when the server has no API key) and `interactions_total` (click-timing reports received).

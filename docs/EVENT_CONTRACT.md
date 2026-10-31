@@ -1,4 +1,4 @@
-# Event contract v1 (FROZEN)
+# Event contract v1 (FROZEN; v1.1 adds `interaction`, Guard G1)
 
 Endpoint: `POST /v1/ingest`
 
@@ -23,7 +23,7 @@ Ids: `trace_id` = 32 lowercase hex chars; `span_id` / `parent_id` = 16 lowercase
 ## Common fields (every event)
 | Field | Type | Rules |
 |---|---|---|
-| type | string | one of: span, llm, log, task, queue, eval |
+| type | string | one of: span, llm, log, task, queue, eval, interaction |
 | service | string | 1-64 chars, `[a-z0-9._-]` |
 | env | string | 1-32 chars (local, dev, staging, prod, ...) |
 
@@ -85,6 +85,19 @@ the original score), `passed` (bool), `reason` (nullable, <=1024),
 `git_sha` (nullable, <=40).
 
 The server creates the `eval_runs` row when it sees a new `run_id`.
+
+## interaction (v1.1, Guard G1: browser timing from `guard.js`)
+Timing numbers and counts only: never key contents, form values, mouse paths or page text.
+`ts`, `page` (<=200, path with ids replaced by `:id`), `input_mode` in {touch, mouse, keyboard_only},
+`ms_to_first_action`, `click_gap_ms_p10`, `click_gap_ms_median`, `nav_gap_ms_min`, `form_fill_ms` (each nullable, 0..86,400,000 ms),
+`clicks`, `keys`, `pages_per_min`, `form_fields`, `untrusted_events` (ints 0..100,000), `autofill`, `pointer_moved_before_click`,
+`scrolled_before_click` (bool). `client` is **set by the server** (anonymous hash of IP prefix + user-agent); a client-supplied value
+is ignored for browsers.
+
+A browser cannot keep a secret, so `guard.js` posts to `/v1/ingest?key=<beacon key>` (`Content-Type: text/plain`, via
+`navigator.sendBeacon`). The beacon key is derived from the API key (shown on Setup), is accepted **only** here, **only** for
+`interaction` events (any other type is rejected with `not_allowed`), at most 10 events and 16 KB per request, and 60 events per
+visitor per minute (429). `Authorization: Bearer` with the API key still accepts every type.
 
 ## Versioning
 A breaking change means a new path `/v2/ingest`, with `/v1` kept working for at

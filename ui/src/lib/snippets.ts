@@ -1,6 +1,11 @@
 // Code shown on Setup. Code, not prose: it is copied into the person's app as-is, so it lives here and
 // not in the copy module. Keep it in step with docs/quickstart.md and the public SDK API.
 
+/** The optional click-timing script (Setup step 4). Served by the server itself; nothing third-party. */
+export function beaconSnippet(url: string, key: string, app = "my-app"): string {
+  return `<script src="${url}/guard.js" data-service="${app}" data-env="production" data-key="${key}" defer></script>`;
+}
+
 export type Framework = "fastapi" | "celery" | "python";
 export const FRAMEWORKS: Framework[] = ["fastapi", "celery", "python"];
 

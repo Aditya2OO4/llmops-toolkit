@@ -22,7 +22,9 @@
     "apps_seen": [
       "job-hunter"
     ],
-    "version": "0.1.0"
+    "version": "0.1.0",
+    "beacon_key": "demo0beacon0key0notreal",
+    "interactions_total": 0
   },
   "summaries": {
     "job-hunter": {

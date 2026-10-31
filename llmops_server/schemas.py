@@ -133,7 +133,34 @@ class EvalEvent(_Base):
     git_sha: Annotated[str, Field(max_length=40)] | None = None
 
 
-Event = SpanEvent | LlmEvent | LogEvent | TaskEvent | QueueEvent | EvalEvent
+Ms = Annotated[float, Field(ge=0, le=86_400_000, allow_inf_nan=False)]
+Count = Annotated[int, Field(ge=0, le=100_000)]
+
+
+class InteractionEvent(_Base):
+    """Guard browser timing (docs/GUARD.md 1b, contract v1.1): timing numbers and counts only."""
+
+    type: Literal["interaction"]
+    ts: Num
+    client: Annotated[str, Field(pattern=r"^c_[0-9a-f]{12}$")] | None = None  # set by the server
+    page: Annotated[str, Field(min_length=1, max_length=200)]
+    input_mode: Literal["touch", "mouse", "keyboard_only"]
+    ms_to_first_action: Ms | None = None
+    click_gap_ms_p10: Ms | None = None
+    click_gap_ms_median: Ms | None = None
+    clicks: Count = 0
+    keys: Count = 0
+    pages_per_min: Count = 0
+    nav_gap_ms_min: Ms | None = None
+    form_fill_ms: Ms | None = None
+    form_fields: Count = 0
+    autofill: bool = False
+    pointer_moved_before_click: bool = True
+    scrolled_before_click: bool = False
+    untrusted_events: Count = 0
+
+
+Event = SpanEvent | LlmEvent | LogEvent | TaskEvent | QueueEvent | EvalEvent | InteractionEvent
 _MODELS: dict[str, type[BaseModel]] = {
     "span": SpanEvent,
     "llm": LlmEvent,
@@ -141,6 +168,7 @@ _MODELS: dict[str, type[BaseModel]] = {
     "task": TaskEvent,
     "queue": QueueEvent,
     "eval": EvalEvent,
+    "interaction": InteractionEvent,
 }
 
 

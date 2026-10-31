@@ -8,9 +8,11 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy import func, select
 from starlette.exceptions import HTTPException
 
 import llmops_toolkit
+from llmops_server import beacon
 from llmops_server.api_ui import ai as ai_mod
 from llmops_server.api_ui import quality as quality_mod
 from llmops_server.api_ui import queries as q
@@ -30,6 +32,7 @@ from llmops_server.api_ui.models_ai import AiUsage, Series, SeriesMetric
 from llmops_server.api_ui.models_quality import ChangesResponse, QualityCompare, QualityVersions
 from llmops_server.api_ui.models_requests import RequestsResponse, RequestStory
 from llmops_server.insights import store
+from llmops_server.models_ui import interactions
 from llmops_server.trace_data import TRACE_RE
 
 PREFIX = "/api/v1"
@@ -105,6 +108,7 @@ def setup_status(request: Request, response: Response) -> SetupStatus:
     with request.app.state.engine.connect() as conn:
         events, first = q.setup_totals(conn)
         seen = list(dict.fromkeys(s for s, _, _ in q.apps(conn)))
+        beacons = conn.execute(select(func.count()).select_from(interactions)).scalar_one()
     return SetupStatus(
         server_url=str(request.base_url).rstrip("/"),
         api_key_hint=_hint(key),
@@ -113,6 +117,8 @@ def setup_status(request: Request, response: Response) -> SetupStatus:
         first_event_at=first,
         apps_seen=seen,
         version=llmops_toolkit.__version__,
+        beacon_key=beacon.beacon_key(key) or None,
+        interactions_total=int(beacons),
     )
 
 

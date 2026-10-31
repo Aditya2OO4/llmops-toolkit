@@ -6,9 +6,9 @@ from sqlalchemy import Connection, func, select
 
 from llmops_server.api_ui.queries import dt
 from llmops_server.models import Span
-from llmops_server.models_ui import client_rollups, guard_ignores
+from llmops_server.models_ui import client_rollups, guard_ignores, interactions
 
-K, G = client_rollups.c, guard_ignores.c
+K, G, X = client_rollups.c, guard_ignores.c, interactions.c
 
 
 def ignored(conn: Connection, app: str, env: str) -> tuple[set[str], set[tuple[str, str]]]:
@@ -105,3 +105,14 @@ def llm_spans(
         for t, a in conn.execute(stmt)
         if isinstance(a, dict) and ("llm.prompt" in a or "llm.response" in a)
     ]
+
+
+def timing_rows(conn: Connection, app: str, env: str, start: float, end: float) -> list[dict]:
+    """Browser timing reports (guard.js) in [start, end), newest first, capped."""
+    stmt = (
+        select(*X)
+        .where(X.service == app, X.env == env, X.ts >= dt(start), X.ts < dt(end))
+        .order_by(X.ts.desc())
+        .limit(20_000)
+    )
+    return [dict(r._mapping) for r in conn.execute(stmt)]

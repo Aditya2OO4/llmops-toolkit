@@ -33,7 +33,10 @@ def _read(path: Path) -> dict[str, Any]:
 
 
 def load(
-    path: str = "", resolve_after_s: float | None = None, guard_path: str = ""
+    path: str = "",
+    resolve_after_s: float | None = None,
+    guard_path: str = "",
+    browser_rules: bool = False,
 ) -> InsightsConfig:
     """Defaults from the packaged file; `path` overrides per key; `resolve_after_s` wins last."""
     data = _read(DEFAULT_FILE)
@@ -47,7 +50,9 @@ def load(
                 data[key] = extra[key]
     from llmops_server.guard.config import load as load_guard
 
-    guard = load_guard(guard_path)  # GUARD-* rules live in guard.yaml, same shape as above
+    guard = load_guard(
+        guard_path, browser_rules
+    )  # GUARD-* rules live in guard.yaml, same shape as above
     for rule_id, values in guard.pop("rules").items():
         rules[rule_id] = dict(values)
     resolve = float(data["resolve_after_min"]) * 60

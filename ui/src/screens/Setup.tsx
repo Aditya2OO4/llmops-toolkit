@@ -10,7 +10,7 @@ import { StatusBadge } from "../components/StatusBadge/StatusBadge";
 import { Tabs } from "../components/Tabs/Tabs";
 import { VerdictSkeleton } from "../components/Verdict/Verdict";
 import { en } from "../copy/en";
-import { DOCTOR, FRAMEWORKS, INSTALL, snippet, type Framework } from "../lib/snippets";
+import { beaconSnippet, DOCTOR, FRAMEWORKS, INSTALL, snippet, type Framework } from "../lib/snippets";
 import styles from "./Setup.module.css";
 
 export const LATE_AFTER_MS = 60_000; // show the checks after a minute without data (PRODUCT_UX Section 6)
@@ -117,7 +117,31 @@ function SetupBody({ status, phase }: { status: SetupStatus; phase: SetupPhase }
           </li>
         </ol>
       </section>
+      {status.beacon_key ? <ClickTracking status={status} key={status.beacon_key} /> : null}
     </div>
+  );
+}
+
+/** Optional step 4: the click-timing script, with a plain statement of what it does and does not collect. */
+function ClickTracking({ status }: { status: SetupStatus }) {
+  const g = en.setup.guard;
+  return (
+    <section aria-labelledby="setup-guard">
+      <h2 id="setup-guard" className={styles.section}>
+        {g.title}
+      </h2>
+      <div className={`${styles.step} ${styles.fourth}`}>
+        <p>{g.body}</p>
+        <CodeSnippet code={beaconSnippet(status.server_url, status.beacon_key ?? "")} label={g.snippet} />
+        <p>{g.collected}</p>
+        <p>{g.notCollected}</p>
+        <p className={styles.note}>{g.consent}</p>
+        <p className={styles.live} aria-live="polite">
+          {status.interactions_total > 0 ? g.on(status.interactions_total) : g.off}
+        </p>
+        <p className={styles.note}>{g.rules}</p>
+      </div>
+    </section>
   );
 }
 

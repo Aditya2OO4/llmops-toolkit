@@ -357,3 +357,9 @@ or "A visitor reached /admin". Guard only notifies; it never blocks, slows or ch
 - Thresholds and the private-route list are in `llmops_server/guard/guard.yaml` (copy it and point `LLMOPS_GUARD_CONFIG` at it).
 - GUARD-004/005 (prompt injection, secrets in answers) are off by default and need `LLMOPS_CAPTURE_CONTENT=true`.
 - Behind a proxy, run uvicorn with `--proxy-headers` so the visitor is the real client, not the proxy.
+
+### Watch how visitors click (G1, optional)
+On Setup, step 4 gives one line to paste into your pages: `<script src="http://SERVER/guard.js" data-service="my-app" data-env="production" data-key="..." defer></script>`.
+It sends only timing numbers (time between clicks, counts, pages per minute, form fill time), nothing anyone types or sees, and nothing at all when Do Not Track or Global Privacy Control is on.
+The browser checks (GUARD-006..008) start switched off; set `LLMOPS_GUARD_BROWSER_RULES=true` on the server to turn them on. Set `LLMOPS_GUARD_SALT` on both the server and your app so a visitor's click timing and requests share one id.
+You may need to tell your visitors or ask first, depending on where they live.

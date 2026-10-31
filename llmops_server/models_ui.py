@@ -128,6 +128,33 @@ client_rollups = Table(
 )
 Index("ix_client_rollups_client", client_rollups.c.service, client_rollups.c.client)
 
+# Guard browser beacon (docs/GUARD.md 1b): one row per timing report. Numbers only, no content.
+interactions = Table(
+    "interactions",
+    Base.metadata,
+    Column("id", IdType, primary_key=True, autoincrement=True),
+    Column("ts", TS, nullable=False),
+    Column("service", String(64), nullable=False),
+    Column("env", String(32), nullable=False),
+    Column("client", String(24), nullable=False),
+    Column("page", String(200), nullable=False),
+    Column("input_mode", String(16), nullable=False),
+    Column("ms_to_first_action", Float),
+    Column("click_gap_ms_p10", Float),
+    Column("click_gap_ms_median", Float),
+    Column("clicks", Integer, nullable=False),
+    Column("keys", Integer, nullable=False),
+    Column("pages_per_min", Integer, nullable=False),
+    Column("nav_gap_ms_min", Float),
+    Column("form_fill_ms", Float),
+    Column("form_fields", Integer, nullable=False),
+    Column("autofill", Boolean, nullable=False),
+    Column("pointer_moved_before_click", Boolean, nullable=False),
+    Column("scrolled_before_click", Boolean, nullable=False),
+    Column("untrusted_events", Integer, nullable=False),
+)
+Index("ix_interactions_app_ts", interactions.c.service, interactions.c.env, interactions.c.ts)
+
 # Visitors the owner chose to ignore (route "" = the whole client; else "expected on that route").
 guard_ignores = Table(
     "guard_ignores",

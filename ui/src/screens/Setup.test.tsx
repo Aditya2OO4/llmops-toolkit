@@ -64,3 +64,18 @@ describe("Setup screen", () => {
     expect(location.pathname).toBe("/setup");
   });
 });
+
+describe("Setup: optional click tracking", () => {
+  it("offers the script with what it does and does not collect, after the three steps", async () => {
+    renderAt("/setup", "empty");
+    expect(await screen.findByRole("heading", { level: 2, name: "Also watch how visitors click (optional)" })).toBeInTheDocument();
+    expect(screen.getByText(/never sends: what anyone types/)).toBeInTheDocument();
+    expect(screen.getByText(/Do Not Track/)).toBeInTheDocument();
+    const code = document.querySelector('[aria-label="Click tracking script"], pre, code');
+    expect(document.body.textContent).toContain('<script src="http://localhost:8765/guard.js"');
+    expect(document.body.textContent).toContain('data-key="demo0beacon0key0notreal"');
+    expect(code).not.toBeNull();
+    expect(screen.getByText("Not receiving click timing yet. Open a page that has the line above.")).toBeInTheDocument();
+  });
+});
+

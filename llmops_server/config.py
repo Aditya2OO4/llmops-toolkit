@@ -25,6 +25,12 @@ class ServerSettings(BaseSettings):
     retention_rollups_days: float = Field(default=90, gt=0)  # UI rollup tables
     guard_retention_days: float = Field(default=8, gt=0)  # per-visitor request counts (Guard)
     guard_config: str = ""  # optional guard.yaml that overrides the packaged thresholds
+    guard_salt: str = (
+        ""  # same value as the SDK's LLMOPS_GUARD_SALT so beacon and request ids match
+    )
+    guard_browser_rules: bool = (
+        False  # turn on GUARD-006..008 (off until G2 measures false positives)
+    )
     ui_dir: str = ""  # built UI (index.html + assets); empty = llmops_server/static
     insights_interval_s: float = Field(default=60, ge=0)  # evaluator period; 0 disables it
     insights_resolve_after_s: float = Field(default=0, ge=0)  # 0 = insights.yaml (10 minutes)

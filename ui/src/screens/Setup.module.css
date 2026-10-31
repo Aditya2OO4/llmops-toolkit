@@ -66,6 +66,10 @@
   padding-left: calc(var(--s6) + var(--s3));
 }
 
+.step.fourth::before {
+  content: "4"; /* the optional step sits outside the numbered list */
+}
+
 .step::before {
   content: counter(step);
   position: absolute;

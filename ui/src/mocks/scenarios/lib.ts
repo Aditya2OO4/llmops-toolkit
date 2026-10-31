@@ -87,6 +87,8 @@ export function setup(now: number, apps: string[], events: number): SetupStatus 
     first_event_at: events ? now - 6 * 86400 : null,
     apps_seen: apps,
     version: "0.1.0",
+    beacon_key: "demo0beacon0key0notreal",
+    interactions_total: 0,
   };
 }
 

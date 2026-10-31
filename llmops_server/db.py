@@ -13,13 +13,16 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from llmops_server.models import TABLES
-from llmops_server.models_ui import logs, route_rollups
+from llmops_server.models_ui import interactions, logs, route_rollups
 from llmops_server.rollups import Rollups, RouteCap
 from llmops_server.worker import BatchWorker
 
 log = logging.getLogger("llmops_server")
 Row = tuple[str, dict]  # (table name, column values)
-WRITE_TABLES = {name: model.__table__ for name, model in TABLES.items()} | {"logs": logs}
+WRITE_TABLES = {name: model.__table__ for name, model in TABLES.items()} | {
+    "logs": logs,
+    "interactions": interactions,
+}
 # Tables with a natural unique key: a retried event is not inserted twice, so not counted twice.
 DEDUPE_KEYS = {"spans": ("trace_id", "span_id"), "eval_scores": ("run_id", "case_id", "evaluator")}
 
@@ -79,7 +82,15 @@ class DbWriter(BatchWorker):
             grouped.setdefault(table, []).append(row)
         rollups = Rollups(self._route_cap) if self._insert else None
         with self.engine.begin() as conn:
-            for table in ("eval_runs", "spans", "llm_calls", "tasks", "eval_scores", "logs"):
+            for table in (
+                "eval_runs",
+                "spans",
+                "llm_calls",
+                "tasks",
+                "eval_scores",
+                "logs",
+                "interactions",
+            ):
                 rows = grouped.get(table)
                 if not rows:
                     continue

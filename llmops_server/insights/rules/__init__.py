@@ -40,4 +40,4 @@ def _never(ctx: Ctx) -> list[Finding]:
 rule("TASK-002", requires=5)(_never)
 rule("SETUP-001", requires=2)(_never)
 
-from llmops_server.insights.rules import ai, apps, guard, quality, requests  # noqa: E402,F401
+from llmops_server.insights.rules import ai, apps, guard, guard_browser, quality, requests  # noqa: E402,F401

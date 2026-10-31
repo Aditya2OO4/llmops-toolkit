@@ -86,7 +86,10 @@ def create_app(
     app.state.settings = settings or ServerSettings()
     cfg = app.state.settings
     app.state.insights_cfg = insights_config.load(
-        cfg.insights_config, cfg.insights_resolve_after_s or None, cfg.guard_config
+        cfg.insights_config,
+        cfg.insights_resolve_after_s or None,
+        cfg.guard_config,
+        cfg.guard_browser_rules,
     )
     app.state.services = ServiceTracker()
     app.state.started_at = time.time()
@@ -96,6 +99,13 @@ def create_app(
     app.include_router(api_ui_router)
     app.include_router(advanced_router)
     app.include_router(guard_router)
+
+    @app.get("/guard.js", include_in_schema=False)
+    def guard_js() -> Response:
+        script = (Path(__file__).parent / "guard" / "guard.js").read_text(encoding="utf-8")
+        headers = {"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"}
+        return Response(script, media_type="application/javascript", headers=headers)
+
     spa.install(
         app, Path(app.state.settings.ui_dir) if app.state.settings.ui_dir else spa.DEFAULT_DIR
     )

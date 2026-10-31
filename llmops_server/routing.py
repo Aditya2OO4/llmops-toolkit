@@ -11,6 +11,7 @@ from llmops_server.loki import LokiClient
 from llmops_server.schemas import (
     EvalEvent,
     Event,
+    InteractionEvent,
     LlmEvent,
     LogEvent,
     SpanEvent,
@@ -23,6 +24,13 @@ def _dt(ts: float) -> datetime:
         return datetime.fromtimestamp(ts, tz=timezone.utc)
     except (OverflowError, OSError, ValueError):
         return datetime.fromtimestamp(time.time(), tz=timezone.utc)
+
+
+def _interaction_row(e: InteractionEvent) -> dict:
+    row = e.model_dump(exclude={"type"})
+    row["ts"] = _dt(e.ts)
+    row["client"] = e.client or "c_000000000000"
+    return row
 
 
 def to_rows(e: Event) -> list[Row]:
@@ -132,6 +140,8 @@ def to_rows(e: Event) -> list[Row]:
                 },
             )
         ]
+    if isinstance(e, InteractionEvent):
+        return [("interactions", _interaction_row(e))]
     return []  # queue -> metrics only
 
 

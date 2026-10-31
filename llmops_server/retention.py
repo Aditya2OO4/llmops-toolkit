@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import Engine, delete, exists, select
 
 from llmops_server.models import EvalRun, EvalScore, LlmCall, Span, Task
-from llmops_server.models_ui import ROLLUPS, insights, logs
+from llmops_server.models_ui import ROLLUPS, insights, interactions, logs
 
 log = logging.getLogger("llmops_server")
 
@@ -58,6 +58,9 @@ def purge_ui(
         for name, (table, _) in ROLLUPS.items():
             when = now - timedelta(days=guard_days) if name == "client_rollups" else cut
             counts[name] = conn.execute(delete(table).where(table.c.bucket_ts < when)).rowcount
+        guard_cut = now - timedelta(days=guard_days)
+        stmt = delete(interactions).where(interactions.c.ts < guard_cut)
+        counts["interactions"] = conn.execute(stmt).rowcount
         stmt = delete(insights).where(insights.c.status == "resolved", insights.c.resolved_at < cut)
         counts["insights"] = conn.execute(stmt).rowcount
     return counts

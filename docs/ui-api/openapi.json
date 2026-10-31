@@ -1435,6 +1435,17 @@
             "title": "Apps Seen",
             "type": "array"
           },
+          "beacon_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beacon Key"
+          },
           "events_total": {
             "title": "Events Total",
             "type": "integer"
@@ -1449,6 +1460,11 @@
               }
             ],
             "title": "First Event At"
+          },
+          "interactions_total": {
+            "default": 0,
+            "title": "Interactions Total",
+            "type": "integer"
           },
           "server_url": {
             "title": "Server Url",

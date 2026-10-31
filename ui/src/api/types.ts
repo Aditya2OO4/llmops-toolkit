@@ -779,10 +779,17 @@ export interface components {
             api_key_hint: string | null;
             /** Apps Seen */
             apps_seen: string[];
+            /** Beacon Key */
+            beacon_key?: string | null;
             /** Events Total */
             events_total: number;
             /** First Event At */
             first_event_at: number | null;
+            /**
+             * Interactions Total
+             * @default 0
+             */
+            interactions_total: number;
             /** Server Url */
             server_url: string;
             /** Version */
