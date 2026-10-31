@@ -32,7 +32,7 @@ Current phase: none running; U7 done (CI green on f3364de). Next: Phase 15 Polis
 | - | G-audit Guard audit (no code) | done | docs/ui-review/guard-audit.md; awaiting owner "go G0" |
 | - | G0 Guard server-side rules | done | CI green on 81c47e9; owner said go G1 2026-10-31; docs/ui-review/G0.md |
 | - | G1 Guard browser beacon | done | CI green on 2a77a67; docs/ui-review/G1.md |
-| - | G2 Guard combined signals + measurement | built, awaiting CI + owner | owner said go G2 2026-10-31; docs/ui-review/G2.md |
+| - | G2 Guard combined signals + measurement | built, pushed 6cb739a, awaiting CI + owner | owner said go G2 2026-10-31; docs/ui-review/G2.md |
 | - | G3 Guard notifications | todo | |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
@@ -40,9 +40,19 @@ Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **State (2026-10-22):** U7 done (CI green on f3364de, owner approved). All U-phases done. Working tree clean,
-  Docker stack down. Open question for the owner: retire the old trace page `/ui/traces/{id}` (Phase 7)? Not retired.
-- **Next:** backend Phase 15 Polish (the last phase), only after the owner says "go".
+- **CHECKPOINT 2026-10-31 (Guard track):** G-audit, G0 (CI green 81c47e9) and G1 (CI green 2a77a67) are done. G2 is built and
+  pushed as 6cb739a, **CI not yet reported by the owner**: check `ci`, `ui` and the new `guard-replay` job (its summary prints the
+  measured rates; local run: 0/300 simulated people flagged, plain scripts noticed 100%, report `docs/ui-review/G2.md`).
+  G3 (notifications: email + webhook, daily digest for fyi, quiet hours, alert settings screen) is todo and needs the owner's "go G3".
+  Working tree clean at this checkpoint; Docker stack down; `ui/shots` holds only a few new screenshots (old ones were deleted on request).
+- **Open owner decisions (DECISIONS.md, 2026-10-31):** (1) guard.js uses a public beacon key in `/v1/ingest?key=` (text/plain), accepted only
+  for `interaction` events; (2) the server briefly sees the visitor's IP on a beacon request, hashes it at once, never stores it;
+  (3) GUARD-006..009 ship OFF (`LLMOPS_GUARD_BROWSER_RULES=true` turns them on): switch the default on or not.
+- **Not built / ideas:** Attention note "Turn on click tracking to check this"; per-visitor filter on Requests (finding links carry `client`
+  but Requests ignores it); client ids change on SDK restart unless `LLMOPS_GUARD_SALT` is set; Docker/Postgres path of Guard only proven by CI.
+- **Old state (2026-10-22):** U7 done (CI green on f3364de, owner approved). All U-phases done. Open question for the owner: retire the old
+  trace page `/ui/traces/{id}` (Phase 7)? Not retired.
+- **Next:** whichever the owner says "go" to: G3, or backend Phase 15 Polish (the last backend phase).
 - **Phase 15 brief (docs/PHASES.md):** README with GIF and screenshots (README + docs/img/*.png exist since U7; a GIF is
   still missing), `docs/why-not-otel.md`, PyPI packaging, license, changelog. Acceptance (CI): `python -m build` succeeds,
   `twine check` passes, a fresh venv install runs `llmops version`. Amendment: the published Docker image includes the UI
