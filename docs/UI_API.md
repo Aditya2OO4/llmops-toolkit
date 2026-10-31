@@ -128,3 +128,11 @@ The full API key is shown on Setup only when `LLMOPS_UI_AUTH=none`; otherwise th
 - A server test loads each example and validates it against the model; a UI test loads the same file as a fixture.
 - The `healthy`, `degraded`, `cost-spike`, `quality-regression`, `silent`, `empty` and `error` scenarios exist
   for every endpoint the screens use.
+
+## Guard: the ignore list (G0, owner approved 2026-10-31)
+Additive. `{client}` matches `^c_[0-9a-f]{12}$`; `env` defaults to the app's active environment.
+- `GET /api/v1/apps/{app}/guard/ignored` -> `{items:[{client, route, created_at}], resolved}`.
+- `POST /api/v1/apps/{app}/guard/ignored` body `{client, route?}` -> same shape; `resolved` = open findings closed now.
+  `route` empty = ignore the visitor ("Ignore this client"); `route` set = "Mark as expected" on that page only.
+- `DELETE /api/v1/apps/{app}/guard/ignored?client=&route=` -> the list after removal; 404 if it was not on the list.
+Guard findings use the normal Insight shape (rule ids `GUARD-001..005`); the visitor is the `client` in the evidence link query.

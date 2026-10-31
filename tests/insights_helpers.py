@@ -136,11 +136,11 @@ def send(client, events: list[dict]) -> None:
         post(client, events[i : i + 400])
 
 
-def run_rule(client, rule_id: str, now: float = NOW, app: str = APP, env: str = ENV):
+def run_rule(client, rule_id: str, now: float = NOW, app: str = APP, env: str = ENV, cfg=None):
     """Findings of one rule, evaluated directly (no store)."""
     from llmops_server.api_ui import queries as q
 
-    cfg = load()
+    cfg = cfg or load()
     with client.app.state.engine.connect() as conn:
         first = q.first_seen(conn, app, env)
         last = q.last_seen(conn, app, env) if first is not None else None

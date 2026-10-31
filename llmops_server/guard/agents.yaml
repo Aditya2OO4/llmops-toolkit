@@ -1,0 +1,16 @@
+# Clients that say what they are (user-agent token -> plain-words description). Version bump on change.
+version: 1
+declared:
+  GPTBot: OpenAI's web crawler
+  ChatGPT-User: ChatGPT visiting a page for a person
+  OAI-SearchBot: OpenAI's search crawler
+  ClaudeBot: Anthropic's web crawler
+  Claude-User: Claude visiting a page for a person
+  Claude-Web: Anthropic's web fetcher
+  anthropic-ai: Anthropic's web crawler
+  PerplexityBot: Perplexity's search crawler
+  Perplexity-User: Perplexity visiting a page for a person
+  Google-Extended: Google's AI training crawler
+  Bytespider: ByteDance's web crawler
+  CCBot: Common Crawl's web crawler
+  Amazonbot: Amazon's web crawler

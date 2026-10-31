@@ -42,7 +42,11 @@ def purge(
 
 
 def purge_ui(
-    engine: Engine, logs_days: float, rollups_days: float, now: datetime | None = None
+    engine: Engine,
+    logs_days: float,
+    rollups_days: float,
+    now: datetime | None = None,
+    guard_days: float = 8.0,
 ) -> dict[str, int]:
     """Delete expired product-UI rows (logs copy, rollups); returns {table: rows deleted}."""
     now = now or datetime.now(timezone.utc)
@@ -52,7 +56,8 @@ def purge_ui(
         counts["logs"] = conn.execute(delete(logs).where(logs.c.ts < cut)).rowcount
         cut = now - timedelta(days=rollups_days)
         for name, (table, _) in ROLLUPS.items():
-            counts[name] = conn.execute(delete(table).where(table.c.bucket_ts < cut)).rowcount
+            when = now - timedelta(days=guard_days) if name == "client_rollups" else cut
+            counts[name] = conn.execute(delete(table).where(table.c.bucket_ts < when)).rowcount
         stmt = delete(insights).where(insights.c.status == "resolved", insights.c.resolved_at < cut)
         counts["insights"] = conn.execute(stmt).rowcount
     return counts
@@ -69,8 +74,9 @@ class RetentionJob:
         interval_s: float,
         logs_days: float = 7,
         rollups_days: float = 90,
+        guard_days: float = 8.0,
     ) -> None:
-        self.logs_days, self.rollups_days = logs_days, rollups_days
+        self.logs_days, self.rollups_days, self.guard_days = logs_days, rollups_days, guard_days
         self.engine, self.spans_days, self.days, self.interval_s = (
             engine,
             spans_days,
@@ -91,7 +97,9 @@ class RetentionJob:
         while not self._stop.is_set():
             try:
                 counts = purge(self.engine, self.spans_days, self.days)
-                counts |= purge_ui(self.engine, self.logs_days, self.rollups_days)
+                counts |= purge_ui(
+                    self.engine, self.logs_days, self.rollups_days, guard_days=self.guard_days
+                )
                 if any(counts.values()):
                     log.info("retention: deleted %s", counts)
             except Exception as exc:  # noqa: BLE001 - try again next interval
@@ -109,7 +117,9 @@ def main(argv: list[str] | None = None) -> None:
     s = ServerSettings()
     engine = make_engine(s.db_url)
     counts = purge(engine, s.retention_spans_days, s.retention_days)
-    counts |= purge_ui(engine, s.retention_logs_days, s.retention_rollups_days)
+    counts |= purge_ui(
+        engine, s.retention_logs_days, s.retention_rollups_days, guard_days=s.guard_retention_days
+    )
     print(
         f"retention: spans > {s.retention_spans_days:g}d, other rows > {s.retention_days:g}d; "
         f"deleted {counts}"

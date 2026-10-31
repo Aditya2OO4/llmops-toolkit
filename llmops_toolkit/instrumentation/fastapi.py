@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from llmops_toolkit import _runtime, context, online
+from llmops_toolkit.instrumentation.client_id import client_attrs
 from llmops_toolkit.spans import Span
 
 log = logging.getLogger("llmops_toolkit")
@@ -29,6 +30,11 @@ def _route_template(scope: dict[str, Any]) -> str:
     route = scope.get("route")
     path = getattr(route, "path_format", None) or getattr(route, "path", None)
     return path if isinstance(path, str) and path else "unknown"
+
+
+def _guard_on() -> bool:
+    rt = _runtime.get()
+    return rt is None or rt.settings.guard_client_id
 
 
 class _Request:
@@ -58,6 +64,8 @@ class _Request:
             route = _route_template(scope)
             sp.name = f"{method} {route}"[:200]
             sp.attrs.update({"http.route": route, "http.method": method, "http.status": status})
+            if _guard_on():
+                sp.attrs.update(client_attrs(scope))
             sp.status_error = status >= 500
             sp.__exit__(type(exc) if exc else None, exc, None)
         except Exception:  # noqa: BLE001

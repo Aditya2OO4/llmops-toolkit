@@ -347,3 +347,13 @@ worse. A case shows its question and answer only if the app ran with `LLMOPS_CAP
 Versions that only have live (sampled) scores are labelled "Live sample", test runs "Test run".
 When a version scores clearly lower on a check, Needs attention shows a finding (QUAL-001) that
 links to this comparison; the Overview "Answer quality" number links here too.
+
+## Guard: notice unusual visitors (G0)
+Nothing to set up. The SDK adds an anonymous visitor id (`client.id`, a salted hash of the IP prefix and user-agent; the raw IP
+never leaves your app) to request spans, and Needs attention can then say "One visitor is sending many more requests than usual"
+or "A visitor reached /admin". Guard only notifies; it never blocks, slows or changes a response.
+- Choose **Ignore this client** on a finding for your own monitors or team. **Mark as expected** is for a private page that is meant to be open.
+- Set `LLMOPS_GUARD_SALT` (SDK) to keep ids stable across restarts; `LLMOPS_GUARD_CLIENT_ID=false` turns the id off.
+- Thresholds and the private-route list are in `llmops_server/guard/guard.yaml` (copy it and point `LLMOPS_GUARD_CONFIG` at it).
+- GUARD-004/005 (prompt injection, secrets in answers) are off by default and need `LLMOPS_CAPTURE_CONTENT=true`.
+- Behind a proxy, run uvicorn with `--proxy-headers` so the visitor is the real client, not the proxy.

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 
+import ci_guard
 import ci_phase1
 import ci_phase2
 import ci_phase3
@@ -44,6 +45,7 @@ def core() -> None:
     ci_ui4.run()
     ci_ui5.run()
     ci_ui6.run()
+    ci_guard.run()
     ci_ui7.run("core")
 
 
@@ -67,6 +69,7 @@ def advanced() -> None:
     ci_ui4.run()
     ci_ui5.run()
     ci_ui6.run()
+    ci_guard.run()
     ci_ui7.run("advanced")
 
 

@@ -15,6 +15,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
+from llmops_server.api_ui.guard import router as guard_router
 from llmops_server.api_ui.router import router as api_ui_router
 from llmops_server.backfill import backfill_if_empty
 from llmops_server.config import ServerSettings
@@ -59,6 +60,7 @@ def create_app(
             cfg.retention_interval_s,
             cfg.retention_logs_days,
             cfg.retention_rollups_days,
+            cfg.guard_retention_days,
         )
         retention.start()
         insights_job = InsightsJob(
@@ -84,7 +86,7 @@ def create_app(
     app.state.settings = settings or ServerSettings()
     cfg = app.state.settings
     app.state.insights_cfg = insights_config.load(
-        cfg.insights_config, cfg.insights_resolve_after_s or None
+        cfg.insights_config, cfg.insights_resolve_after_s or None, cfg.guard_config
     )
     app.state.services = ServiceTracker()
     app.state.started_at = time.time()
@@ -93,6 +95,7 @@ def create_app(
     app.include_router(ui_router)
     app.include_router(api_ui_router)
     app.include_router(advanced_router)
+    app.include_router(guard_router)
     spa.install(
         app, Path(app.state.settings.ui_dir) if app.state.settings.ui_dir else spa.DEFAULT_DIR
     )

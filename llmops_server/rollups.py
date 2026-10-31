@@ -17,6 +17,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from llmops_server.models_ui import (
+    CLIENT_INT,
     HTTP_BOUNDS_MS,
     HTTP_COLS,
     LLM_BOUNDS_MS,
@@ -101,6 +102,12 @@ class Rollups:
                 target["failed_5xx"] = target.get("failed_5xx", 0) + 1
         if 400 <= status < 500:
             cell["failed_4xx"] = cell.get("failed_4xx", 0) + 1
+        client = attrs.get("client.id")
+        if isinstance(client, str) and client:  # Guard: SDKs before G0 do not send it
+            ua = str(attrs.get("client.ua_family", "other"))[:24]
+            ckey = (*rkey[:3], client[:24], route, f"{min(status // 100, 9)}xx", ua)
+            target = self._cell("client_rollups", ckey)
+            target["requests"] = target.get("requests", 0) + 1
 
     def _add_llm_calls(self, row: dict[str, Any]) -> None:
         cell = self._minute(row, "ts")
@@ -142,6 +149,7 @@ class Rollups:
             raise RuntimeError(f"rollups need PostgreSQL or SQLite, not {conn.dialect.name}")
         ints = {"minute_rollups": MINUTE_INT, "route_rollups": ROUTE_INT}
         ints["model_rollups"] = MODEL_INT
+        ints["client_rollups"] = CLIENT_INT
         for name, cells in self.acc.items():
             if not cells:
                 continue

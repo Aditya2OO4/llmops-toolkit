@@ -51,3 +51,8 @@ The UI track has its own workflow, `.github/workflows/ui.yml`, so the existing b
 The existing stack job additionally proves, from U0 on: `GET /` returns the UI HTML, `GET /api/v1/apps` returns 200, and old routes still respond.
 From U7: `scripts/ci_stack_check.py --mode core` and `--mode advanced` both pass.
 Evidence for UI phases = green `ui` and `ui-e2e` jobs, the `ui-screenshots` artifact, and the Pages demo link.
+
+## Guard gates (from G0)
+Stack test: a scripted burst against the demo app produces a GUARD finding within 2 minutes; normal demo traffic produces none; "Ignore this client" suppresses it.
+From G1: guard.js is < 5 KB, sends nothing when DNT/GPC is set, and the payload contains only the documented fields.
+From G2: replay corpus report (plain, humanized, keyboard-only, assistive-tech simulations) with measured false-positive and miss rates printed in the job summary.

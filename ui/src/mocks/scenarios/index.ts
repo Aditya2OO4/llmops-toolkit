@@ -6,6 +6,7 @@ import { healthy } from "./healthy";
 import type { Scenario, ScenarioName } from "./lib";
 import { qualityRegression } from "./quality-regression";
 import { silent } from "./silent";
+import { unusualVisitors } from "./unusual-visitors";
 
 export type { Scenario, ScenarioName } from "./lib";
 
@@ -15,6 +16,7 @@ export const SCENARIOS: Record<ScenarioName, (now: number) => Scenario> = {
   "cost-spike": costSpike,
   "quality-regression": qualityRegression,
   silent,
+  "unusual-visitors": unusualVisitors,
   empty,
   error,
 };

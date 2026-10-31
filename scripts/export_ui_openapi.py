@@ -13,6 +13,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from llmops_server.api_ui.advanced import router as advanced_router
+from llmops_server.api_ui.guard import router as guard_router
 from llmops_server.api_ui.router import router
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "ui-api" / "openapi.json"
@@ -22,6 +23,7 @@ def schema() -> dict:
     app = FastAPI(title="llmops UI read API", version="1")
     app.include_router(router)
     app.include_router(advanced_router)
+    app.include_router(guard_router)
     return app.openapi()
 
 

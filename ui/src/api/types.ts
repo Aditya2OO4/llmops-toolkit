@@ -81,6 +81,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app}/guard/ignored": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ignored */
+        get: operations["list_ignored_api_v1_apps__app__guard_ignored_get"];
+        put?: never;
+        /** Add Ignored */
+        post: operations["add_ignored_api_v1_apps__app__guard_ignored_post"];
+        /** Remove Ignored */
+        delete: operations["remove_ignored_api_v1_apps__app__guard_ignored_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps/{app}/insights": {
         parameters: {
             query?: never;
@@ -461,6 +480,35 @@ export interface components {
             ts: number;
             /** What */
             what: string | null;
+        };
+        /** IgnoreRequest */
+        IgnoreRequest: {
+            /** Client */
+            client: string;
+            /**
+             * Route
+             * @default
+             */
+            route: string;
+        };
+        /** Ignored */
+        Ignored: {
+            /** Client */
+            client: string;
+            /** Created At */
+            created_at: number;
+            /** Route */
+            route: string;
+        };
+        /** IgnoredResponse */
+        IgnoredResponse: {
+            /** Items */
+            items: components["schemas"]["Ignored"][];
+            /**
+             * Resolved
+             * @default 0
+             */
+            resolved: number;
         };
         /**
          * Insight
@@ -1008,6 +1056,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangesResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_ignored_api_v1_apps__app__guard_ignored_get: {
+        parameters: {
+            query?: {
+                env?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IgnoredResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_ignored_api_v1_apps__app__guard_ignored_post: {
+        parameters: {
+            query?: {
+                env?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IgnoreRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IgnoredResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_ignored_api_v1_apps__app__guard_ignored_delete: {
+        parameters: {
+            query: {
+                client: string;
+                route?: string;
+                env?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IgnoredResponse"];
                 };
             };
             /** @description Default Response */

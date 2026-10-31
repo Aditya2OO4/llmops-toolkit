@@ -10,6 +10,7 @@ export type ScenarioName =
   | "cost-spike"
   | "quality-regression"
   | "silent"
+  | "unusual-visitors"
   | "empty"
   | "error";
 

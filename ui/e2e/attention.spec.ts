@@ -51,6 +51,17 @@ const EXPECTED: Record<string, Expected> = {
     snoozed: 0,
     resolved: [],
   },
+  "unusual-visitors": {
+    answer: "3 things need your attention.",
+    detail: "Start with: A visitor reached /admin/users, a page that is usually private",
+    open: [
+      "A visitor reached /admin/users, a page that is usually private",
+      "One visitor is sending many more requests than usual",
+      "GPTBot visited 38 times in the last 24 hours",
+    ],
+    snoozed: 0,
+    resolved: ["3 of every 100 requests to /apply are failing"],
+  },
 };
 
 const titles = (page: import("@playwright/test").Page) =>
@@ -129,7 +140,7 @@ test("server unreachable: says what to do", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("Can't reach the llmops server at http://localhost:8765");
 });
 
-for (const scenario of ["healthy", "degraded", "cost-spike"]) {
+for (const scenario of ["healthy", "degraded", "cost-spike", "unusual-visitors"]) {
   for (const theme of THEMES) {
     for (const width of WIDTHS) {
       test(`attention accessible: ${scenario} ${theme} ${width}`, async ({ page }) => {

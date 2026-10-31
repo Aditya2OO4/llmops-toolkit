@@ -11,6 +11,7 @@ from llmops_server.insights.rules import RULES
 from llmops_server.models import TABLES
 from llmops_server.models_ui import ROLLUPS, insights, logs
 from tests.insights_helpers import NOW, evals, every, log, send, task
+from tests.test_guard import burst
 from tests.test_insights_rules import _with_slow_ai, history, traffic
 from tests.test_insights_rules_ai import calls
 
@@ -41,6 +42,9 @@ FIRE = {
         task(ts, "failure" if i < 2 else "success") for i, ts in enumerate(every(*RECENT, 20))
     ],
     "SILENT-001": lambda: traffic(10, span=(NOW - 1800, NOW - 1740)),
+    "GUARD-001": lambda: burst("c_aaaaaaaaaaaa", 400),
+    "GUARD-002": lambda: burst("c_aaaaaaaaaaaa", 2, "/admin"),
+    "GUARD-003": lambda: burst("c_aaaaaaaaaaaa", 5, ua="GPTBot"),
 }
 ENABLED = sorted(r for r in RULES if config.load().enabled(r))
 

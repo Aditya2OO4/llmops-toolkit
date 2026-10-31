@@ -570,6 +570,73 @@
         "title": "ExpensiveRequest",
         "type": "object"
       },
+      "IgnoreRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "client": {
+            "pattern": "^c_[0-9a-f]{12}$",
+            "title": "Client",
+            "type": "string"
+          },
+          "route": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Route",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client"
+        ],
+        "title": "IgnoreRequest",
+        "type": "object"
+      },
+      "Ignored": {
+        "additionalProperties": false,
+        "properties": {
+          "client": {
+            "title": "Client",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client",
+          "route",
+          "created_at"
+        ],
+        "title": "Ignored",
+        "type": "object"
+      },
+      "IgnoredResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Ignored"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "resolved": {
+            "default": 0,
+            "title": "Resolved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "IgnoredResponse",
+        "type": "object"
+      },
       "Insight": {
         "additionalProperties": false,
         "description": "docs/INSIGHTS.md Section 2. `last_seen` of a resolved finding is when it was resolved.",
@@ -2093,6 +2160,201 @@
           }
         },
         "summary": "App Changes"
+      }
+    },
+    "/api/v1/apps/{app}/guard/ignored": {
+      "delete": {
+        "operationId": "remove_ignored_api_v1_apps__app__guard_ignored_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "client",
+            "required": true,
+            "schema": {
+              "pattern": "^c_[0-9a-f]{12}$",
+              "title": "Client",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "route",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Route",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IgnoredResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Remove Ignored"
+      },
+      "get": {
+        "operationId": "list_ignored_api_v1_apps__app__guard_ignored_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IgnoredResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "List Ignored"
+      },
+      "post": {
+        "operationId": "add_ignored_api_v1_apps__app__guard_ignored_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IgnoreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IgnoredResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Add Ignored"
       }
     },
     "/api/v1/apps/{app}/insights": {

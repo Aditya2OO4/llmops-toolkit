@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { useApps, useInsights, useSnooze, waiting } from "../api/hooks";
+import { useApps, useIgnoreClient, useInsights, useSnooze, waiting } from "../api/hooks";
 import type { Insight } from "../api/models";
 import { Disclosure } from "../components/Disclosure/Disclosure";
-import { InsightItem } from "../components/InsightItem/InsightItem";
+import { guardClient, InsightItem } from "../components/InsightItem/InsightItem";
 import { ScreenTitle } from "../components/ScreenTitle/ScreenTitle";
 import { EmptyState, ErrorState } from "../components/States/States";
 import { Tabs } from "../components/Tabs/Tabs";
@@ -25,6 +25,8 @@ export function Attention() {
   const open = useInsights(app, env, "open");
   const resolved = useInsights(tab === "resolved" ? app : undefined, env, "resolved");
   const snooze = useSnooze(app);
+  const ignore = useIgnoreClient(app, env);
+  const onlyGuard = params.get("show") === "unusual";
   const apps = useApps();
   const answerRef = useRef<HTMLDivElement>(null);
   const now = Date.now() / 1000;
@@ -47,6 +49,13 @@ export function Attention() {
     setParams(p, { replace: true });
   }
 
+  function toggleGuard() {
+    const p = new URLSearchParams(params);
+    if (onlyGuard) p.delete("show");
+    else p.set("show", "unusual");
+    setParams(p, { replace: true });
+  }
+
   function onSnooze(id: string) {
     snooze.mutate(id, { onSuccess: () => answerRef.current?.focus() });
   }
@@ -54,7 +63,9 @@ export function Attention() {
   // Nothing has ever arrived: Setup is the only useful page (same rule as Overview).
   if (apps.data && apps.data.items.length === 0 && !apps.isFetching) return <Navigate replace to="/setup" />;
 
-  const items = open.data?.items ?? [];
+  const all = open.data?.items ?? [];
+  const hasGuard = all.some((i) => i.rule_id.startsWith("GUARD-"));
+  const items = onlyGuard && hasGuard ? all.filter((i) => i.rule_id.startsWith("GUARD-")) : all;
   const shown = waiting(items, now);
   const later = items.filter((i) => !shown.includes(i));
   const item = (i: Insight, canSnooze: boolean) => (
@@ -66,6 +77,8 @@ export function Attention() {
         now={now}
         onSnooze={canSnooze ? onSnooze : undefined}
         snoozing={snooze.isPending && snooze.variables === i.id}
+        onIgnore={canSnooze && guardClient(i) ? (who) => ignore.mutate(who) : undefined}
+        ignoring={ignore.isPending}
       />
     </li>
   );
@@ -94,6 +107,25 @@ export function Attention() {
               <p className={styles.problem} role="alert">
                 {t.snoozeFailed}
               </p>
+            ) : null}
+            {ignore.isError ? (
+              <p className={styles.problem} role="alert">
+                {t.guard.failed}
+              </p>
+            ) : null}
+            {hasGuard && tab === "open" ? (
+              <div className={styles.filters}>
+                <button
+                  type="button"
+                  className={styles.filter}
+                  aria-pressed={onlyGuard}
+                  aria-label={t.guard.filterLabel}
+                  onClick={toggleGuard}
+                >
+                  {t.guard.filter}
+                </button>
+                {onlyGuard ? <span className={styles.note}>{t.guard.note}</span> : null}
+              </div>
             ) : null}
             <Tabs
               label={t.tabs}

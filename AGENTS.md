@@ -59,3 +59,4 @@ Traps
 - The SPA fallback at `/` must not shadow existing routes (`/v1`, `/api`, `/metrics`, `/healthz`, any existing trace page route).
 - Look at screenshots with the Read tool; never claim a screen "looks right" without looking.
 - Self-host fonts and scripts in the UI; no third-party CDNs.
+17. Guard: never add blocking, rate limiting or challenge behavior. Raw IPs never leave the host app (SDK hashes); contract changes need owner approval + version bump.

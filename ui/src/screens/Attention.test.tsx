@@ -67,4 +67,28 @@ describe("Needs attention screen", () => {
     renderAt("/apps/job-hunter/attention", "empty");
     expect(await screen.findByRole("heading", { level: 1, name: "Is my app connected?" })).toBeInTheDocument();
   });
+
+  it("Guard: filters to unusual visitors and Ignore this client hides that visitor's findings", async () => {
+    renderAt("/apps/job-hunter/attention", "unusual-visitors");
+    expect(await screen.findByText("3 things need your attention.")).toBeInTheDocument();
+    const filter = screen.getByRole("button", { name: "Show only findings about unusual visitors" });
+    expect(filter).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(filter);
+    expect(filter).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Ignoring only stops these notices. Nothing is ever blocked.")).toBeInTheDocument();
+    const spike = screen.getByRole("article", { name: /sending many more requests than usual/ });
+    expect(within(spike).queryByRole("button", { name: "Mark as expected" })).toBeNull();
+    fireEvent.click(within(spike).getByRole("button", { name: "Ignore this client" }));
+    expect(await screen.findByText("2 things need your attention.")).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /sending many more requests than usual/ })).toBeNull();
+    const admin = screen.getByRole("article", { name: /reached \/admin\/users/ });
+    expect(within(admin).getByRole("button", { name: "Mark as expected" })).toBeInTheDocument();
+  });
+
+  it("Guard: no filter and no ignore button when no finding is about a visitor", async () => {
+    renderAt("/apps/job-hunter/attention", "degraded");
+    expect(await screen.findByText("2 things need your attention.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /unusual visitors/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ignore this client" })).toBeNull();
+  });
 });

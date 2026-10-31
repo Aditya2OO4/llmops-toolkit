@@ -6,6 +6,7 @@ async function call<T>(
   method: "GET" | "POST",
   path: string,
   query: Record<string, string | undefined> = {},
+  body?: unknown,
 ): Promise<T> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
@@ -14,7 +15,8 @@ async function call<T>(
   try {
     res = await fetch(`${BASE}/api/v1${path}${qs ? `?${qs}` : ""}`, {
       method,
-      headers: { Accept: "application/json" },
+      headers: body === undefined ? { Accept: "application/json" } : { Accept: "application/json", "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError("network", "unreachable");
@@ -45,6 +47,8 @@ export const httpApi: Api = {
   compare: (app, { a, b }) => get(`${appPath(app)}/quality/compare`, { a, b }),
   changes: (app, { env, range }) => get(`${appPath(app)}/changes`, { env, range }),
   advanced: () => get("/advanced"),
+  ignoreClient: (app, { env, client, route }) =>
+    call("POST", `${appPath(app)}/guard/ignored`, { env }, { client, route: route ?? "" }),
 };
 
 /** Where the UI expects the server, for error messages. */

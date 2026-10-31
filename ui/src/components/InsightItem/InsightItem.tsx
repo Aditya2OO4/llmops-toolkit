@@ -59,10 +59,20 @@ interface Props {
   now: number;
   onSnooze?: (id: string) => void;
   snoozing?: boolean;
+  /** Guard findings only: stop telling me about this visitor, or (with a route) about that page. */
+  onIgnore?: (who: { client: string; route?: string }) => void;
+  ignoring?: boolean;
+}
+
+/** The visitor a Guard finding is about: the `client` its evidence links point at. */
+export function guardClient(i: Insight): { client: string; route?: string } | null {
+  if (!i.rule_id.startsWith("GUARD-")) return null;
+  const q = i.evidence.links.find((l) => l.query.client)?.query;
+  return q?.client ? { client: q.client, route: q.route } : null;
 }
 
 /** One finding: what is wrong, why it matters, what to check, the evidence, and how we decided (P6, P10). */
-export function InsightItem({ insight: i, app, keep, now, onSnooze, snoozing = false }: Props) {
+export function InsightItem({ insight: i, app, keep, now, onSnooze, snoozing = false, onIgnore, ignoring = false }: Props) {
   const t = en.attention;
   const snoozed = i.snoozed_until !== null && i.snoozed_until > now;
   const when =
@@ -102,6 +112,28 @@ export function InsightItem({ insight: i, app, keep, now, onSnooze, snoozing = f
               </li>
             ))}
           </ul>
+        ) : null}
+        {i.status === "open" && onIgnore && guardClient(i) ? (
+          <>
+            <button
+              type="button"
+              className={styles.snooze}
+              onClick={() => !ignoring && onIgnore({ client: guardClient(i)?.client ?? "" })}
+              aria-disabled={ignoring}
+            >
+              {ignoring ? t.guard.ignoring : t.guard.ignore}
+            </button>
+            {i.rule_id === "GUARD-002" ? (
+              <button
+                type="button"
+                className={styles.snooze}
+                onClick={() => !ignoring && onIgnore(guardClient(i) ?? { client: "" })}
+                aria-disabled={ignoring}
+              >
+                {t.guard.expected}
+              </button>
+            ) : null}
+          </>
         ) : null}
         {i.status === "open" && !snoozed && onSnooze ? (
           <button

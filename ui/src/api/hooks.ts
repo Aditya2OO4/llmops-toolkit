@@ -46,6 +46,19 @@ export function useSnooze(app: string) {
   });
 }
 
+/** Guard: "Ignore this client" / "Mark as expected", then refresh everything that shows findings. */
+export function useIgnoreClient(app: string, env?: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (who: { client: string; route?: string }) => api.ignoreClient(app, { env, ...who }),
+    onSettled: async () => {
+      await Promise.all(
+        [["insights", app], ["summary", app], ["apps"]].map((queryKey) => client.invalidateQueries({ queryKey })),
+      );
+    },
+  });
+}
+
 export function useRequests(
   app: string | undefined,
   query: { env?: string; range: Range; tab: RequestTab; route?: string; limit: number },

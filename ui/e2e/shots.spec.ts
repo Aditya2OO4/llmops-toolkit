@@ -7,7 +7,7 @@ const SCREENS: { name: string; path: string; scenarios: readonly string[]; lateM
   { name: "overview-new-app", path: "/apps/research-agent", scenarios: ["healthy"] },
   { name: "setup", path: "/setup", scenarios: ["empty", "healthy", "error"] },
   { name: "setup-late", path: "/setup", scenarios: ["empty"], lateMs: 61_000 },
-  { name: "attention", path: "/apps/job-hunter/attention", scenarios: ["healthy", "degraded", "cost-spike", "quality-regression", "silent", "error"] },
+  { name: "attention", path: "/apps/job-hunter/attention", scenarios: ["healthy", "degraded", "cost-spike", "quality-regression", "silent", "error", "unusual-visitors"] },
   { name: "attention-resolved", path: "/apps/job-hunter/attention?tab=resolved", scenarios: ["degraded"] },
   { name: "requests", path: "/apps/job-hunter/requests", scenarios: ["healthy", "degraded", "error"] },
   { name: "requests-slowest", path: "/apps/job-hunter/requests?tab=slowest", scenarios: ["degraded"] },

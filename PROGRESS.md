@@ -29,6 +29,11 @@ Current phase: none running; U7 done (CI green on f3364de). Next: Phase 15 Polis
 | - | U5 AI usage | done | CI green on 3c56260 (ci + ui workflows); owner approved 2026-10-21 |
 | - | U6 Quality and changes | done | CI green on de0e6b8 (ci + ui workflows); owner approved 2026-10-21 |
 | - | U7 Polish and simplify the default stack | done | CI green on f3364de (ci + ui workflows); owner approved 2026-10-22 |
+| - | G-audit Guard audit (no code) | done | docs/ui-review/guard-audit.md; awaiting owner "go G0" |
+| - | G0 Guard server-side rules | built, awaiting CI + owner | owner said go G0 2026-10-31; docs/ui-review/G0.md |
+| - | G1 Guard browser beacon | todo | |
+| - | G2 Guard combined signals + measurement | todo | |
+| - | G3 Guard notifications | todo | |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
@@ -68,6 +73,9 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] CI green on f3364de + owner approval; old trace page decision still open (not retired)
 
 ## File map (read this instead of exploring; update it when files move)
+- Guard (G0): `llmops_server/guard/` (`guard.yaml`, `agents.yaml`, `config.py`, `data.py`, `patterns.py`, `store.py` ignore list), rules `insights/rules/guard.py`,
+  API `api_ui/guard.py`, tables `client_rollups` + `guard_ignores` (migration 0004), SDK `llmops_toolkit/instrumentation/client_id.py`,
+  UI `Attention.tsx` chip + `InsightItem` ignore buttons + scenario `unusual-visitors`, CI `scripts/ci_guard.py`, tests `tests/test_guard*.py`.
 - Server: `llmops_server/` - `main.py` (startup: migrate, backfill, retention + insights threads), `config.py` (LLMOPS_* settings),
   `db.py` (writer), `rollups.py` + `models_ui.py` (rollup/logs/insights tables), `migrations/versions/000N_*.py`.
 - UI read API: `llmops_server/api_ui/` - `router.py` (endpoints), `models.py` + `models_requests.py` + `models_ai.py` + `models_quality.py` (frozen Pydantic shapes), `advanced.py` (Advanced health, own router), `summary.py` (Overview, `changes()`), `requests.py` (Requests + story), `ai.py` (AI usage + series), `quality.py` (Quality versions + compare), `queries.py`; `llmops_server/trace_data.py` (one trace, shared with /ui/traces).

@@ -23,6 +23,8 @@ class ServerSettings(BaseSettings):
     retention_interval_s: float = Field(default=86_400, ge=0)  # 0 disables the in-server job
     retention_logs_days: float = Field(default=7, gt=0)  # Postgres logs copy (product UI)
     retention_rollups_days: float = Field(default=90, gt=0)  # UI rollup tables
+    guard_retention_days: float = Field(default=8, gt=0)  # per-visitor request counts (Guard)
+    guard_config: str = ""  # optional guard.yaml that overrides the packaged thresholds
     ui_dir: str = ""  # built UI (index.html + assets); empty = llmops_server/static
     insights_interval_s: float = Field(default=60, ge=0)  # evaluator period; 0 disables it
     insights_resolve_after_s: float = Field(default=0, ge=0)  # 0 = insights.yaml (10 minutes)

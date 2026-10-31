@@ -208,3 +208,8 @@ Format: `date - phase - decision - reason`
 - Server-side baseline for `llmops eval compare` (latest run of a dataset/prompt_version from Postgres via an API) - useful when CI has no local results file.
 - `helpfulness` judge rubric and per-dataset custom rubrics.
 - `dataset` column on `eval_runs` (and a dashboard dropdown) so several datasets per service get separate trends/regressions.
+
+- 2026-10-31 - guard - Notify-only; "unusual" wording; click/navigation speed via optional <5 KB timing-only browser script; spec in docs/GUARD.md; built after U7 - owner decision.
+- 2026-10-31 - guard - Any new event type or per-request client field needs a contract version bump and owner approval before it is built.
+- 2026-10-31 - guard G0 - Owner approved (by "go G0") the optional span attrs `client.id`/`client.ua_family` and the ignore-list API. Raw IP/UA are never sent, so the 24 h raw retention of GUARD.md s6 is moot; `client_rollups` is kept 8 days (`LLMOPS_GUARD_RETENTION_DAYS`).
+- 2026-10-31 - guard G0 - GUARD-001 history ends 60 min before the window, so a long burst does not become its own "usual". GUARD-004/005 ship disabled (need content capture). Link query `client` is carried for the Ignore button; the Requests screen does not filter by client yet (idea).

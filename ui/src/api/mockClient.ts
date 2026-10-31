@@ -47,6 +47,9 @@ function withSnooze(i: Insight): Insight {
   return until === undefined ? i : { ...i, snoozed_until: until };
 }
 
+// Guard findings the demo visitor chose to ignore; they disappear until the page is reloaded.
+const ignoredIds = new Set<string>();
+
 const isSnoozed = (i: Insight, now: number) => i.snoozed_until !== null && i.snoozed_until > now;
 
 function noData(app: string, range: Summary["range"]): Summary {
@@ -77,7 +80,7 @@ export const mockApi: Api = {
     const found = data().summaries[app];
     if (!found) return noData(app, range);
     const now = Date.now() / 1000;
-    const insights = found.insights.map(withSnooze).filter((i) => !isSnoozed(i, now));
+    const insights = found.insights.map(withSnooze).filter((i) => !isSnoozed(i, now) && !ignoredIds.has(i.id));
     let verdict = found.verdict;
     // The top finding was snoozed: like the server, the verdict follows what is left.
     const busy = verdict.level === "attention" || verdict.level === "critical";
@@ -92,7 +95,7 @@ export const mockApi: Api = {
   insights: async (app, { status }) => {
     const lists = data().insights[app];
     const now = Date.now() / 1000;
-    const items = (lists?.[status] ?? []).map(withSnooze);
+    const items = (lists?.[status] ?? []).filter((i) => status === "resolved" || !ignoredIds.has(i.id)).map(withSnooze);
     // Same order as the server: not snoozed first, the rest keep their order.
     items.sort((a, b) => Number(isSnoozed(a, now)) - Number(isSnoozed(b, now)));
     return { items, next_cursor: null };
@@ -148,6 +151,13 @@ export const mockApi: Api = {
     return { app, env: summary?.env ?? "local", range, items };
   },
   advanced: async () => data().advanced,
+  ignoreClient: async (app, { client, route }) => {
+    for (const i of data().insights[app]?.open ?? []) {
+      const links = i.evidence.links.filter((l) => l.query.client === client);
+      if (links.length && (!route || links.some((l) => l.query.route === route))) ignoredIds.add(i.id);
+    }
+    return { items: [{ client, route: route ?? "", created_at: Date.now() / 1000 }], resolved: ignoredIds.size };
+  },
   story: async (traceId) => {
     const found = data().stories[traceId];
     if (!found) throw new ApiError("http", "There is no request with this id. Stories are kept for 7 days.", 404, "not_found");

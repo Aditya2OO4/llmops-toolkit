@@ -114,8 +114,34 @@ insights = Table(
 Index("ix_insights_service_env_status", insights.c.service, insights.c.env, insights.c.status)
 Index("ix_insights_fingerprint", insights.c.fingerprint)
 
+# Guard (docs/GUARD.md): requests per anonymous client, route and status class, per minute.
+KEY_CLIENT = (*KEY_MINUTE, "client", "route", "status_class", "ua_family")
+CLIENT_INT = ("requests",)
+client_rollups = Table(
+    "client_rollups",
+    Base.metadata,
+    *[
+        Column(n, TS if n == "bucket_ts" else String(sz), primary_key=True, nullable=False)
+        for n, sz in zip(KEY_CLIENT, (64, 32, 0, 24, 200, 3, 24), strict=True)
+    ],
+    Column("requests", Integer, nullable=False, default=0),
+)
+Index("ix_client_rollups_client", client_rollups.c.service, client_rollups.c.client)
+
+# Visitors the owner chose to ignore (route "" = the whole client; else "expected on that route").
+guard_ignores = Table(
+    "guard_ignores",
+    Base.metadata,
+    Column("service", String(64), primary_key=True),
+    Column("env", String(32), primary_key=True),
+    Column("client", String(24), primary_key=True),
+    Column("route", String(200), primary_key=True),
+    Column("created_at", TS, nullable=False),
+)
+
 ROLLUPS = {
     "minute_rollups": (minute_rollups, KEY_MINUTE),
     "route_rollups": (route_rollups, KEY_ROUTE),
     "model_rollups": (model_rollups, KEY_MODEL),
+    "client_rollups": (client_rollups, KEY_CLIENT),
 }

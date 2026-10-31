@@ -21,6 +21,7 @@ code tree; use the file map. Old phase notes are in `docs/progress-archive.md` (
 6. `AGENTS.md` - hard rules and known traps
 7. `PROGRESS.md`, `DECISIONS.md` - current state and decision log
 - `docs/PRODUCT_UX.md` - what the product UI is and why (principles P1-P10)
+- `docs/GUARD.md` - notify-only unusual-behavior detection (phases G0-G3, built after the UI track)
 - `docs/DESIGN_SYSTEM.md`, `docs/UI_ARCHITECTURE.md`, `docs/UI_API.md`, `docs/INSIGHTS.md`, `docs/UI_PHASES.md` - UI build details and phase order
 
 If two documents disagree, the precedence is: EVENT_CONTRACT / METRICS >
@@ -80,3 +81,9 @@ the end of every phase. Update `PROGRESS.md` and `DECISIONS.md` in the same comm
 - Order of work mixes backend and U-phases: follow `docs/UI_PHASES.md` Section 1. Existing working backend is not rewritten.
 - UI commands (once `ui/` exists): `cd ui && npm ci && npm run dev:mock`;
   full check: `npm run typecheck && npm run lint && npm run lint:copy && npm test -- --run && npm run build && npm run e2e && npm run shots`.
+
+## Guard work
+- Guard NEVER blocks, slows or alters responses. Notify only. Wording is "unusual", not "bot"/"AI agent", unless the client declares itself.
+- Behavior signals are timing numbers only; never collect keystrokes, form values, mouse trails or page content. Honor DNT/GPC.
+- Rules must have tests proving assistive-tech, keyboard-only, autofill and own-team traffic do not fire them.
+- Thresholds are heuristics in `guard.yaml`; if false-positive rates cannot be measured, ship rules disabled by default.

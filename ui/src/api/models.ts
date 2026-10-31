@@ -24,6 +24,7 @@ export type QualityCompare = S["QualityCompare"];
 export type CheckCompare = S["CheckCompare"];
 export type WorseCase = S["WorseCase"];
 export type ChangesResponse = S["ChangesResponse"];
+export type IgnoredResponse = S["IgnoredResponse"];
 export type Advanced = S["Advanced"];
 export type Component = S["Component"];
 export type ErrorResponse = S["ErrorResponse"];
@@ -46,6 +47,8 @@ export interface Api {
   compare(app: string, query: { a?: string; b?: string }): Promise<QualityCompare>;
   changes(app: string, query: { env?: string; range: Range }): Promise<ChangesResponse>;
   advanced(): Promise<Advanced>;
+  /** Guard: stop telling me about this visitor (or, with a route, about that page for them). */
+  ignoreClient(app: string, query: { env?: string; client: string; route?: string }): Promise<IgnoredResponse>;
 }
 
 /** A failed API call. `network` means the server could not be reached at all. */

@@ -92,3 +92,5 @@ Details shows raw spans; keyboard-only path from an Attention item to its reques
   `scripts/ci_stack_check.py --mode core|advanced`. Ask the owner before retiring any old trace page.
 **Acceptance (CI):** both stack modes pass; all budgets; axe on every screen x scenario x theme; no console errors; 200% zoom test;
 complete screenshot artifact; Lighthouse accessibility >= 95 and performance >= 90 on the mock build (if practical, otherwise report why).
+
+## After U7 (owner decides when): G0 server-side rules, G1 browser timing beacon (new "interaction" event type), G2 combined signals + measured false-positive report, G3 notifications. Spec: docs/GUARD.md. Each needs its own "go".
