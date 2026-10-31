@@ -117,6 +117,47 @@ jobs:
           path: ui/test-results
           if-no-files-found: ignore
 
+  guard-replay:
+    # Guard G2: scripted and human-like sessions in real Chromium against the real guard.js, judged by the real
+    # rules. Prints measured false-positive and miss rates in the job summary; fails when a protected person
+    # (keyboard-only, screen reader, autofill, password manager, touch) is flagged or too many people are.
+    needs: [detect]
+    if: ${{ needs.detect.outputs.ui == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install the server
+        run: pip install -e ".[server]"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install UI dependencies
+        working-directory: ui
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Record the replay corpus (real browser sessions)
+        working-directory: ui
+        run: npm run e2e:guard
+      - name: Measured false-positive and miss rates
+        run: python scripts/guard_replay_report.py ui/e2e-guard/out/corpus.json --write g2-report.md
+      - name: Upload the corpus and report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: guard-replay
+          path: |
+            ui/e2e-guard/out/corpus.json
+            g2-report.md
+          if-no-files-found: warn
+
   pages:
     # Publishes the mock-data demo. One-time owner step: repo Settings -> Pages -> Source: GitHub Actions.
     needs: [detect, ui-e2e, ui-live]

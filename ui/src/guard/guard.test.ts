@@ -174,7 +174,10 @@ describe("guard.js", () => {
     load();
     const first = document.getElementById("a") as HTMLInputElement;
     first.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-    first.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertReplacementText" }));
+    for (const id of ["a", "b", "c", "d", "e"]) {
+      const field = document.getElementById(id) as HTMLInputElement;
+      field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertReplacementText" }));
+    }
     document.getElementById("f")?.dispatchEvent(new Event("submit", { bubbles: true }));
     expect(sent[0]?.events[0]).toMatchObject({ autofill: true, form_fields: 5 });
   });
@@ -221,4 +224,13 @@ describe("guard.js", () => {
     vi.advanceTimersByTime(30_000);
     expect(sent).toHaveLength(1);
   });
+
+  it("counts only the fields that were changed, so tabbing through a form is not filling it", () => {
+    document.body.innerHTML = `<form id="f"><input id="a"><input id="b"><input id="c"><input id="d"><input id="e"></form>`;
+    load();
+    for (const id of ["a", "b", "c", "d", "e"]) document.getElementById(id)?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    document.getElementById("f")?.dispatchEvent(new Event("submit", { bubbles: true }));
+    expect(sent[0]?.events[0]).toMatchObject({ form_fields: 0, autofill: false });
+  });
 });
+

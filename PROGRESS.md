@@ -31,8 +31,8 @@ Current phase: none running; U7 done (CI green on f3364de). Next: Phase 15 Polis
 | - | U7 Polish and simplify the default stack | done | CI green on f3364de (ci + ui workflows); owner approved 2026-10-22 |
 | - | G-audit Guard audit (no code) | done | docs/ui-review/guard-audit.md; awaiting owner "go G0" |
 | - | G0 Guard server-side rules | done | CI green on 81c47e9; owner said go G1 2026-10-31; docs/ui-review/G0.md |
-| - | G1 Guard browser beacon | built, awaiting CI + owner | owner said go G1 2026-10-31; docs/ui-review/G1.md |
-| - | G2 Guard combined signals + measurement | todo | |
+| - | G1 Guard browser beacon | done | CI green on 2a77a67; docs/ui-review/G1.md |
+| - | G2 Guard combined signals + measurement | built, awaiting CI + owner | owner said go G2 2026-10-31; docs/ui-review/G2.md |
 | - | G3 Guard notifications | todo | |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
@@ -73,6 +73,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] CI green on f3364de + owner approval; old trace page decision still open (not retired)
 
 ## File map (read this instead of exploring; update it when files move)
+- Guard (G2): rule GUARD-009 in `insights/rules/guard_browser.py`; replay corpus `ui/e2e-guard/corpus.spec.ts` (`npm run e2e:guard`, real Chromium, 16 profiles), report `scripts/guard_replay_report.py` -> `docs/ui-review/G2.md`; CI job `guard-replay` in `ui.yml`.
 - Guard (G1): `llmops_server/guard/guard.js` (served at `/guard.js`), `beacon.py` (beacon key, visitor id, limiter), `InteractionEvent` in `schemas.py`, table `interactions` (migration 0005), rules `insights/rules/guard_browser.py` (GUARD-006..008, off by default), UI Setup step 4, tests `tests/test_guard_browser.py`, `ui/src/guard/guard.test.ts`.
 - Guard (G0): `llmops_server/guard/` (`guard.yaml`, `agents.yaml`, `config.py`, `data.py`, `patterns.py`, `store.py` ignore list), rules `insights/rules/guard.py`,
   API `api_ui/guard.py`, tables `client_rollups` + `guard_ignores` (migration 0004), SDK `llmops_toolkit/instrumentation/client_id.py`,

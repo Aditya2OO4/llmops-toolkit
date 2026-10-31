@@ -90,7 +90,7 @@ The server creates the `eval_runs` row when it sees a new `run_id`.
 Timing numbers and counts only: never key contents, form values, mouse paths or page text.
 `ts`, `page` (<=200, path with ids replaced by `:id`), `input_mode` in {touch, mouse, keyboard_only},
 `ms_to_first_action`, `click_gap_ms_p10`, `click_gap_ms_median`, `nav_gap_ms_min`, `form_fill_ms` (each nullable, 0..86,400,000 ms),
-`clicks`, `keys`, `pages_per_min`, `form_fields`, `untrusted_events` (ints 0..100,000), `autofill`, `pointer_moved_before_click`,
+`clicks`, `keys`, `pages_per_min`, `form_fields` (fields that received input before submit),  `untrusted_events` (ints 0..100,000), `autofill`, `pointer_moved_before_click`,
 `scrolled_before_click` (bool). `client` is **set by the server** (anonymous hash of IP prefix + user-agent); a client-supplied value
 is ignored for browsers.
 

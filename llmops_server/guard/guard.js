@@ -38,23 +38,23 @@
   on(d, "keydown", function (e) { trust(e); keys++; act(); });
   on(d, "focusin", function (e) {
     var el = e.target;
-    if (el && el.form && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && (!form || form.el !== el.form)) form = { el: el.form, at: now(), auto: 0 };
+    if (el && el.form && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && (!form || form.el !== el.form)) form = { el: el.form, at: now(), auto: 0, f: [] };
   });
   on(d, "input", function (e) {
     trust(e);
-    var k = e.inputType;
-    if (form && (!k || k === "insertReplacementText" || k === "insertFromPaste" || k === "insertFromDrop")) form.auto = 1;
+    var k = e.inputType, el = e.target;
+    if (!form || el.form !== form.el) return;
+    if (form.f.indexOf(el) < 0) form.f.push(el);
+    if (!k || k === "insertReplacementText" || k === "insertFromPaste" || k === "insertFromDrop") form.auto = 1;
   });
   on(d, "submit", function (e) {
     trust(e);
     if (!form || form.el !== e.target) return;
-    var count = 0, auto = form.auto, els = e.target.elements;
-    for (var j = 0; j < els.length; j++) {
-      var type = els[j].type;
-      if (type && !/^(hidden|submit|button|reset|image)$/.test(type)) count++;
-      try { if (els[j].matches(":-webkit-autofill") || els[j].matches(":autofill")) auto = 1; } catch (x) { }
+    var auto = form.auto;
+    for (var j = 0; j < form.f.length; j++) {
+      try { if (form.f[j].matches(":-webkit-autofill") || form.f[j].matches(":autofill")) auto = 1; } catch (x) { }
     }
-    done = { ms: Math.round(now() - form.at), n: count, auto: auto };
+    done = { ms: Math.round(now() - form.at), n: form.f.length, auto: auto };
     send(1);
   });
 

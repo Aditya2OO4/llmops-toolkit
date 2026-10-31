@@ -73,3 +73,8 @@ rules:
     window_min: 60
     max_fill_ms: 800
     min_fields: 5
+  GUARD-009:   # several weak signals together (uses the GUARD-006..008 thresholds above)
+    enabled: false
+    window_min: 10
+    min_signals: 2
+    min_unpointered_clicks: 3

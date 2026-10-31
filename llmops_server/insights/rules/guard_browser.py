@@ -10,6 +10,7 @@ from __future__ import annotations
 from llmops_server.guard import data
 from llmops_server.insights.model import Ctx, Finding
 from llmops_server.insights.rules import rule
+from llmops_server.insights.rules.guard import is_sensitive
 
 NOTHING_BLOCKED = "Nothing was blocked."
 IGNORE_HINT = "If it is you or a tool you use, choose Ignore this client"
@@ -149,9 +150,87 @@ def _form_finding(r: dict, p: dict) -> Finding:
         numbers={"form_fill_ms": r["form_fill_ms"], "form_fields": float(r["form_fields"])},
         links=[_link(r["client"], r["page"])],
         how_decided=(
-            f"A form with {r['form_fields']} fields was filled in and sent in "
+            f"{r['form_fields']} fields of a form were filled in and sent in "
             f"{r['form_fill_ms'] / 1000:.2f} s, with no sign of autofill or pasting. "
             f"People usually need more than {p['max_fill_ms'] / 1000:.1f} s. "
-            f"We flag forms with at least {p['min_fields']} fields. {CANNOT_TELL}"
+            f"We flag at least {p['min_fields']} fields. {CANNOT_TELL}"
+        ),
+    )
+
+
+def signals(rows: list[dict], c6: dict, c7: dict, c8: dict, c9: dict) -> dict[str, str]:
+    """Weak signals in one visitor's reports: name -> plain words. Each has innocent causes."""
+    found: dict[str, str] = {}
+    for r in rows:
+        mode, clicks, p10 = r["input_mode"], r["clicks"], r["click_gap_ms_p10"]
+        if mode != "keyboard_only" and clicks >= c6["min_clicks"] and p10 is not None:
+            if p10 < c6["max_p10_ms"]:
+                found["fast clicks"] = f"clicks about {p10 / 1000:.2f} s apart"
+        gap = r["nav_gap_ms_min"]
+        if (
+            gap is not None
+            and gap < c7["max_nav_gap_ms"]
+            and r["pages_per_min"] >= c7["min_pages_per_min"]
+        ):
+            found["fast pages"] = f"{r['pages_per_min']} pages in a minute"
+        fill = r["form_fill_ms"]
+        if fill is not None and fill < c8["max_fill_ms"] and r["form_fields"] >= c8["min_fields"]:
+            if not r["autofill"]:
+                found["instant form"] = (
+                    f"a {r['form_fields']}-field form sent in {fill / 1000:.2f} s"
+                )
+        if r["untrusted_events"] > 0:
+            found["script-made events"] = f"{r['untrusted_events']} events made by a script"
+        # Only a mouse can be "pointerless": touch has no pointer, keyboard-only no clicks.
+        if (
+            mode == "mouse"
+            and clicks >= c9["min_unpointered_clicks"]
+            and not r["pointer_moved_before_click"]
+        ):
+            found["no pointer movement"] = f"{clicks} clicks without the pointer moving first"
+    return found
+
+
+@rule("GUARD-009", requires=0)
+def several_signals(ctx: Ctx) -> list[Finding]:
+    p = ctx.rule("GUARD-009")
+    by_client: dict[str, list[dict]] = {}
+    for r in _rows(ctx, p["window_min"]):
+        by_client.setdefault(r["client"], []).append(r)
+    start, end = ctx.window(p["window_min"])
+    sensitive = ctx.cfg.guard.get("sensitive_routes", [])
+    hits = data.route_hits(ctx.conn, ctx.app, ctx.env, start, end, ("2xx", "3xx"))
+    private = {c for (c, route) in hits if is_sensitive(route, sensitive)}
+    out = []
+    for client, rows in by_client.items():
+        found = signals(
+            rows, ctx.rule("GUARD-006"), ctx.rule("GUARD-007"), ctx.rule("GUARD-008"), p
+        )
+        if len(found) >= p["min_signals"]:
+            out.append(_combined(client, found, p, client in private))
+    return sorted(out, key=lambda f: -f.numbers["signals"])[:5]
+
+
+def _combined(client: str, found: dict[str, str], p: dict, private: bool) -> Finding:
+    action = "action" if private else "look"
+    extra = " It also opened a page that is usually private." if private else ""
+    return Finding(
+        rule_id="GUARD-009",
+        subject=client,
+        severity=action,
+        title="One visitor is moving much faster than people usually do",
+        why_it_matters=f"It may be a script or an automated assistant. {NOTHING_BLOCKED}{extra}",
+        what_to_check=[
+            "See what this visitor opened",
+            IGNORE_HINT,
+            "If it reached a private page, check who should have access",
+        ],
+        numbers={"signals": float(len(found))},
+        links=[_link(client)],
+        how_decided=(
+            f"{len(found)} signs together in {p['window_min']} minutes: "
+            + "; ".join(f"{name} ({what})" for name, what in found.items())
+            + f". We flag at least {p['min_signals']} together, because each one alone is common "
+            f"in normal use. {CANNOT_TELL}"
         ),
     )

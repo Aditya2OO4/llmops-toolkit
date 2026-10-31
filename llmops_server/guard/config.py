@@ -8,7 +8,7 @@ from typing import Any
 import yaml
 
 DEFAULT_FILE = Path(__file__).with_name("guard.yaml")
-BROWSER_RULES = ("GUARD-006", "GUARD-007", "GUARD-008")
+BROWSER_RULES = ("GUARD-006", "GUARD-007", "GUARD-008", "GUARD-009")
 AGENTS_FILE = Path(__file__).with_name("agents.yaml")
 
 

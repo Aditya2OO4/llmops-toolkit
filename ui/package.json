@@ -20,6 +20,7 @@
     "e2e": "playwright test --grep-invert @shots",
     "shots": "playwright test --grep @shots",
     "e2e:live": "playwright test --config playwright.live.config.ts",
+    "e2e:guard": "playwright test --config playwright.guard.config.ts",
     "gen:api": "openapi-typescript ../docs/ui-api/openapi.json -o src/api/types.ts",
     "gen:examples": "cross-env UPDATE_GOLDEN=1 vitest --run src/mocks/golden.test.ts"
   },

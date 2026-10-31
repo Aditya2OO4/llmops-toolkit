@@ -194,7 +194,10 @@ def form(**kw) -> dict:
 def test_g008_fires_for_an_instant_form(client):
     send(client, [form()])
     (f,) = run_rule(client, "GUARD-008")
-    assert (f.severity, f.subject) == ("fyi", f"{BOT}:/search") and "8 fields" in f.how_decided
+    assert (f.severity, f.subject) == (
+        "fyi",
+        f"{BOT}:/search",
+    ) and "8 fields of a form" in f.how_decided
 
 
 def test_g008_autofill_paste_short_and_slow_forms_do_not_fire(client):
@@ -214,11 +217,66 @@ def test_g008_autofill_paste_short_and_slow_forms_do_not_fire(client):
 
 def test_browser_rules_ship_off_and_one_switch_turns_them_on():
     off, on = config.load(), config.load(browser_rules=True)
-    for rid in ("GUARD-006", "GUARD-007", "GUARD-008"):
+    for rid in ("GUARD-006", "GUARD-007", "GUARD-008", "GUARD-009"):
         assert not off.enabled(rid) and on.enabled(rid)
     assert off.enabled("GUARD-001") and on.enabled("GUARD-001")
 
 
-@pytest.mark.parametrize("rid", ["GUARD-006", "GUARD-007", "GUARD-008"])
+@pytest.mark.parametrize("rid", ["GUARD-006", "GUARD-007", "GUARD-008", "GUARD-009"])
 def test_browser_rules_are_silent_without_the_beacon(client, rid):
     assert run_rule(client, rid) == []
+
+
+# GUARD-009 several weak signals together
+
+
+def test_g009_fires_for_two_signals_together(client):
+    send(client, [tap(untrusted_events=12, pointer_moved_before_click=False, click_gap_ms_p10=400)])
+    (f,) = run_rule(client, "GUARD-009")
+    assert (f.severity, f.subject, f.numbers["signals"]) == ("look", BOT, 2.0)
+    assert "script-made events" in f.how_decided and "no pointer movement" in f.how_decided
+
+
+def test_g009_one_signal_alone_never_fires(client):
+    slow = {"click_gap_ms_p10": 500}
+    send(
+        client,
+        [
+            tap(BOT, **slow, untrusted_events=40),  # only script-made events (a browser extension?)
+            tap(HUMAN, **slow, pointer_moved_before_click=False),  # only no pointer movement
+            tap(TEAM, click_gap_ms_p10=50),  # only fast clicks
+        ],
+    )
+    assert run_rule(client, "GUARD-009") == []
+
+
+def test_g009_touch_keyboard_and_assistive_tech_are_not_pointerless(client):
+    quiet = {"click_gap_ms_p10": 500, "pointer_moved_before_click": False}
+    send(
+        client,
+        [
+            tap(BOT, **quiet, input_mode="touch", untrusted_events=3),  # taps have no pointer moves
+            tap(HUMAN, **quiet, input_mode="keyboard_only", clicks=0, untrusted_events=5),
+        ],
+    )
+    assert run_rule(client, "GUARD-009") == []
+
+
+def test_g009_signals_from_different_reports_add_up_for_one_visitor(client):
+    send(client, [tap(click_gap_ms_p10=60), tap(untrusted_events=2, click_gap_ms_p10=None)])
+    assert [f.subject for f in run_rule(client, "GUARD-009")] == [BOT]
+
+
+def test_g009_becomes_action_when_it_also_reached_a_private_page(client):
+    from tests.test_guard import burst
+
+    send(client, [tap(click_gap_ms_p10=60, untrusted_events=4)])
+    send(client, burst(BOT, 2, "/admin/users"))
+    (f,) = run_rule(client, "GUARD-009")
+    assert f.severity == "action" and "usually private" in f.why_it_matters
+
+
+def test_g009_ignored_visitor_is_left_alone(client):
+    send(client, [tap(click_gap_ms_p10=60, untrusted_events=4)])
+    ignore(client, BOT)
+    assert run_rule(client, "GUARD-009") == []
