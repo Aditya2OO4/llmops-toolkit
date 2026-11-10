@@ -45,6 +45,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   check `ci` (new stack checks in `scripts/ci_notify.py`; `.env.ci` now has `LLMOPS_NOTIFY_INTERVAL_S=10` and `LLMOPS_NOTIFY_ALLOW_PRIVATE=true`;
   compose gained `extra_hosts: host.docker.internal` so the container can reach the capture webhook) and `ui` (axe/zoom/shots include `alerts`).
   After G3 is approved the Guard track is finished; next is Phase 15 Polish (needs "go").
+  CI on d006b27 failed (stack, cli) from a kombu 5.7.0 packaging bug, not G3; fixed in the next commit (packaging in the celery extra). ci_notify passed locally on real Docker.
   Local proof: 22 new Python tests, 4 new UI tests, axe + zoom on Alerts pass in real Chromium. Real email only proven with a stand-in SMTP server.
 - **CHECKPOINT 2026-10-31 (Guard track):** G-audit, G0 (CI green 81c47e9) and G1 (CI green 2a77a67) are done. G2 is built and
   pushed as 6cb739a, **CI not yet reported by the owner**: check `ci`, `ui` and the new `guard-replay` job (its summary prints the

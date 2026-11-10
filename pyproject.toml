@@ -27,7 +27,8 @@ server = [
     "pyyaml>=6.0",  # insights.yaml
 ]
 eval = ["pyyaml>=6.0"]
-celery = ["celery>=5.3", "redis>=5.0", "sqlalchemy>=2.0"]
+# packaging: kombu 5.7.0 imports it in its Redis transport without declaring it (2026-11)
+celery = ["celery>=5.3", "redis>=5.0", "sqlalchemy>=2.0", "packaging>=23.0"]
 dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.5", "celery>=5.3", "redis>=5.0"]
 
 [project.scripts]
