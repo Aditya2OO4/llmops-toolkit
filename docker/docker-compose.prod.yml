@@ -70,6 +70,13 @@ services:
       LLMOPS_API_KEY: ${LLMOPS_API_KEY:?set LLMOPS_API_KEY in .env.prod}
       LLMOPS_RETENTION_SPANS_DAYS: ${LLMOPS_RETENTION_SPANS_DAYS:-7}
       LLMOPS_RETENTION_DAYS: ${LLMOPS_RETENTION_DAYS:-90}
+      # Guard alerts (off until turned on in the UI). Empty SMTP settings = no email.
+      LLMOPS_PUBLIC_URL: ${LLMOPS_PUBLIC_URL:-}
+      LLMOPS_SMTP_HOST: ${LLMOPS_SMTP_HOST:-}
+      LLMOPS_SMTP_PORT: ${LLMOPS_SMTP_PORT:-587}
+      LLMOPS_SMTP_USER: ${LLMOPS_SMTP_USER:-}
+      LLMOPS_SMTP_PASSWORD: ${LLMOPS_SMTP_PASSWORD:-}
+      LLMOPS_SMTP_FROM: ${LLMOPS_SMTP_FROM:-}
     ports: ["127.0.0.1:${LLMOPS_SERVER_PORT:-8765}:8765"]  # trace page via SSH tunnel only
     depends_on:
       postgres: {condition: service_healthy}

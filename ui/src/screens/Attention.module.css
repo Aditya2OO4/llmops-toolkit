@@ -75,3 +75,12 @@
   border-color: var(--accent);
   background: var(--hover);
 }
+
+.alertsLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--tap);
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+}

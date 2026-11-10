@@ -3,7 +3,7 @@ import { ApiError, type Api, type ErrorResponse } from "./models";
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "";
 
 async function call<T>(
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PUT",
   path: string,
   query: Record<string, string | undefined> = {},
   body?: unknown,
@@ -49,6 +49,10 @@ export const httpApi: Api = {
   advanced: () => get("/advanced"),
   ignoreClient: (app, { env, client, route }) =>
     call("POST", `${appPath(app)}/guard/ignored`, { env }, { client, route: route ?? "" }),
+  alerts: (app, { env }) => get(`${appPath(app)}/alerts`, { env }),
+  saveAlerts: (app, { env }, body) => call("PUT", `${appPath(app)}/alerts`, { env }, body),
+  testAlerts: (app, { env }) => call("POST", `${appPath(app)}/alerts/test`, { env }),
+  alertLog: (app, { env }) => get(`${appPath(app)}/alerts/log`, { env }),
 };
 
 /** Where the UI expects the server, for error messages. */

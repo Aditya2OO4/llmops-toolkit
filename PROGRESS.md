@@ -32,14 +32,20 @@ Current phase: none running; U7 done (CI green on f3364de). Next: Phase 15 Polis
 | - | G-audit Guard audit (no code) | done | docs/ui-review/guard-audit.md; awaiting owner "go G0" |
 | - | G0 Guard server-side rules | done | CI green on 81c47e9; owner said go G1 2026-10-31; docs/ui-review/G0.md |
 | - | G1 Guard browser beacon | done | CI green on 2a77a67; docs/ui-review/G1.md |
-| - | G2 Guard combined signals + measurement | built, pushed 6cb739a, awaiting CI + owner | owner said go G2 2026-10-31; docs/ui-review/G2.md |
-| - | G3 Guard notifications | todo | |
+| - | G2 Guard combined signals + measurement | done | owner reported CI green 2026-11-10 (commit 6cb739a); docs/ui-review/G2.md |
+| - | G3 Guard notifications | built locally, not committed; awaiting commit/push, CI, owner | owner said go G3 2026-11-10; docs/ui-review/G3.md |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
+- **CHECKPOINT 2026-11-10 (Guard track):** G2 is done (owner: CI green). G3 (notifications) is built but NOT yet committed or pushed (owner asks for those as separate steps): alerts per app/env (webhook +
+  email), digest for `fyi`, quiet hours, Alerts screen at `/apps/:app/alerts` (link on Needs attention, shortcut `g n`). **CI not yet reported:**
+  check `ci` (new stack checks in `scripts/ci_notify.py`; `.env.ci` now has `LLMOPS_NOTIFY_INTERVAL_S=10` and `LLMOPS_NOTIFY_ALLOW_PRIVATE=true`;
+  compose gained `extra_hosts: host.docker.internal` so the container can reach the capture webhook) and `ui` (axe/zoom/shots include `alerts`).
+  After G3 is approved the Guard track is finished; next is Phase 15 Polish (needs "go").
+  Local proof: 22 new Python tests, 4 new UI tests, axe + zoom on Alerts pass in real Chromium. Real email only proven with a stand-in SMTP server.
 - **CHECKPOINT 2026-10-31 (Guard track):** G-audit, G0 (CI green 81c47e9) and G1 (CI green 2a77a67) are done. G2 is built and
   pushed as 6cb739a, **CI not yet reported by the owner**: check `ci`, `ui` and the new `guard-replay` job (its summary prints the
   measured rates; local run: 0/300 simulated people flagged, plain scripts noticed 100%, report `docs/ui-review/G2.md`).
@@ -83,6 +89,8 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - [x] CI green on f3364de + owner approval; old trace page decision still open (not retired)
 
 ## File map (read this instead of exploring; update it when files move)
+- Guard (G3): `llmops_server/notify/` (`store.py` settings + send log, `job.py` NotifyJob/run_once/plan, `channels.py` webhook + SMTP, `render.py` wording), API `api_ui/alerts.py`,
+  tables `alert_settings` + `notifications` (migration 0006), env `LLMOPS_SMTP_*`, `LLMOPS_PUBLIC_URL`, `LLMOPS_NOTIFY_*`, UI `ui/src/screens/Alerts.tsx`, tests `tests/test_notify.py`, `ui/src/screens/Alerts.test.tsx`, CI `scripts/ci_notify.py`.
 - Guard (G2): rule GUARD-009 in `insights/rules/guard_browser.py`; replay corpus `ui/e2e-guard/corpus.spec.ts` (`npm run e2e:guard`, real Chromium, 16 profiles), report `scripts/guard_replay_report.py` -> `docs/ui-review/G2.md`; CI job `guard-replay` in `ui.yml`.
 - Guard (G1): `llmops_server/guard/guard.js` (served at `/guard.js`), `beacon.py` (beacon key, visitor id, limiter), `InteractionEvent` in `schemas.py`, table `interactions` (migration 0005), rules `insights/rules/guard_browser.py` (GUARD-006..008, off by default), UI Setup step 4, tests `tests/test_guard_browser.py`, `ui/src/guard/guard.test.ts`.
 - Guard (G0): `llmops_server/guard/` (`guard.yaml`, `agents.yaml`, `config.py`, `data.py`, `patterns.py`, `store.py` ignore list), rules `insights/rules/guard.py`,

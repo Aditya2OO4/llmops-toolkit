@@ -225,6 +225,192 @@
         "title": "AiUsage",
         "type": "object"
       },
+      "AlertSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "digest_hour": {
+            "title": "Digest Hour",
+            "type": "integer"
+          },
+          "email_available": {
+            "title": "Email Available",
+            "type": "boolean"
+          },
+          "emails": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Emails",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "quiet_allow_action": {
+            "title": "Quiet Allow Action",
+            "type": "boolean"
+          },
+          "quiet_enabled": {
+            "title": "Quiet Enabled",
+            "type": "boolean"
+          },
+          "quiet_end": {
+            "title": "Quiet End",
+            "type": "integer"
+          },
+          "quiet_start": {
+            "title": "Quiet Start",
+            "type": "integer"
+          },
+          "scope": {
+            "enum": [
+              "guard",
+              "all"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "utc_offset_min": {
+            "title": "Utc Offset Min",
+            "type": "integer"
+          },
+          "webhook_hint": {
+            "title": "Webhook Hint",
+            "type": "string"
+          },
+          "webhook_secret_set": {
+            "title": "Webhook Secret Set",
+            "type": "boolean"
+          },
+          "webhook_set": {
+            "title": "Webhook Set",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "scope",
+          "webhook_set",
+          "webhook_hint",
+          "webhook_secret_set",
+          "emails",
+          "quiet_enabled",
+          "quiet_start",
+          "quiet_end",
+          "quiet_allow_action",
+          "utc_offset_min",
+          "digest_hour",
+          "email_available",
+          "updated_at"
+        ],
+        "title": "AlertSettings",
+        "type": "object"
+      },
+      "AlertSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "digest_hour": {
+            "default": 9,
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Digest Hour",
+            "type": "integer"
+          },
+          "emails": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Emails",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "quiet_allow_action": {
+            "default": false,
+            "title": "Quiet Allow Action",
+            "type": "boolean"
+          },
+          "quiet_enabled": {
+            "default": false,
+            "title": "Quiet Enabled",
+            "type": "boolean"
+          },
+          "quiet_end": {
+            "default": 7,
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Quiet End",
+            "type": "integer"
+          },
+          "quiet_start": {
+            "default": 22,
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Quiet Start",
+            "type": "integer"
+          },
+          "scope": {
+            "default": "guard",
+            "enum": [
+              "guard",
+              "all"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "utc_offset_min": {
+            "default": 0,
+            "maximum": 840.0,
+            "minimum": -720.0,
+            "title": "Utc Offset Min",
+            "type": "integer"
+          },
+          "webhook_secret": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Secret"
+          },
+          "webhook_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Url"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "AlertSettingsIn",
+        "type": "object"
+      },
       "AppItem": {
         "additionalProperties": false,
         "properties": {
@@ -1301,6 +1487,116 @@
         "title": "RequestsResponse",
         "type": "object"
       },
+      "SendLogItem": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "enum": [
+              "webhook",
+              "email"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "immediate",
+              "digest",
+              "test"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ts",
+          "channel",
+          "kind",
+          "ok",
+          "error",
+          "title"
+        ],
+        "title": "SendLogItem",
+        "type": "object"
+      },
+      "SendLogResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SendLogItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SendLogResponse",
+        "type": "object"
+      },
+      "SendResult": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "enum": [
+              "webhook",
+              "email"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel",
+          "ok",
+          "error"
+        ],
+        "title": "SendResult",
+        "type": "object"
+      },
+      "SendTestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SendResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "SendTestResponse",
+        "type": "object"
+      },
       "Series": {
         "additionalProperties": false,
         "description": "docs/UI_API.md: points [[ts, value]], usual [[ts, low, high]] or null, markers.",
@@ -2103,6 +2399,238 @@
           }
         },
         "summary": "App Ai"
+      }
+    },
+    "/api/v1/apps/{app}/alerts": {
+      "get": {
+        "operationId": "get_alerts_api_v1_apps__app__alerts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Get Alerts"
+      },
+      "put": {
+        "operationId": "put_alerts_api_v1_apps__app__alerts_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Put Alerts"
+      }
+    },
+    "/api/v1/apps/{app}/alerts/log": {
+      "get": {
+        "operationId": "alert_log_api_v1_apps__app__alerts_log_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendLogResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Alert Log"
+      }
+    },
+    "/api/v1/apps/{app}/alerts/test": {
+      "post": {
+        "operationId": "test_alerts_api_v1_apps__app__alerts_test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendTestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Test Alerts"
       }
     },
     "/api/v1/apps/{app}/changes": {

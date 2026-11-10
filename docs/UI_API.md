@@ -137,5 +137,22 @@ Additive. `{client}` matches `^c_[0-9a-f]{12}$`; `env` defaults to the app's act
 - `DELETE /api/v1/apps/{app}/guard/ignored?client=&route=` -> the list after removal; 404 if it was not on the list.
 Guard findings use the normal Insight shape (rule ids `GUARD-001..005`); the visitor is the `client` in the evidence link query.
 
+## Guard: alerts (G3, owner approved plan 2026-11-10)
+Additive. `env` defaults to the app's active environment. Everything is off until `enabled` is set. Secrets are never returned.
+- `GET /api/v1/apps/{app}/alerts` -> `{enabled, scope: "guard"|"all", webhook_set, webhook_hint, webhook_secret_set, emails[], quiet_enabled,
+  quiet_start, quiet_end, quiet_allow_action, utc_offset_min, digest_hour, email_available, updated_at}`.
+  `webhook_hint` is the host plus the last 4 characters; `email_available` says whether the server has SMTP set up.
+- `PUT /api/v1/apps/{app}/alerts` body `{enabled, scope?, webhook_url?, webhook_secret?, emails?, quiet_*?, utc_offset_min?, digest_hour?}` -> the saved
+  settings. `webhook_url` / `webhook_secret`: omitted or null = keep, `""` = remove. 400 for a bad email or a webhook address that is not
+  http(s) or that points at a private/local address (unless `LLMOPS_NOTIFY_ALLOW_PRIVATE=true`). Turning `enabled` from off to on records
+  the moment: only findings first seen after it are ever sent.
+- `POST /api/v1/apps/{app}/alerts/test` -> `{results:[{channel, ok, error}]}`; sends a clearly labelled test message to every channel that
+  is set up (works while alerts are off); 400 when there is no channel.
+- `GET /api/v1/apps/{app}/alerts/log` -> `{items:[{ts, channel: "webhook"|"email", kind: "immediate"|"digest"|"test", ok, error, title}]}`, newest 20.
+
+Webhook body (version 1, JSON, signed with `X-Llmops-Signature: sha256=<hex HMAC of the raw body>` when a secret is set):
+`{version, kind, app, env, sent_at, link, items:[{id, rule_id, severity, title, why_it_matters, what_to_check[], how_decided, numbers{}, first_seen}]}`.
+Changing this shape needs a `version` bump and tests.
+
 ## Setup status additions (G1)
 `GET /api/v1/setup/status` also returns `beacon_key` (public key for `guard.js`; null when the server has no API key) and `interactions_total` (click-timing reports received).

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useApps, useIgnoreClient, useInsights, useSnooze, waiting } from "../api/hooks";
 import type { Insight } from "../api/models";
 import { Disclosure } from "../components/Disclosure/Disclosure";
@@ -103,6 +103,9 @@ export function Attention() {
                 {!shown.length && later.length ? ` ${t.answer.snoozedDetail(later.length)}` : ""}
               </p>
             </div>
+            <Link className={styles.alertsLink} to={`/apps/${encodeURIComponent(app)}/alerts${keep()}`}>
+              {t.alertsLink}
+            </Link>
             {snooze.isError ? (
               <p className={styles.problem} role="alert">
                 {t.snoozeFailed}

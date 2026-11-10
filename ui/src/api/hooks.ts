@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from ".";
-import type { Insight, InsightStatus, Range, RequestTab, SeriesMetric } from "./models";
+import type { AlertSettingsIn, Insight, InsightStatus, Range, RequestTab, SeriesMetric } from "./models";
 
 const LIVE_MS = 5000; // Overview and Needs attention refresh every 5 s (docs/UI_ARCHITECTURE.md)
 
@@ -56,6 +56,31 @@ export function useIgnoreClient(app: string, env?: string) {
         [["insights", app], ["summary", app], ["apps"]].map((queryKey) => client.invalidateQueries({ queryKey })),
       );
     },
+  });
+}
+
+/** Guard alerts (G3). Settings are read on demand and never polled while the person is typing. */
+export function useAlerts(app: string, env?: string) {
+  return useQuery({ queryKey: ["alerts", app, env], queryFn: () => api.alerts(app, { env }) });
+}
+
+export function useAlertLog(app: string, env?: string) {
+  return useQuery({ queryKey: ["alert-log", app, env], queryFn: () => api.alertLog(app, { env }) });
+}
+
+export function useSaveAlerts(app: string, env?: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AlertSettingsIn) => api.saveAlerts(app, { env }, body),
+    onSuccess: (saved) => client.setQueryData(["alerts", app, env], saved),
+  });
+}
+
+export function useTestAlerts(app: string, env?: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.testAlerts(app, { env }),
+    onSettled: () => client.invalidateQueries({ queryKey: ["alert-log", app, env] }),
   });
 }
 

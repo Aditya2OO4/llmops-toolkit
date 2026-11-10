@@ -47,8 +47,18 @@ services:
       LLMOPS_API_KEY: ${LLMOPS_API_KEY:?set LLMOPS_API_KEY in .env}
       LLMOPS_INSIGHTS_INTERVAL_S: ${LLMOPS_INSIGHTS_INTERVAL_S:-60}  # Needs attention checks
       LLMOPS_INSIGHTS_RESOLVE_AFTER_S: ${LLMOPS_INSIGHTS_RESOLVE_AFTER_S:-0}  # 0 = insights.yaml
+      # Guard alerts (off until turned on in the UI). SMTP settings are optional; empty = no email.
+      LLMOPS_PUBLIC_URL: ${LLMOPS_PUBLIC_URL:-}  # used for the link inside messages
+      LLMOPS_NOTIFY_INTERVAL_S: ${LLMOPS_NOTIFY_INTERVAL_S:-60}
+      LLMOPS_NOTIFY_ALLOW_PRIVATE: ${LLMOPS_NOTIFY_ALLOW_PRIVATE:-false}  # webhooks to local addresses
+      LLMOPS_SMTP_HOST: ${LLMOPS_SMTP_HOST:-}
+      LLMOPS_SMTP_PORT: ${LLMOPS_SMTP_PORT:-587}
+      LLMOPS_SMTP_USER: ${LLMOPS_SMTP_USER:-}
+      LLMOPS_SMTP_PASSWORD: ${LLMOPS_SMTP_PASSWORD:-}
+      LLMOPS_SMTP_FROM: ${LLMOPS_SMTP_FROM:-}
     depends_on:
       postgres: {condition: service_healthy}
+    extra_hosts: ["host.docker.internal:host-gateway"]  # lets a webhook reach a tool on this machine
     ports: ["127.0.0.1:${LLMOPS_SERVER_PORT:-8765}:8765"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8765/healthz', timeout=3)"]

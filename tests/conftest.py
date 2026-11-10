@@ -135,6 +135,7 @@ def client(tmp_path, loki_calls):
         api_key=API_KEY,
         retention_interval_s=0,  # tests use 2025 timestamps; retention tested on its own
         insights_interval_s=0,  # tests run the evaluator themselves with a fixed clock
+        notify_interval_s=0,  # tests run the alert round themselves
     )
     app = create_app(settings, loki_transport=httpx.MockTransport(handler))
     with TestClient(app) as c:

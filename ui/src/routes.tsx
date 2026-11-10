@@ -27,6 +27,7 @@ const Requests = () => import("./screens/Requests").then((m) => ({ default: m.Re
 const AiUsage = () => import("./screens/AiUsage").then((m) => ({ default: m.AiUsage }));
 const Quality = () => import("./screens/Quality").then((m) => ({ default: m.Quality }));
 const RequestStory = () => import("./screens/RequestStory").then((m) => ({ default: m.RequestStory }));
+const Alerts = () => import("./screens/Alerts").then((m) => ({ default: m.Alerts }));
 const Setup = () => import("./screens/Setup").then((m) => ({ default: m.Setup }));
 const Advanced = () => import("./screens/Advanced").then((m) => ({ default: m.Advanced }));
 
@@ -42,6 +43,7 @@ export const routes: RouteObject[] = [
       { path: "apps/:app/requests", element: screen(Requests) },
       { path: "apps/:app/ai", element: screen(AiUsage) },
       { path: "apps/:app/quality", element: screen(Quality) },
+      { path: "apps/:app/alerts", element: screen(Alerts) },
       { path: "requests/:traceId", element: screen(RequestStory) },
       { path: "setup", element: screen(Setup) },
       { path: "advanced", element: screen(Advanced) },

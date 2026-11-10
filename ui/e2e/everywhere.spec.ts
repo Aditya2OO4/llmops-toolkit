@@ -10,6 +10,7 @@ export const SCREENS = {
   story: "/requests/4bf92f3577b34da6a3ce929d0e0e4736",
   ai: "/apps/job-hunter/ai",
   quality: "/apps/job-hunter/quality",
+  alerts: "/apps/job-hunter/alerts",
   setup: "/setup",
   advanced: "/advanced",
 } as const;

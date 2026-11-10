@@ -35,3 +35,14 @@ class ServerSettings(BaseSettings):
     insights_interval_s: float = Field(default=60, ge=0)  # evaluator period; 0 disables it
     insights_resolve_after_s: float = Field(default=0, ge=0)  # 0 = insights.yaml (10 minutes)
     insights_config: str = ""  # optional insights.yaml that overrides the packaged thresholds
+    # Guard notifications (G3). Secrets live here, never in the database or the API.
+    public_url: str = ""  # where people open this UI; used for the link inside messages
+    notify_interval_s: float = Field(default=60, ge=0)  # 0 disables sending
+    notify_allow_private: bool = False  # allow webhooks to private/loopback addresses
+    notify_max_attempts: int = Field(default=3, ge=1)
+    smtp_host: str = ""  # empty = email is not available
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    smtp_starttls: bool = True

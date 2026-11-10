@@ -61,6 +61,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app}/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Alerts */
+        get: operations["get_alerts_api_v1_apps__app__alerts_get"];
+        /** Put Alerts */
+        put: operations["put_alerts_api_v1_apps__app__alerts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app}/alerts/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alert Log */
+        get: operations["alert_log_api_v1_apps__app__alerts_log_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/apps/{app}/alerts/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Alerts */
+        post: operations["test_alerts_api_v1_apps__app__alerts_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps/{app}/changes": {
         parameters: {
             query?: never;
@@ -353,6 +405,87 @@ export interface components {
              */
             range: "1h" | "6h" | "24h" | "7d";
             spend: components["schemas"]["AiSpend"];
+        };
+        /** AlertSettings */
+        AlertSettings: {
+            /** Digest Hour */
+            digest_hour: number;
+            /** Email Available */
+            email_available: boolean;
+            /** Emails */
+            emails: string[];
+            /** Enabled */
+            enabled: boolean;
+            /** Quiet Allow Action */
+            quiet_allow_action: boolean;
+            /** Quiet Enabled */
+            quiet_enabled: boolean;
+            /** Quiet End */
+            quiet_end: number;
+            /** Quiet Start */
+            quiet_start: number;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "guard" | "all";
+            /** Updated At */
+            updated_at: number | null;
+            /** Utc Offset Min */
+            utc_offset_min: number;
+            /** Webhook Hint */
+            webhook_hint: string;
+            /** Webhook Secret Set */
+            webhook_secret_set: boolean;
+            /** Webhook Set */
+            webhook_set: boolean;
+        };
+        /** AlertSettingsIn */
+        AlertSettingsIn: {
+            /**
+             * Digest Hour
+             * @default 9
+             */
+            digest_hour: number;
+            /** Emails */
+            emails?: string[];
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Quiet Allow Action
+             * @default false
+             */
+            quiet_allow_action: boolean;
+            /**
+             * Quiet Enabled
+             * @default false
+             */
+            quiet_enabled: boolean;
+            /**
+             * Quiet End
+             * @default 7
+             */
+            quiet_end: number;
+            /**
+             * Quiet Start
+             * @default 22
+             */
+            quiet_start: number;
+            /**
+             * Scope
+             * @default guard
+             * @enum {string}
+             */
+            scope: "guard" | "all";
+            /**
+             * Utc Offset Min
+             * @default 0
+             */
+            utc_offset_min: number;
+            /** Webhook Secret */
+            webhook_secret?: string | null;
+            /** Webhook Url */
+            webhook_url?: string | null;
         };
         /** AppItem */
         AppItem: {
@@ -740,6 +873,49 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** SendLogItem */
+        SendLogItem: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "webhook" | "email";
+            /** Error */
+            error: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "immediate" | "digest" | "test";
+            /** Ok */
+            ok: boolean;
+            /** Title */
+            title: string;
+            /** Ts */
+            ts: number;
+        };
+        /** SendLogResponse */
+        SendLogResponse: {
+            /** Items */
+            items: components["schemas"]["SendLogItem"][];
+        };
+        /** SendResult */
+        SendResult: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "webhook" | "email";
+            /** Error */
+            error: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** SendTestResponse */
+        SendTestResponse: {
+            /** Results */
+            results: components["schemas"]["SendResult"][];
+        };
         /**
          * Series
          * @description docs/UI_API.md: points [[ts, value]], usual [[ts, low, high]] or null, markers.
@@ -1029,6 +1205,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AiUsage"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_alerts_api_v1_apps__app__alerts_get: {
+        parameters: {
+            query?: {
+                env?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertSettings"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_alerts_api_v1_apps__app__alerts_put: {
+        parameters: {
+            query?: {
+                env?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertSettings"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    alert_log_api_v1_apps__app__alerts_log_get: {
+        parameters: {
+            query?: {
+                env?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendLogResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    test_alerts_api_v1_apps__app__alerts_test_post: {
+        parameters: {
+            query?: {
+                env?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendTestResponse"];
                 };
             };
             /** @description Default Response */

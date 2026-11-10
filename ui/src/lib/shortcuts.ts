@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 /** "g" then a letter opens a screen of the current app (UI_PHASES U7). Listed on Advanced. */
-export const GO_KEYS: Record<string, string> = { o: "", a: "/attention", r: "/requests", i: "/ai", q: "/quality" };
+export const GO_KEYS: Record<string, string> = { o: "", a: "/attention", r: "/requests", i: "/ai", q: "/quality", n: "/alerts" };
 const WINDOW_MS = 1500; // time allowed between "g" and the letter
 
 /** Typing in a field, or holding a modifier, is never a shortcut. */

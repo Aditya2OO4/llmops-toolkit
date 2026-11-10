@@ -1,7 +1,7 @@
 // Mock API for the demo build and for screenshots: serves the scenario fixtures, never the network.
 import { isScenario, SCENARIOS, type ScenarioName } from "../mocks/scenarios";
 import { pulse } from "../mocks/scenarios/lib";
-import { ApiError, type Api, type Insight, type Summary } from "./models";
+import { ApiError, type AlertSettings, type Api, type Insight, type SendLogResponse, type Summary } from "./models";
 
 const KEY = "llmops.scenario";
 const DAY_S = 86_400;
@@ -49,6 +49,26 @@ function withSnooze(i: Insight): Insight {
 
 // Guard findings the demo visitor chose to ignore; they disappear until the page is reloaded.
 const ignoredIds = new Set<string>();
+
+// Guard alerts in the demo: kept in memory until the page is reloaded; nothing is ever sent.
+const OFF: AlertSettings = {
+  enabled: false,
+  scope: "guard",
+  webhook_set: false,
+  webhook_hint: "",
+  webhook_secret_set: false,
+  emails: [],
+  quiet_enabled: false,
+  quiet_start: 22,
+  quiet_end: 7,
+  quiet_allow_action: false,
+  utc_offset_min: 0,
+  digest_hour: 9,
+  email_available: true,
+  updated_at: null,
+};
+const alertSettings = new Map<string, AlertSettings>();
+const alertSends: SendLogResponse["items"] = [];
 
 const isSnoozed = (i: Insight, now: number) => i.snoozed_until !== null && i.snoozed_until > now;
 
@@ -158,6 +178,40 @@ export const mockApi: Api = {
     }
     return { items: [{ client, route: route ?? "", created_at: Date.now() / 1000 }], resolved: ignoredIds.size };
   },
+  alerts: async (app) => alertSettings.get(app) ?? OFF,
+  saveAlerts: async (app, _query, body) => {
+    const old = alertSettings.get(app) ?? OFF;
+    let hint = old.webhook_hint;
+    let webhookSet = old.webhook_set;
+    if (body.webhook_url !== undefined && body.webhook_url !== null) {
+      webhookSet = body.webhook_url !== "";
+      hint = webhookSet ? `${new URL(body.webhook_url).hostname}/...${body.webhook_url.slice(-4)}` : "";
+    }
+    const saved: AlertSettings = {
+      ...old,
+      ...body,
+      emails: body.emails ?? [],
+      scope: body.scope ?? "guard",
+      webhook_set: webhookSet,
+      webhook_hint: hint,
+      webhook_secret_set:
+        body.webhook_secret === undefined || body.webhook_secret === null
+          ? old.webhook_secret_set
+          : body.webhook_secret !== "",
+      updated_at: Date.now() / 1000,
+    };
+    alertSettings.set(app, saved);
+    return saved;
+  },
+  testAlerts: async (app) => {
+    const s = alertSettings.get(app) ?? OFF;
+    const channels: ("webhook" | "email")[] = [...(s.webhook_set ? (["webhook"] as const) : []), ...(s.emails.length ? (["email"] as const) : [])];
+    if (!channels.length) throw new ApiError("http", "Add a webhook address or an email address first.", 400, "bad_request");
+    const now = Date.now() / 1000;
+    for (const channel of channels) alertSends.unshift({ ts: now, channel, kind: "test", ok: true, error: "", title: "Test message" });
+    return { results: channels.map((channel) => ({ channel, ok: true, error: "" })) };
+  },
+  alertLog: async () => ({ items: alertSends.slice(0, 20) }),
   story: async (traceId) => {
     const found = data().stories[traceId];
     if (!found) throw new ApiError("http", "There is no request with this id. Stories are kept for 7 days.", 404, "not_found");

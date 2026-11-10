@@ -25,6 +25,10 @@ export type CheckCompare = S["CheckCompare"];
 export type WorseCase = S["WorseCase"];
 export type ChangesResponse = S["ChangesResponse"];
 export type IgnoredResponse = S["IgnoredResponse"];
+export type AlertSettings = S["AlertSettings"];
+export type AlertSettingsIn = S["AlertSettingsIn"];
+export type SendTestResponse = S["SendTestResponse"];
+export type SendLogResponse = S["SendLogResponse"];
 export type Advanced = S["Advanced"];
 export type Component = S["Component"];
 export type ErrorResponse = S["ErrorResponse"];
@@ -49,6 +53,11 @@ export interface Api {
   advanced(): Promise<Advanced>;
   /** Guard: stop telling me about this visitor (or, with a route, about that page for them). */
   ignoreClient(app: string, query: { env?: string; client: string; route?: string }): Promise<IgnoredResponse>;
+  /** Guard alerts (G3): settings, save, a test message, and the last sends. */
+  alerts(app: string, query: { env?: string }): Promise<AlertSettings>;
+  saveAlerts(app: string, query: { env?: string }, body: AlertSettingsIn): Promise<AlertSettings>;
+  testAlerts(app: string, query: { env?: string }): Promise<SendTestResponse>;
+  alertLog(app: string, query: { env?: string }): Promise<SendLogResponse>;
 }
 
 /** A failed API call. `network` means the server could not be reached at all. */

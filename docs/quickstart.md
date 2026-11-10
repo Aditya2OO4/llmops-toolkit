@@ -358,6 +358,14 @@ or "A visitor reached /admin". Guard only notifies; it never blocks, slows or ch
 - GUARD-004/005 (prompt injection, secrets in answers) are off by default and need `LLMOPS_CAPTURE_CONTENT=true`.
 - Behind a proxy, run uvicorn with `--proxy-headers` so the visitor is the real client, not the proxy.
 
+### Get told about unusual visitors (G3, optional)
+Open Needs attention, then **Set up alerts** (or press `g` then `n`). Alerts are off until you turn them on, and only things that start after that are sent.
+- **Webhook:** paste an address; we send a small signed JSON message (`docs/UI_API.md`, "Guard: alerts"). Slack, Teams and automation tools can receive it.
+- **Email:** set these on the server, then add addresses on the screen: `LLMOPS_SMTP_HOST`, `LLMOPS_SMTP_PORT` (587), `LLMOPS_SMTP_USER`, `LLMOPS_SMTP_PASSWORD`, `LLMOPS_SMTP_FROM`. Passwords never go through the screen.
+- Things worth a look or needing action go out about a minute after we notice; low-priority notes are collected into one daily summary. Quiet hours hold messages until they end.
+- `LLMOPS_PUBLIC_URL` puts a link to this app's Needs attention page in each message. Webhooks to private or local addresses are refused unless `LLMOPS_NOTIFY_ALLOW_PRIVATE=true`.
+- Alerts only tell you. Nothing is ever blocked. Use **Send a test message** to check the setup.
+
 ### Watch how visitors click (G1, optional)
 On Setup, step 4 gives one line to paste into your pages: `<script src="http://SERVER/guard.js" data-service="my-app" data-env="production" data-key="..." defer></script>`.
 It sends only timing numbers (time between clicks, counts, pages per minute, form fill time), nothing anyone types or sees, and nothing at all when Do Not Track or Global Privacy Control is on.

@@ -166,6 +166,44 @@ guard_ignores = Table(
     Column("created_at", TS, nullable=False),
 )
 
+# Guard notifications (docs/GUARD.md Section 7, G3): per app/env settings and a send log.
+# Everything is off until the owner turns it on; `enabled_since` stops old findings from being sent.
+alert_settings = Table(
+    "alert_settings",
+    Base.metadata,
+    Column("service", String(64), primary_key=True),
+    Column("env", String(32), primary_key=True),
+    Column("enabled", Boolean, nullable=False),
+    Column("enabled_since", TS),
+    Column("scope", String(8), nullable=False),  # guard | all
+    Column("webhook_url", String(500), nullable=False),
+    Column("webhook_secret", String(200), nullable=False),
+    Column("emails", JSONType, nullable=False),
+    Column("quiet_enabled", Boolean, nullable=False),
+    Column("quiet_start", Integer, nullable=False),  # hour 0-23, in the owner's own time
+    Column("quiet_end", Integer, nullable=False),
+    Column("quiet_allow_action", Boolean, nullable=False),
+    Column("utc_offset_min", Integer, nullable=False),
+    Column("digest_hour", Integer, nullable=False),
+    Column("updated_at", TS, nullable=False),
+)
+
+notifications = Table(
+    "notifications",
+    Base.metadata,
+    Column("id", IdType, primary_key=True, autoincrement=True),
+    Column("ts", TS, nullable=False),
+    Column("service", String(64), nullable=False),
+    Column("env", String(32), nullable=False),
+    Column("insight_id", String(40)),  # empty for a test message
+    Column("channel", String(8), nullable=False),  # webhook | email
+    Column("kind", String(10), nullable=False),  # immediate | digest | test
+    Column("status", String(8), nullable=False),  # sent | failed
+    Column("error", String(200), nullable=False),
+)
+Index("ix_notifications_insight", notifications.c.insight_id)
+Index("ix_notifications_app_ts", notifications.c.service, notifications.c.env, notifications.c.ts)
+
 ROLLUPS = {
     "minute_rollups": (minute_rollups, KEY_MINUTE),
     "route_rollups": (route_rollups, KEY_ROUTE),

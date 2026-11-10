@@ -15,6 +15,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
+from llmops_server.api_ui.alerts import router as alerts_router
 from llmops_server.api_ui.guard import router as guard_router
 from llmops_server.api_ui.router import router as api_ui_router
 from llmops_server.backfill import backfill_if_empty
@@ -24,6 +25,7 @@ from llmops_server.ingest import router as ingest_router
 from llmops_server.insights import config as insights_config
 from llmops_server.insights.evaluator import InsightsJob
 from llmops_server.loki import LokiClient
+from llmops_server.notify.job import NotifyJob
 from llmops_server.registry import REGISTRY
 from llmops_server.retention import RetentionJob
 from llmops_server.services import ServiceTracker
@@ -70,9 +72,12 @@ def create_app(
             clock=lambda: getattr(app.state, "clock", time.time)(),
         )
         insights_job.start()
+        notify_job = NotifyJob(engine, cfg, clock=lambda: getattr(app.state, "clock", time.time)())
+        notify_job.start()
         try:
             yield
         finally:
+            notify_job.stop()
             insights_job.stop()
             retention.stop()
             app.state.loki.stop()
@@ -99,6 +104,7 @@ def create_app(
     app.include_router(api_ui_router)
     app.include_router(advanced_router)
     app.include_router(guard_router)
+    app.include_router(alerts_router)
 
     @app.get("/guard.js", include_in_schema=False)
     def guard_js() -> Response:
