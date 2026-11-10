@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current phase: none running; U7 done (CI green on f3364de). Next: Phase 15 Polish. Only the owner's "go" starts a phase.
+Current phase: G3 pushed (34128e4), waiting for the owner's CI result and approval. Then: Phase 15 Polish (needs "go").
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -33,25 +33,27 @@ Current phase: none running; U7 done (CI green on f3364de). Next: Phase 15 Polis
 | - | G0 Guard server-side rules | done | CI green on 81c47e9; owner said go G1 2026-10-31; docs/ui-review/G0.md |
 | - | G1 Guard browser beacon | done | CI green on 2a77a67; docs/ui-review/G1.md |
 | - | G2 Guard combined signals + measurement | done | owner reported CI green 2026-11-10 (commit 6cb739a); docs/ui-review/G2.md |
-| - | G3 Guard notifications | built locally, not committed; awaiting commit/push, CI, owner | owner said go G3 2026-11-10; docs/ui-review/G3.md |
+| - | G3 Guard notifications | pushed 34128e4, awaiting CI + owner | owner said go G3 2026-11-10; d006b27 red (kombu bug, not G3), fixed in 34128e4; docs/ui-review/G3.md |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **CHECKPOINT 2026-11-10 (Guard track):** G2 is done (owner: CI green). G3 (notifications) is built but NOT yet committed or pushed (owner asks for those as separate steps): alerts per app/env (webhook +
-  email), digest for `fyi`, quiet hours, Alerts screen at `/apps/:app/alerts` (link on Needs attention, shortcut `g n`). **CI not yet reported:**
-  check `ci` (new stack checks in `scripts/ci_notify.py`; `.env.ci` now has `LLMOPS_NOTIFY_INTERVAL_S=10` and `LLMOPS_NOTIFY_ALLOW_PRIVATE=true`;
-  compose gained `extra_hosts: host.docker.internal` so the container can reach the capture webhook) and `ui` (axe/zoom/shots include `alerts`).
-  After G3 is approved the Guard track is finished; next is Phase 15 Polish (needs "go").
-  CI on d006b27 failed (stack, cli) from a kombu 5.7.0 packaging bug, not G3; fixed in the next commit (packaging in the celery extra). ci_notify passed locally on real Docker.
-  Local proof: 22 new Python tests, 4 new UI tests, axe + zoom on Alerts pass in real Chromium. Real email only proven with a stand-in SMTP server.
-- **CHECKPOINT 2026-10-31 (Guard track):** G-audit, G0 (CI green 81c47e9) and G1 (CI green 2a77a67) are done. G2 is built and
-  pushed as 6cb739a, **CI not yet reported by the owner**: check `ci`, `ui` and the new `guard-replay` job (its summary prints the
-  measured rates; local run: 0/300 simulated people flagged, plain scripts noticed 100%, report `docs/ui-review/G2.md`).
-  G3 (notifications: email + webhook, daily digest for fyi, quiet hours, alert settings screen) is todo and needs the owner's "go G3".
-  Working tree clean at this checkpoint; Docker stack down; `ui/shots` holds only a few new screenshots (old ones were deleted on request).
+- **CHECKPOINT 2026-11-10 (Guard track) - START HERE NEXT SESSION:** first ask the owner for the CI result of **34128e4** (`ci` and `ui` workflows).
+  - G2 done (owner: CI green). G3 (notifications) is committed and pushed: d006b27 (feature) + 34128e4 (fix). Alerts per app/env (webhook +
+    email), digest for `fyi`, quiet hours, Alerts screen at `/apps/:app/alerts` (link on Needs attention, shortcut `g n`).
+  - CI on d006b27: `ui` green; `stack (core)`, `stack (advanced)`, `cli` red. Cause was NOT G3: kombu 5.7.0 imports `packaging` in its Redis
+    transport without declaring it, so the Celery demo worker crashed at start (`prod` has no worker, so it passed). 34128e4 adds
+    `packaging>=23.0` to the `celery` extra. Verified locally on real Docker: stack healthy, all 6 `ci_notify.py` checks OK.
+  - If 34128e4 is still red: ask for the failed step + log tail (the job uploads `stack-logs-*` / `cli-stack-logs` artifacts on failure).
+    Least-proven piece in CI: the server container reaching the capture webhook via `extra_hosts: host.docker.internal:host-gateway` (Linux).
+  - If green and owner approves: mark G3 done, the Guard track is finished; next is Phase 15 Polish (needs "go").
+  - Local proof: 485 Python tests pass, 22 new; 105 UI tests, 4 new; axe + zoom on Alerts pass in real Chromium. Real email only proven with a stand-in SMTP server.
+  - Local machine: Postgres port moved to 25432 in `.env` (55432 got reserved by Windows). Docker stack is stopped (volumes kept).
+    Untracked `docs/ui-review/FABLE-REVIEW-1.md` appeared that this session did not create; it was left uncommitted, ask the owner about it.
+- **Old checkpoint (2026-10-31):** G0 (CI green 81c47e9), G1 (CI green 2a77a67); G2 measured 0/300 simulated people flagged, plain scripts
+  noticed 100% (`docs/ui-review/G2.md`). `ui/shots` holds only a few new screenshots (old ones were deleted on request).
 - **Open owner decisions (DECISIONS.md, 2026-10-31):** (1) guard.js uses a public beacon key in `/v1/ingest?key=` (text/plain), accepted only
   for `interaction` events; (2) the server briefly sees the visitor's IP on a beacon request, hashes it at once, never stores it;
   (3) GUARD-006..009 ship OFF (`LLMOPS_GUARD_BROWSER_RULES=true` turns them on): switch the default on or not.
