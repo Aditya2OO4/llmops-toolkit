@@ -14,6 +14,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from llmops_server import beacon
+from llmops_server.api_ui import queries as ui_queries
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
 from llmops_server.api_ui.alerts import router as alerts_router
@@ -52,6 +53,11 @@ def create_app(
             backfill_if_empty(engine)
         except Exception as exc:  # noqa: BLE001 - the UI is optional; ingest must start
             log.warning("rollup backfill failed (%s); run `llmops backfill`", exc)
+        try:  # apps that sent authenticated events before this start (rollups never hold beacons)
+            with engine.connect() as conn:
+                app.state.known_apps.add(s for s, _, _ in ui_queries.apps(conn))
+        except Exception as exc:  # noqa: BLE001 - beacon reports wait for the next SDK event
+            log.warning("could not read known apps (%s)", type(exc).__name__)
         client = httpx.Client(transport=loki_transport, timeout=10) if loki_transport else None
         app.state.engine = engine
         app.state.writer = DbWriter(engine, max_queue=cfg.writer_queue_max)
@@ -92,6 +98,7 @@ def create_app(
     # about a second sooner on screen. Only responses to clients that ask for gzip are compressed.
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.state.settings = settings or ServerSettings()
+    app.state.known_apps = beacon.KnownApps()
     cfg = app.state.settings
     app.state.insights_cfg = insights_config.load(
         cfg.insights_config,

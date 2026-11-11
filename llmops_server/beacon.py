@@ -10,12 +10,19 @@ Limits (review-1 F-003), checked before anything reaches the shared writer queue
 minute (the sender picks the User-Agent, so it is not part of this key), for all beacon traffic
 together per minute, and per service per UTC day. Report times are clamped to now +/- MAX_SKEW_S.
 Counters live in memory (they restart with the server).
+
+Beacon reports are unauthenticated by nature (review-1 F-016): they are accepted only for apps that
+already sent events with the API key, `page` must be a plain path, and they never add entries to
+the `llmops doctor` list.
 """
 
 from __future__ import annotations
 
 import hmac
+import re
+import threading
 import time
+from collections.abc import Iterable
 
 from fastapi import Request
 
@@ -26,6 +33,9 @@ MAX_BEACON_BODY = 16_384
 MAX_BEACON_EVENTS = 10
 MAX_PER_MINUTE = 60  # default per IP prefix: one report per page view, every 10 s while busy
 MAX_SKEW_S = 300  # a browser report describes the last seconds; older or future times are clamped
+MAX_KNOWN_APPS = 10_000
+# What guard.js sends: "/" and path segments, ids replaced by ":id". No scheme, host, space, "//".
+_PAGE = re.compile(r"^/[A-Za-z0-9\-._~:/%+]*$")
 
 
 MIN_KEY_LEN = 16
@@ -47,6 +57,28 @@ def prefix_key(request: Request, salt: str) -> str:
     """Rate-limit key: a hash of the IP prefix alone. Kept in memory for one minute only."""
     scope = {"client": (request.client.host, 0) if request.client else None, "headers": []}
     return client_attrs(scope, salt).get("client.id", "c_000000000000")
+
+
+def page_ok(page: str) -> bool:
+    return bool(_PAGE.fullmatch(page)) and "//" not in page
+
+
+class KnownApps:
+    """Services that sent events with the API key (from the database at start, then from ingest)."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._names: set[str] = set()
+
+    def add(self, names: Iterable[str]) -> None:
+        with self._lock:
+            for name in names:
+                if len(self._names) >= MAX_KNOWN_APPS:
+                    return
+                self._names.add(name)
+
+    def __contains__(self, name: object) -> bool:
+        return name in self._names
 
 
 def clamp_ts(ts: float, now: float) -> float:

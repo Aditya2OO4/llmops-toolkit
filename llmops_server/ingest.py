@@ -105,6 +105,10 @@ async def ingest(request: Request) -> JSONResponse:
             if is_beacon and not isinstance(event, InteractionEvent):
                 raise EventRejected("not_allowed", "this key may only send interaction events")
             if is_beacon and isinstance(event, InteractionEvent):
+                if event.service not in state.known_apps:
+                    raise EventRejected("unknown_app", "this app has not sent events with its key")
+                if not beacon.page_ok(event.page):
+                    raise EventRejected("invalid_schema", "page must be a path such as /cart/:id")
                 if not budget.take_row(event.service, now):
                     raise EventRejected(
                         "over_budget", "daily report budget for this app is used up"
@@ -117,7 +121,9 @@ async def ingest(request: Request) -> JSONResponse:
             if len(errors) < MAX_ERRORS_REPORTED:
                 errors.append({"index": index, "reason": exc.detail})
     route(accepted, state.writer, state.loki)
-    state.services.record(accepted)
+    if not is_beacon:  # beacon reports never create apps or `llmops doctor` entries
+        state.known_apps.add({e.service for e in accepted})
+        state.services.record(accepted)
     return JSONResponse(
         status_code=202,
         content={

@@ -39,6 +39,7 @@ def send(client, events: list[dict]) -> None:
 
 
 def key(client) -> str:
+    client.app.state.known_apps.add(["shop", APP])  # these apps sent events with the API key
     return beacon.public_key(client.app.state.settings)
 
 

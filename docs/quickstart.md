@@ -395,6 +395,9 @@ database: `LLMOPS_BEACON_MAX_PER_PREFIX` (default 60 events per IP prefix per mi
 `LLMOPS_BEACON_MAX_PER_MINUTE` (3000 for all pages together) and `LLMOPS_BEACON_MAX_PER_DAY` (200,000 stored per app per day).
 Report times are clamped to the server clock +/- 5 minutes. Set `LLMOPS_BEACON_ALLOWED_ORIGINS=https://shop.example,...` to accept
 reports only from your own pages (checked against the browser's `Origin` header).
+Reports are taken only for apps that already sent events with the API key, `page` must be a plain path (`/cart/:id`, no
+address or spaces), and reports never add entries to `llmops doctor`. The timing numbers themselves cannot be checked, so a
+browser finding is a hint, never proof.
 It sends only timing numbers (time between clicks, counts, pages per minute, form fill time), nothing anyone types or sees, and nothing at all when Do Not Track or Global Privacy Control is on.
 The browser checks (GUARD-006..008) start switched off; set `LLMOPS_GUARD_BROWSER_RULES=true` on the server to turn them on. Set `LLMOPS_GUARD_SALT` on both the server and your app so a visitor's click timing and requests share one id.
 You may need to tell your visitors or ask first, depending on where they live.

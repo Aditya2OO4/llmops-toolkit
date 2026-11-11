@@ -12,7 +12,7 @@ import json
 import time
 
 import httpx
-from ci_lib import SERVER, check
+from ci_lib import API_KEY, SERVER, check
 from ci_ui3 import DemoApp, _once
 
 APP, ENV, ROUTE = "demo", "guard", "/checkout"
@@ -91,6 +91,19 @@ def _beacon() -> str | None:
     if len(js.content) >= 5 * 1024:
         return f"guard.js is {len(js.content)} bytes, limit is 5120"
     print(f"  guard.js served, {len(js.content)} bytes")
+    # Beacon reports are taken only for apps that sent events with the API key (review-1 F-016).
+    queue = {
+        "type": "queue",
+        "service": APP,
+        "env": ENV,
+        "ts": time.time(),
+        "queue": "q",
+        "depth": 0,
+    }
+    auth = {"Authorization": f"Bearer {API_KEY}"}
+    r = httpx.post(f"{SERVER}/v1/ingest", json=[queue], headers=auth, timeout=10)
+    if r.status_code != 202 or r.json()["accepted"] != 1:
+        return f"authenticated event for {APP}: HTTP {r.status_code} {r.text[:200]}"
     status = httpx.get(f"{SERVER}/api/v1/setup/status", timeout=10).json()
     key = status.get("beacon_key")
     if not key:

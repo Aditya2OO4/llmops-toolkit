@@ -29,6 +29,7 @@ def make(tmp_path, host="203.0.113.9", **kw) -> TestClient:
         **kw,
     )
     app = create_app(settings, loki_transport=httpx.MockTransport(lambda r: None))
+    app.state.known_apps.add(["shop", "other"])  # these apps sent events with the API key (F-016)
     return TestClient(app, client=(host, 50000))
 
 
