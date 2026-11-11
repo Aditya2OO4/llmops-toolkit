@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import zlib
 
 from fastapi import APIRouter, HTTPException, Request
@@ -60,10 +61,12 @@ def _parse_json_array(data: bytes) -> list:
     return payload
 
 
-def _limiter(state) -> beacon.Limiter:
+def _limits(state) -> tuple[beacon.Limiter, beacon.Budget]:
     if not hasattr(state, "beacon_limiter"):
-        state.beacon_limiter = beacon.Limiter()
-    return state.beacon_limiter
+        cfg = state.settings
+        state.beacon_limiter = beacon.Limiter(cfg.beacon_max_per_prefix)
+        state.beacon_budget = beacon.Budget(cfg.beacon_max_per_minute, cfg.beacon_max_per_day)
+    return state.beacon_limiter, state.beacon_budget
 
 
 @router.post("/v1/ingest", status_code=202)
@@ -75,6 +78,8 @@ async def ingest(request: Request) -> JSONResponse:
         # guard.js (browser): the public beacon key, interaction events only
         if not beacon.key_ok(request.query_params.get("key"), beacon.public_key(settings)):
             raise HTTPException(401, "missing or wrong API key")
+        if not beacon.origin_ok(request.headers.get("origin"), settings.beacon_allowed_origins):
+            raise HTTPException(403, "this page is not allowed to send reports")
         is_beacon = True
     body = await _read_body(request, beacon.MAX_BEACON_BODY if is_beacon else MAX_BODY)
     raw_events = _parse_json_array(_decode(body, request.headers.get("content-encoding")))
@@ -83,9 +88,15 @@ async def ingest(request: Request) -> JSONResponse:
     if state.writer.overloaded or state.loki.overloaded:
         raise HTTPException(429, "server overloaded", headers={"Retry-After": "1"})
 
+    now = time.time()
     client = beacon.visitor(request, settings.guard_salt) if is_beacon else ""
-    if is_beacon and not _limiter(state).allow(client, len(raw_events)):
-        raise HTTPException(429, "too many reports", headers={"Retry-After": "10"})
+    if is_beacon:
+        limiter, budget = _limits(state)
+        n = len(raw_events)
+        if not budget.allow_minute(n, now) or not limiter.allow(
+            beacon.prefix_key(request, settings.guard_salt), n, now
+        ):
+            raise HTTPException(429, "too many reports", headers={"Retry-After": "10"})
     accepted: list[Event] = []
     errors: list[dict] = []
     for index, raw in enumerate(raw_events):
@@ -93,8 +104,13 @@ async def ingest(request: Request) -> JSONResponse:
             event = parse_event(raw)
             if is_beacon and not isinstance(event, InteractionEvent):
                 raise EventRejected("not_allowed", "this key may only send interaction events")
-            if isinstance(event, InteractionEvent):
-                event.client = client or event.client  # never trust a client-supplied id
+            if is_beacon and isinstance(event, InteractionEvent):
+                if not budget.take_row(event.service, now):
+                    raise EventRejected(
+                        "over_budget", "daily report budget for this app is used up"
+                    )
+                event.client = client  # never trust a client-supplied id
+                event.ts = beacon.clamp_ts(event.ts, now)
             accepted.append(event)
         except EventRejected as exc:
             metrics.events_rejected_total.labels(exc.reason).inc()

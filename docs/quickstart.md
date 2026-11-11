@@ -390,6 +390,11 @@ On Setup, step 4 gives one line to paste into your pages: `<script src="http://S
 `data-key` is the public beacon key `LLMOPS_BEACON_KEY`: its own random value (written to `.env` by `llmops up` / `llmops server`),
 never derived from the API key, at least 16 characters and different from it; without it the beacon is off and step 4 is hidden.
 Change it whenever you like without touching your apps' API key.
+Beacon reports are unauthenticated by nature (the key is in your page), so the server limits them before they reach the
+database: `LLMOPS_BEACON_MAX_PER_PREFIX` (default 60 events per IP prefix per minute; the User-Agent does not count),
+`LLMOPS_BEACON_MAX_PER_MINUTE` (3000 for all pages together) and `LLMOPS_BEACON_MAX_PER_DAY` (200,000 stored per app per day).
+Report times are clamped to the server clock +/- 5 minutes. Set `LLMOPS_BEACON_ALLOWED_ORIGINS=https://shop.example,...` to accept
+reports only from your own pages (checked against the browser's `Origin` header).
 It sends only timing numbers (time between clicks, counts, pages per minute, form fill time), nothing anyone types or sees, and nothing at all when Do Not Track or Global Privacy Control is on.
 The browser checks (GUARD-006..008) start switched off; set `LLMOPS_GUARD_BROWSER_RULES=true` on the server to turn them on. Set `LLMOPS_GUARD_SALT` on both the server and your app so a visitor's click timing and requests share one id.
 You may need to tell your visitors or ask first, depending on where they live.

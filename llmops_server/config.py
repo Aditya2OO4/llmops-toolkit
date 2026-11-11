@@ -17,6 +17,10 @@ class ServerSettings(BaseSettings):
     grafana_public_url: str = ""  # where a browser opens Grafana (defaults to grafana_url)
     api_key: str = ""  # empty means every ingest request is rejected (401)
     beacon_key: str = ""  # public key for guard.js: random, 16+ chars, not the API key (F-010)
+    beacon_max_per_prefix: int = Field(default=60, ge=1)  # events per IP prefix per minute
+    beacon_max_per_minute: int = Field(default=3000, ge=1)  # all beacon events per minute
+    beacon_max_per_day: int = Field(default=200_000, ge=1)  # stored beacon rows per service per day
+    beacon_allowed_origins: str = ""  # comma-separated page origins; empty = any (F-003)
     writer_queue_max: int = 50_000
     loki_queue_max: int = 20_000
     retention_spans_days: float = Field(default=7, gt=0)  # spans older than this are deleted
