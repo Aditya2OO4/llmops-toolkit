@@ -44,8 +44,8 @@ Every finding is first confirmed by code or a test (not real => no change, noted
 
 | Batch | Findings | Status |
 |---|---|---|
-| B0 Housekeeping (no code) | commit review + App Map docs, G3 row, D1-D6, this plan | done (not pushed) |
-| B1 Release blockers | F-008 (D2), F-009 (D3), F-001 (D1, wheel-install CI job), F-028; Phase 15 additions (doctor without key, SDK default URL 127.0.0.1, warn once on empty key); docs/why-not-otel.md, CHANGELOG, twine check; README GIF = TODO for owner | todo |
+| B0 Housekeeping (no code) | commit review + App Map docs, G3 row, D1-D6, this plan | done (574b1c4, b3712f7) |
+| B1 Release blockers | F-008 (D2), F-001 (D1, wheel-install CI job `package`), F-028; Phase 15 additions (doctor without key, SDK default URL 127.0.0.1, warn once on empty key); docs/why-not-otel.md, CHANGELOG, twine check; README GIF = TODO for owner. **F-009 (license) deferred by the owner (2026-11-11), still a release blocker** | built, pushed; CI result: ask the owner |
 | B2 Security | F-006 (D4), F-010, F-003, F-016, F-004, F-005 | todo |
 | B3 Data loss and correctness | F-002, F-007 (+ dropped-rows and queue-depth metrics from F-020), F-011, F-012, F-013 | todo |
 | B4 The rest | F-014, F-015, F-017, F-021, F-022, F-023, F-025, F-026 | todo |
@@ -57,9 +57,12 @@ After B4: list what is still needed before a TestPyPI upload, then stop. Nothing
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **CHECKPOINT 2026-11-11 (release prep) - START HERE NEXT SESSION:** branch `release-prep`, B0 done. Next is B1 on the owner's
-  "go B1" (see "Release prep 0.1.0a1" table above, and DECISIONS.md D1-D6). Open for B1: the copyright holder's legal name for
-  the MIT LICENSE (D3 has a placeholder). The G3 notes below are history.
+- **CHECKPOINT 2026-11-11 (release prep) - START HERE NEXT SESSION:** branch `release-prep`, B0 + B1 done and pushed. First ask
+  the owner for the CI result of the B1 push (`ci`: new `package` job = UI build + sdist/wheel + twine check + clean-venv README run on
+  SQLite and PostgreSQL; `stack`/`cli` = Dockerfile now copies `llmops_cli`). Next is B2 on "go B2". F-009 (MIT LICENSE) is deferred
+  by the owner and still blocks the upload: needs the copyright holder's legal name (D3). App Map comes after B4, next session.
+  - Local proof for B1: 496 Python tests pass (11 new); `python -m build` + `twine check` PASSED; `scripts/ci_wheel_check.py` 15/15 OK
+    on SQLite in a clean venv outside the repo (PostgreSQL variant only runs in CI: no local Docker). The G3 notes below are history.
 - **CHECKPOINT 2026-11-10 (Guard track):** first ask the owner for the CI result of **34128e4** (`ci` and `ui` workflows).
   - G2 done (owner: CI green). G3 (notifications) is committed and pushed: d006b27 (feature) + 34128e4 (fix). Alerts per app/env (webhook +
     email), digest for `fyi`, quiet hours, Alerts screen at `/apps/:app/alerts` (link on Needs attention, shortcut `g n`).
@@ -122,6 +125,8 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - Guard (G0): `llmops_server/guard/` (`guard.yaml`, `agents.yaml`, `config.py`, `data.py`, `patterns.py`, `store.py` ignore list), rules `insights/rules/guard.py`,
   API `api_ui/guard.py`, tables `client_rollups` + `guard_ignores` (migration 0004), SDK `llmops_toolkit/instrumentation/client_id.py`,
   UI `Attention.tsx` chip + `InsightItem` ignore buttons + scenario `unusual-visitors`, CI `scripts/ci_guard.py`, tests `tests/test_guard*.py`.
+- CLI: `llmops_cli/` (was `cli/`, F-008): `entry.py` (console script, typer hint), `main.py`, `server_cmd.py` (`llmops server`, pip-only), `stack.py`, `doctor.py`, `demo.py`, `init_cmd.py`, `eval_cmd.py`.
+  Packaging: UI copied to `llmops_server/static` (git-ignored) by CI job `package`; `scripts/ci_wheel_check.py` (clean venv, README run); tests `tests/test_packaging.py`, `tests/test_cli_pip.py`, `tests/test_phase15.py`.
 - Server: `llmops_server/` - `main.py` (startup: migrate, backfill, retention + insights threads), `config.py` (LLMOPS_* settings),
   `db.py` (writer), `rollups.py` + `models_ui.py` (rollup/logs/insights tables), `migrations/versions/000N_*.py`.
 - UI read API: `llmops_server/api_ui/` - `router.py` (endpoints), `models.py` + `models_requests.py` + `models_ai.py` + `models_quality.py` (frozen Pydantic shapes), `advanced.py` (Advanced health, own router), `summary.py` (Overview, `changes()`), `requests.py` (Requests + story), `ai.py` (AI usage + series), `quality.py` (Quality versions + compare), `queries.py`; `llmops_server/trace_data.py` (one trace, shared with /ui/traces).
