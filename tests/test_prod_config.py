@@ -40,10 +40,11 @@ def test_secrets_are_required_not_defaulted():
         assert uses and all(u.startswith(":?") for u in uses), (var, uses)
 
 
-def test_caddy_exposes_only_the_sdk_endpoints():
+def test_caddy_exposes_only_the_sdk_endpoints_and_guard_js():
     caddyfile = (DOCKER / "caddy" / "Caddyfile").read_text(encoding="utf-8")
     (matcher,) = re.findall(r"@public path (.+)", caddyfile)
-    assert matcher.split() == ["/v1/ingest", "/v1/services", "/healthz"]
+    # /guard.js: the click-timing script must load through Caddy (review-1 F-005)
+    assert matcher.split() == ["/v1/ingest", "/v1/services", "/healthz", "/guard.js"]
     assert 'respond "not found" 404' in caddyfile
 
 
