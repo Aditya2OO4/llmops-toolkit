@@ -48,7 +48,7 @@ class SetupStatus(_Model):
     first_event_at: float | None
     apps_seen: list[str]
     version: str
-    beacon_key: str | None = None  # public key for guard.js (Guard G1); None without an API key
+    beacon_key: str | None = None  # public key for guard.js (G1); None when the beacon is off
     interactions_total: int = 0  # click-timing reports received from guard.js
 
 

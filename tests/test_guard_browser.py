@@ -39,18 +39,17 @@ def send(client, events: list[dict]) -> None:
 
 
 def key(client) -> str:
-    return beacon.beacon_key(client.app.state.settings.api_key)
+    return beacon.public_key(client.app.state.settings)
 
 
 # The beacon endpoint
 
 
-def test_beacon_key_is_derived_public_and_not_the_api_key(client):
+def test_beacon_key_is_its_own_setting_and_not_the_api_key(client):
     k = key(client)
-    assert len(k) == 24 and k != client.app.state.settings.api_key
-    assert beacon.beacon_key("") == ""
-    assert beacon.key_ok(k, "test-key") and not beacon.key_ok("x" * 24, "test-key")
-    assert not beacon.key_ok(None, "test-key") and not beacon.key_ok(k, "")
+    assert k == client.app.state.settings.beacon_key and k != client.app.state.settings.api_key
+    assert beacon.key_ok(k, k) and not beacon.key_ok("x" * 24, k)
+    assert not beacon.key_ok(None, k) and not beacon.key_ok(k, "")
 
 
 def test_browser_can_post_interactions_with_the_beacon_key_as_text_plain(client):

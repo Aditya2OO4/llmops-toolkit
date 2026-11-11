@@ -12,6 +12,7 @@ from llmops_server.main import create_app
 from llmops_server.registry import REGISTRY
 
 API_KEY = "test-key"
+BEACON_KEY = "test-beacon-key-0123456789"
 AUTH = {"Authorization": f"Bearer {API_KEY}"}
 TRACE = "4bf92f3577b34da6a3ce929d0e0e4736"
 
@@ -133,6 +134,7 @@ def client(tmp_path, loki_calls):
         db_url=f"sqlite:///{tmp_path / 'test.db'}",
         loki_url="http://loki.test",
         api_key=API_KEY,
+        beacon_key=BEACON_KEY,
         retention_interval_s=0,  # tests use 2025 timestamps; retention tested on its own
         insights_interval_s=0,  # tests run the evaluator themselves with a fixed clock
         notify_interval_s=0,  # tests run the alert round themselves

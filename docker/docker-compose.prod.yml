@@ -68,6 +68,7 @@ services:
       LLMOPS_DB_URL: postgresql+psycopg://llmops:${LLMOPS_POSTGRES_PASSWORD:?set LLMOPS_POSTGRES_PASSWORD in .env.prod}@postgres:5432/llmops
       LLMOPS_LOKI_URL: http://loki:3100
       LLMOPS_API_KEY: ${LLMOPS_API_KEY:?set LLMOPS_API_KEY in .env.prod}
+      LLMOPS_BEACON_KEY: ${LLMOPS_BEACON_KEY:-}  # public key for guard.js; empty = beacon off
       LLMOPS_RETENTION_SPANS_DAYS: ${LLMOPS_RETENTION_SPANS_DAYS:-7}
       LLMOPS_RETENTION_DAYS: ${LLMOPS_RETENTION_DAYS:-90}
       # Guard alerts (off until turned on in the UI). Empty SMTP settings = no email.

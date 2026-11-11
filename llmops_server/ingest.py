@@ -73,7 +73,7 @@ async def ingest(request: Request) -> JSONResponse:
     is_beacon = False
     if not check_api_key(request.headers.get("authorization"), settings.api_key):
         # guard.js (browser): the public beacon key, interaction events only
-        if not beacon.key_ok(request.query_params.get("key"), settings.api_key):
+        if not beacon.key_ok(request.query_params.get("key"), beacon.public_key(settings)):
             raise HTTPException(401, "missing or wrong API key")
         is_beacon = True
     body = await _read_body(request, beacon.MAX_BEACON_BODY if is_beacon else MAX_BODY)

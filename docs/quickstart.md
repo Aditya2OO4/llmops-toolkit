@@ -387,6 +387,9 @@ Open Needs attention, then **Set up alerts** (or press `g` then `n`). Alerts are
 
 ### Watch how visitors click (G1, optional)
 On Setup, step 4 gives one line to paste into your pages: `<script src="http://SERVER/guard.js" data-service="my-app" data-env="production" data-key="..." defer></script>`.
+`data-key` is the public beacon key `LLMOPS_BEACON_KEY`: its own random value (written to `.env` by `llmops up` / `llmops server`),
+never derived from the API key, at least 16 characters and different from it; without it the beacon is off and step 4 is hidden.
+Change it whenever you like without touching your apps' API key.
 It sends only timing numbers (time between clicks, counts, pages per minute, form fill time), nothing anyone types or sees, and nothing at all when Do Not Track or Global Privacy Control is on.
 The browser checks (GUARD-006..008) start switched off; set `LLMOPS_GUARD_BROWSER_RULES=true` on the server to turn them on. Set `LLMOPS_GUARD_SALT` on both the server and your app so a visitor's click timing and requests share one id.
 You may need to tell your visitors or ask first, depending on where they live.

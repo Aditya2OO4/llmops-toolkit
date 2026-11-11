@@ -45,6 +45,7 @@ services:
       LLMOPS_GRAFANA_URL: http://grafana:3000
       LLMOPS_GRAFANA_PUBLIC_URL: ${LLMOPS_GRAFANA_PUBLIC_URL:-http://127.0.0.1:${LLMOPS_GRAFANA_PORT:-3000}}
       LLMOPS_API_KEY: ${LLMOPS_API_KEY:?set LLMOPS_API_KEY in .env}
+      LLMOPS_BEACON_KEY: ${LLMOPS_BEACON_KEY:-}  # public key for guard.js; empty = beacon off
       LLMOPS_INSIGHTS_INTERVAL_S: ${LLMOPS_INSIGHTS_INTERVAL_S:-60}  # Needs attention checks
       LLMOPS_INSIGHTS_RESOLVE_AFTER_S: ${LLMOPS_INSIGHTS_RESOLVE_AFTER_S:-0}  # 0 = insights.yaml
       # Guard alerts (off until turned on in the UI). SMTP settings are optional; empty = no email.

@@ -117,7 +117,7 @@ def setup_status(request: Request, response: Response) -> SetupStatus:
         first_event_at=first,
         apps_seen=seen,
         version=llmops_toolkit.__version__,
-        beacon_key=beacon.beacon_key(key) or None,
+        beacon_key=beacon.public_key(request.app.state.settings) or None,
         interactions_total=int(beacons),
     )
 

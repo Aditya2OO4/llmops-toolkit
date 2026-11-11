@@ -13,6 +13,7 @@ from fastapi import FastAPI, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
+from llmops_server import beacon
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
 from llmops_server.api_ui.alerts import router as alerts_router
@@ -43,6 +44,8 @@ def create_app(
         cfg = app.state.settings
         if not cfg.api_key:
             log.warning("LLMOPS_API_KEY is not set: every ingest request will get 401")
+        if cfg.beacon_key and not beacon.public_key(cfg):
+            log.warning("LLMOPS_BEACON_KEY ignored: shorter than 16 or equal to the API key")
         migrate(cfg.db_url)
         engine = make_engine(cfg.db_url)
         try:  # first start after upgrading: fill the UI rollups from existing data

@@ -1,19 +1,21 @@
 """Guard browser beacon access (docs/GUARD.md Section 1b).
 
-A browser cannot keep a secret, so the page snippet carries a separate beacon key. It comes from
-the API key (no extra setting), is accepted only on `/v1/ingest?key=` and only for `interaction`
-events, so a leaked beacon key cannot read or write anything else. Per visitor the server accepts a
+A browser cannot keep a secret, so the page snippet carries a separate beacon key: its own random
+setting LLMOPS_BEACON_KEY (written by `llmops up` or `llmops server`), not derived from the API key,
+so publishing it reveals nothing about the API key and it can be rotated on its own (review-1
+F-010). It is accepted only on `/v1/ingest?key=` and only for `interaction` events, so a leaked
+beacon key cannot read or write anything else. Per visitor the server accepts a
 bounded number of reports, so a script cannot flood the table.
 """
 
 from __future__ import annotations
 
-import hashlib
 import hmac
 import time
 
 from fastapi import Request
 
+from llmops_server.config import ServerSettings
 from llmops_toolkit.instrumentation.client_id import client_attrs
 
 MAX_BEACON_BODY = 16_384
@@ -23,15 +25,18 @@ MAX_PER_MINUTE = (
 )
 
 
-def beacon_key(api_key: str) -> str:
-    """Public write-only key for guard.js. Empty when the server has no API key."""
-    if not api_key:
+MIN_KEY_LEN = 16
+
+
+def public_key(settings: ServerSettings) -> str:
+    """The beacon key in use, or "" (beacon off): unset, too short, the API key, or no API key."""
+    k = settings.beacon_key
+    if not settings.api_key or len(k) < MIN_KEY_LEN or k == settings.api_key:
         return ""
-    return hmac.new(api_key.encode(), b"llmops-beacon-v1", hashlib.sha256).hexdigest()[:24]
+    return k
 
 
-def key_ok(given: str | None, api_key: str) -> bool:
-    expected = beacon_key(api_key)
+def key_ok(given: str | None, expected: str) -> bool:
     return bool(expected and given) and hmac.compare_digest(given.encode(), expected.encode())
 
 

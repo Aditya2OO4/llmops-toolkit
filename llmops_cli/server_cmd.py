@@ -2,7 +2,7 @@
 
 For a `pip install "llmops-toolkit[cli,server]"` user. Data goes to LLMOPS_DB_URL (default: a
 SQLite file in the current folder; set a PostgreSQL URL for anything long-lived). The API key comes
-from LLMOPS_API_KEY or `.env`; on first run a random key is written to `.env`.
+from LLMOPS_API_KEY or `.env`; on first run random API and beacon keys are written to `.env`.
 """
 
 from __future__ import annotations
@@ -36,13 +36,11 @@ def server(
         typer.secho(f"error: the server is not installed. Run: {SERVER_EXTRA}", fg="red", err=True)
         raise typer.Exit(1)
     stack.load_dotenv()
-    if not os.getenv("LLMOPS_API_KEY"):
-        if not stack.ensure_env_file():
-            msg = f"error: LLMOPS_API_KEY is not set and {stack.ENV_FILE} has none; add it there"
-            typer.secho(msg, fg="red", err=True)
-            raise typer.Exit(1)
+    if not os.getenv("LLMOPS_API_KEY") or not os.getenv("LLMOPS_BEACON_KEY"):
+        added = stack.ensure_env_file()
         stack.load_dotenv()
-        typer.echo(f"created an API key in {stack.ENV_FILE.resolve()} (LLMOPS_API_KEY)")
+        if added:
+            typer.echo(f"{stack.ENV_FILE.resolve()}: added {', '.join(added)} (random values)")
     from llmops_server.config import ServerSettings
 
     db = os.getenv("LLMOPS_DB_URL") or ServerSettings.model_fields["db_url"].default

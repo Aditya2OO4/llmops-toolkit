@@ -47,7 +47,7 @@ def test_env_file_created_once_with_random_secrets(tmp_path, monkeypatch):
         line.split("=", 1) for line in text.splitlines() if "=" in line and line[0] != "#"
     )
     assert all(len(values[k]) >= 20 for k in stack.GENERATED_KEYS)
-    assert len({values[k] for k in stack.GENERATED_KEYS}) == 3
+    assert len({values[k] for k in stack.GENERATED_KEYS}) == len(stack.GENERATED_KEYS)
     assert not stack.ensure_env_file(path) and path.read_text() == text  # never overwritten
     monkeypatch.setenv("LLMOPS_API_KEY", "already-set")
     stack.load_dotenv(path)
