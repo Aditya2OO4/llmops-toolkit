@@ -61,7 +61,7 @@ def run() -> None:
 
     good_json, bad_json = _field(good, "results"), _field(bad, "results")
     cmp = subprocess.run(
-        [sys.executable, "-m", "cli.main", "eval", "compare", good_json, bad_json],
+        [sys.executable, "-m", "llmops_cli.main", "eval", "compare", good_json, bad_json],
         capture_output=True,
         text=True,
         timeout=60,

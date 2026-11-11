@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from cli import main as cli_main
-from cli import stack
+from llmops_cli import main as cli_main
+from llmops_cli import stack
 from llmops_server.main import app
 
 

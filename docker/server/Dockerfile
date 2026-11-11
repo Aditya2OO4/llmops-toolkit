@@ -11,7 +11,7 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY llmops_toolkit ./llmops_toolkit
 COPY llmops_server ./llmops_server
-COPY cli ./cli
+COPY llmops_cli ./llmops_cli
 RUN pip install --no-cache-dir ".[server]"
 COPY --from=ui /ui/dist /app/ui
 ENV LLMOPS_UI_DIR=/app/ui

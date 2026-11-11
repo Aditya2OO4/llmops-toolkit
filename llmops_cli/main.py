@@ -5,11 +5,11 @@ from __future__ import annotations
 import typer
 
 import llmops_toolkit
-from cli import stack
-from cli.demo import demo
-from cli.doctor import doctor
-from cli.eval_cmd import eval_app
-from cli.init_cmd import init
+from llmops_cli import stack
+from llmops_cli.demo import demo
+from llmops_cli.doctor import doctor
+from llmops_cli.eval_cmd import eval_app
+from llmops_cli.init_cmd import init
 
 app = typer.Typer(help="llmops-toolkit: monitoring and evaluation for LLM backends.")
 app.add_typer(eval_app, name="eval")

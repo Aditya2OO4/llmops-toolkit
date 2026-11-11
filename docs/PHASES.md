@@ -9,7 +9,7 @@ MVP cut = phases 0-4, 6, 8, 10. Phases 5, 7, 9, 12-14 are the differentiators.
 ---
 ## Phase 0 - Skeleton
 **Build:** installable package (`pyproject.toml`, extras: `dev`, `cli`, `server`, `eval`),
-`llmops_toolkit/{__init__,config}.py`, `llmops_server/` and `cli/` packages,
+`llmops_toolkit/{__init__,config}.py`, `llmops_server/` and `cli/` packages (now `llmops_cli/`, review-1 F-008),
 `.env.example`, ruff + pytest config, CI workflow, `docs/quickstart.md`.
 `init()` never raises; on invalid config it logs ONE warning and falls back to defaults.
 **Acceptance (CI job `unit`):** `pip install -e ".[dev,cli,server,eval]"` works on Python 3.10/3.11/3.12;

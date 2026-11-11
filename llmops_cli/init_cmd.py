@@ -12,7 +12,7 @@ from pathlib import Path
 
 import typer
 
-from cli import stack
+from llmops_cli import stack
 
 SKIP_DIRS = {".git", ".venv", "venv", "env", "node_modules", "__pycache__", "site-packages", ".tox"}
 MAX_FILES = 2000

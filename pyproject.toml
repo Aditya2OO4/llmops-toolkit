@@ -32,10 +32,10 @@ celery = ["celery>=5.3", "redis>=5.0", "sqlalchemy>=2.0", "packaging>=23.0"]
 dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.5", "celery>=5.3", "redis>=5.0"]
 
 [project.scripts]
-llmops = "cli.main:app"
+llmops = "llmops_cli.main:app"
 
 [tool.setuptools.packages.find]
-include = ["llmops_toolkit*", "llmops_server*", "cli*"]
+include = ["llmops_toolkit*", "llmops_server*", "llmops_cli*"]
 
 [tool.setuptools.package-data]
 llmops_toolkit = ["data/*.json"]

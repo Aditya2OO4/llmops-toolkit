@@ -14,7 +14,7 @@ from ci_phase4 import SERVICE
 
 
 def _cli(*args: str, **env: str) -> subprocess.CompletedProcess:
-    cmd = [sys.executable, "-m", "cli.main", *args]
+    cmd = [sys.executable, "-m", "llmops_cli.main", *args]
     full_env = {**os.environ, "LLMOPS_URL": SERVER, "LLMOPS_API_KEY": API_KEY, **env}
     return subprocess.run(cmd, env=full_env, capture_output=True, text=True, timeout=60)
 

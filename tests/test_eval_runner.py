@@ -7,7 +7,7 @@ import os
 import pytest
 from typer.testing import CliRunner
 
-from cli.main import app as cli_app
+from llmops_cli.main import app as cli_app
 from llmops_server.schemas import parse_event
 from llmops_toolkit import _runtime
 from llmops_toolkit.eval import dataset as ds_mod

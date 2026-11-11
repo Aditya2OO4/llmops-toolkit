@@ -3,7 +3,7 @@ import logging
 from typer.testing import CliRunner
 
 import llmops_toolkit as lo
-from cli.main import app
+from llmops_cli.main import app
 
 
 def test_defaults(monkeypatch):

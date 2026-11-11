@@ -9,8 +9,8 @@ import httpx
 import pytest
 from typer.testing import CliRunner
 
-from cli import demo, doctor, init_cmd, stack
-from cli.main import app as cli_app
+from llmops_cli import demo, doctor, init_cmd, stack
+from llmops_cli.main import app as cli_app
 from llmops_server.schemas import parse_event
 from llmops_server.services import ServiceTracker
 from tests.conftest import API_KEY, AUTH, make_events

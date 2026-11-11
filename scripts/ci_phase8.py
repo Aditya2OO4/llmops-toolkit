@@ -39,7 +39,17 @@ def _run_eval(
         "LLMOPS_JUDGE_MODEL": "fake-judge",
         "LLMOPS_JUDGE_BASE_URL": fake_llm,
     }
-    cmd = [sys.executable, "-m", "cli.main", "eval", "run", dataset, "-p", prompt_version, *extra]
+    cmd = [
+        sys.executable,
+        "-m",
+        "llmops_cli.main",
+        "eval",
+        "run",
+        dataset,
+        "-p",
+        prompt_version,
+        *extra,
+    ]
     return subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=180)
 
 

@@ -19,7 +19,7 @@ from pathlib import Path
 import httpx
 import typer
 
-from cli import stack
+from llmops_cli import stack
 
 DATASET = Path("evals/example/research_assistant.yaml")
 APP = "examples.demo_app.app:app"
@@ -118,7 +118,7 @@ def send_traffic(env: dict[str, str], rounds: int) -> tuple[int, str]:
 
 
 def run_evals(env: dict[str, str]) -> bool:
-    base = [sys.executable, "-m", "cli.main", "eval", "run", str(DATASET)]
+    base = [sys.executable, "-m", "llmops_cli.main", "eval", "run", str(DATASET)]
     good = subprocess.run([*base, "-p", "v1"], env=env, capture_output=True, text=True)
     typer.echo(f"  eval v1: exit {good.returncode}")
     bad = subprocess.run(

@@ -90,7 +90,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   `twine check` passes, a fresh venv install runs `llmops version`. Amendment: the published Docker image includes the UI
   build. Proposed by U7 (owner to decide): a Lighthouse job on the real build (measured by hand: 94-96 perf, 100 a11y).
 - **Phase 15 additions (owner approved 2026-10-22, found connecting the ai-interview app):** (1) `llmops doctor` with no
-  key prints `LocalProtocolError` (empty `Bearer ` header, `cli/doctor.py`); say "LLMOPS_API_KEY not set" and skip the
+  key prints `LocalProtocolError` (empty `Bearer ` header, `llmops_cli/doctor.py`); say "LLMOPS_API_KEY not set" and skip the
   check. (2) SDK default URL `http://localhost:8765` (`llmops_toolkit/config.py`) fails on Windows (IPv6 first); use
   127.0.0.1. (3) SDK warns only "could not deliver"; at `init()` warn once that LLMOPS_API_KEY is empty (never raise).
   Also worth one line in quickstart: `$env:` vars apply to the current terminal only.

@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 import httpx
 import typer
 
-from cli import stack
+from llmops_cli import stack
 
 OK, WARN, FAIL, SKIP = "OK", "WARN", "FAIL", "SKIP"
 _COLORS = {OK: "green", WARN: "yellow", FAIL: "red", SKIP: "blue"}

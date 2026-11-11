@@ -9,8 +9,8 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from cli.eval_cmd import EXIT_REGRESSION
-from cli.main import app as cli_app
+from llmops_cli.eval_cmd import EXIT_REGRESSION
+from llmops_cli.main import app as cli_app
 from llmops_toolkit.eval import compare, runner
 from llmops_toolkit.eval import dataset as ds_mod
 from tests.test_eval_judge import fake_llm  # noqa: F401 - fixture

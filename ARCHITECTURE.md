@@ -258,7 +258,7 @@ llmops-toolkit/
 ├── llmops_server/                  # ingest + API + trace page
 │   ├── main.py  schemas.py  auth.py  routing.py  metrics.py  loki.py  db.py  retention.py
 │   ├── models.py  migrations/  templates/trace.html
-├── cli/main.py
+├── llmops_cli/main.py
 ├── docker/ (docker-compose.yml  prometheus/  loki/  grafana/{provisioning,dashboards})
 ├── examples/demo_app/  evals/example/  tests/  docs/ (quickstart.md prod-deploy.md why-not-otel.md)
 ```
