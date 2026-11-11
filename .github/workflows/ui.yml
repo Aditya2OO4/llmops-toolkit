@@ -10,7 +10,7 @@ on:
 
 jobs:
   detect:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
     outputs:
       ui: ${{ steps.f.outputs.ui }}
     steps:
@@ -22,7 +22,7 @@ jobs:
   ui:
     needs: detect
     if: ${{ needs.detect.outputs.ui == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
     defaults:
       run:
         working-directory: ui
@@ -46,7 +46,7 @@ jobs:
   ui-e2e:
     needs: [detect, ui]
     if: ${{ needs.detect.outputs.ui == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
     defaults:
       run:
         working-directory: ui
@@ -83,7 +83,7 @@ jobs:
     # / must open Setup; one posted event must flip Setup to "Connected" within 5 s.
     needs: [detect, ui]
     if: ${{ needs.detect.outputs.ui == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -123,7 +123,7 @@ jobs:
     # (keyboard-only, screen reader, autofill, password manager, touch) is flagged or too many people are.
     needs: [detect]
     if: ${{ needs.detect.outputs.ui == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -162,7 +162,7 @@ jobs:
     # Publishes the mock-data demo. One-time owner step: repo Settings -> Pages -> Source: GitHub Actions.
     needs: [detect, ui-e2e, ui-live]
     if: ${{ needs.detect.outputs.ui == 'true' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
     permissions:
       contents: read
       pages: write
