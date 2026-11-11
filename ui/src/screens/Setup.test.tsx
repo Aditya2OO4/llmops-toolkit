@@ -65,6 +65,28 @@ describe("Setup screen", () => {
   });
 });
 
+describe("Setup: key held back from other computers (review-1 F-006)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("says where to find the key instead of claiming the server has none", async () => {
+    const { mockApi } = await import("../api/mockClient");
+    vi.spyOn(mockApi, "setupStatus").mockResolvedValue({ ...setup(0, [], 0), api_key: null });
+    renderAt("/setup", "empty");
+    expect(await screen.findByText(/only shown on the computer the server runs on/)).toBeInTheDocument();
+    expect(screen.getByText(/dev-\.\.\.me/)).toBeInTheDocument();
+    expect(screen.queryByText(/This server has no API key set/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Add these lines where your app starts")).not.toHaveTextContent("api_key=");
+  });
+
+  it("still warns when the server really has no key", async () => {
+    const { mockApi } = await import("../api/mockClient");
+    const none = { ...setup(0, [], 0), api_key: null, api_key_hint: null };
+    vi.spyOn(mockApi, "setupStatus").mockResolvedValue(none);
+    renderAt("/setup", "empty");
+    expect(await screen.findByText(/This server has no API key set/)).toBeInTheDocument();
+  });
+});
+
 describe("Setup: optional click tracking", () => {
   it("offers the script with what it does and does not collect, after the three steps", async () => {
     renderAt("/setup", "empty");

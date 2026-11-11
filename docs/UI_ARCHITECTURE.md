@@ -118,4 +118,4 @@ The server serves `index.html` for any non-API path (single-page-app fallback) a
 
 - UI is read-only except snooze. No secrets in the bundle. The ingest key is never exposed through `/api/v1` except on Setup in local mode.
 - CSP header: `default-src 'self'`; no third-party scripts, fonts or analytics. The UI works fully offline on a LAN.
-- Phase 14 adds `LLMOPS_UI_AUTH=password` with a signed session cookie and rate-limited login.
+- Phase 14 adds `LLMOPS_UI_AUTH=password` with a signed session cookie and rate-limited login: **Not built** (alpha, owner decision D4, 2026-11-11); the alpha serves the UI to loopback callers only (`LLMOPS_ALLOW_REMOTE_UI`).

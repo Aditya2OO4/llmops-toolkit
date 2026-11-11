@@ -12,7 +12,7 @@ types, so a mock can never drift from the server.
   `range` in `1h | 6h | 24h | 7d` (default `24h`).
 - Percentile-like values come from histogram buckets and carry `"approx": true`.
 - Errors: `{"error": {"code": "not_found" | "bad_request" | "unauthorized" | "server_error", "message": "plain sentence"}}`.
-- Auth: none in local mode. With `LLMOPS_UI_AUTH=password` the UI uses a session cookie (Phase 14). The API never accepts the ingest key.
+- Auth: none. `LLMOPS_UI_AUTH=password` (session cookie) is **Not built** (alpha, owner decision D4, 2026-11-11): instead the UI and this API answer only loopback callers unless `LLMOPS_ALLOW_REMOTE_UI=true` (403 otherwise). The API never accepts the ingest key.
 - Every list endpoint takes `limit` (default 20, max 100) and returns `{"items": [...], "next_cursor": string|null}`.
 - Responses are cache-friendly: `Cache-Control: no-store` for summary/insights/setup, `max-age=15` for series.
 
@@ -121,7 +121,7 @@ Components: `database`, `loki`, `prometheus`, `grafana`; `state` is `ok | down |
 {"server_url": "http://localhost:8765", "api_key_hint": "dev-...me", "events_total": 0, "first_event_at": null,
  "apps_seen": [], "version": "0.3.0"}
 ```
-The full API key is shown on Setup only when `LLMOPS_UI_AUTH=none`; otherwise the hint plus where to find it.
+`api_key` (the full key) is sent only to a loopback caller; any other caller gets `null` plus `api_key_hint` (D4).
 
 ## Contract tests (required)
 - Each endpoint has a Pydantic response model and a golden JSON example in `docs/ui-api-examples/`.

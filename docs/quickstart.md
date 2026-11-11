@@ -16,8 +16,12 @@ trying it out. For an app you keep running use PostgreSQL, for example with one 
 docker run -d --name llmops-postgres -e POSTGRES_USER=llmops -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=llmops -p 127.0.0.1:5432:5432 -v llmops-pg:/var/lib/postgresql/data postgres:16.4
 LLMOPS_DB_URL=postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops llmops server
 ```
-`llmops server` listens on 127.0.0.1 only by default (`--host`, `--port` to change). The UI has no login
-in this alpha. Without `[cli]` the `llmops` command prints the install line instead of a traceback.
+`llmops server` listens on 127.0.0.1 only by default (`--port` to change). The UI has no login in this alpha, so
+the screens, `/api/v1`, `/docs` and `/metrics` answer only callers on this machine (others get 403), and the
+full API key is shown on Setup only there. `--host 0.0.0.0` is refused unless `LLMOPS_ALLOW_REMOTE_UI=true`
+(the server then logs a warning): only do that with your own access control in front. Ingest (`/v1/*`),
+`/healthz` and `/guard.js` always answer other machines. The Docker stacks set it (their port is published
+on 127.0.0.1 only, or behind Caddy), so Setup there shows only the key hint: copy the key from `.env`. Without `[cli]` the `llmops` command prints the install line instead of a traceback.
 `llmops up`, `llmops demo` and `llmops backfill` need the repository checkout (they say so otherwise).
 
 ## From the checkout: three commands to populated screens (needs Docker)

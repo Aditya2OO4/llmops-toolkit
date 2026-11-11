@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from starlette.exceptions import HTTPException
 
 import llmops_toolkit
-from llmops_server import beacon
+from llmops_server import beacon, local_only
 from llmops_server.api_ui import ai as ai_mod
 from llmops_server.api_ui import quality as quality_mod
 from llmops_server.api_ui import queries as q
@@ -112,7 +112,7 @@ def setup_status(request: Request, response: Response) -> SetupStatus:
     return SetupStatus(
         server_url=str(request.base_url).rstrip("/"),
         api_key_hint=_hint(key),
-        api_key=key or None,
+        api_key=(key or None) if local_only.request_is_local(request) else None,  # D4
         events_total=events,
         first_event_at=first,
         apps_seen=seen,

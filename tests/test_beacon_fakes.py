@@ -26,7 +26,8 @@ def make(tmp_path) -> TestClient:
         insights_interval_s=0,
         notify_interval_s=0,
     )
-    return TestClient(create_app(settings, loki_transport=httpx.MockTransport(lambda r: None)))
+    app = create_app(settings, loki_transport=httpx.MockTransport(lambda r: None))
+    return TestClient(app, client=("127.0.0.1", 50000))
 
 
 def tap(service="shop", page="/cart") -> dict:

@@ -13,7 +13,7 @@ from fastapi import FastAPI, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from llmops_server import beacon
+from llmops_server import beacon, local_only
 from llmops_server.api_ui import queries as ui_queries
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
@@ -45,6 +45,11 @@ def create_app(
         cfg = app.state.settings
         if not cfg.api_key:
             log.warning("LLMOPS_API_KEY is not set: every ingest request will get 401")
+        if cfg.allow_remote_ui:
+            log.warning(
+                "LLMOPS_ALLOW_REMOTE_UI=true: the screens and the UI API answer any address that "
+                "reaches this server, and there is no login. Keep your own access control in front."
+            )
         if cfg.beacon_key and not beacon.public_key(cfg):
             log.warning("LLMOPS_BEACON_KEY ignored: shorter than 16 or equal to the API key")
         migrate(cfg.db_url)
@@ -97,6 +102,7 @@ def create_app(
     # The UI's script and styles are ~330 KB as files and ~125 KB compressed: on a phone that is
     # about a second sooner on screen. Only responses to clients that ask for gzip are compressed.
     app.add_middleware(GZipMiddleware, minimum_size=1024)
+    local_only.install(app)  # no login yet: screens and the UI API only for loopback callers
     app.state.settings = settings or ServerSettings()
     app.state.known_apps = beacon.KnownApps()
     cfg = app.state.settings

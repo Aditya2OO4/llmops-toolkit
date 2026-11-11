@@ -415,6 +415,8 @@ export const en = {
       frameworks: { fastapi: "FastAPI", celery: "Celery", python: "Plain Python" },
       keyNote:
         "Rather not keep the key in your code? Set LLMOPS_URL and LLMOPS_API_KEY in your app's environment and leave them out of lo.init.",
+      keyHidden: (hint: string) =>
+        `For safety the full key is only shown on the computer the server runs on. Copy LLMOPS_API_KEY from the settings file next to the server (llmops creates it for you) into your app's settings. It starts and ends like this: ${hint}`,
       noKey:
         "This server has no API key set, so it turns all data away. llmops up creates one for you. If you start the server another way, give it LLMOPS_API_KEY, restart it, then reload this page.",
     },

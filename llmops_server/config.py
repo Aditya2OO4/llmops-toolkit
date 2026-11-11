@@ -16,6 +16,7 @@ class ServerSettings(BaseSettings):
     grafana_url: str = ""  # where the server checks Grafana's health
     grafana_public_url: str = ""  # where a browser opens Grafana (defaults to grafana_url)
     api_key: str = ""  # empty means every ingest request is rejected (401)
+    allow_remote_ui: bool = False  # screens/read API for non-loopback callers (no login!) (D4)
     beacon_key: str = ""  # public key for guard.js: random, 16+ chars, not the API key (F-010)
     beacon_max_per_prefix: int = Field(default=60, ge=1)  # events per IP prefix per minute
     beacon_max_per_minute: int = Field(default=3000, ge=1)  # all beacon events per minute

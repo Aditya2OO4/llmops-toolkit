@@ -116,7 +116,7 @@ def with_ui(tmp_path):
         ui_dir=str(ui),
     )
     app = create_app(settings, loki_transport=httpx.MockTransport(lambda r: httpx.Response(204)))
-    with TestClient(app) as c:
+    with TestClient(app, client=("127.0.0.1", 50000)) as c:
         yield c
 
 

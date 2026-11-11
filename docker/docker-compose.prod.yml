@@ -69,6 +69,9 @@ services:
       LLMOPS_LOKI_URL: http://loki:3100
       LLMOPS_API_KEY: ${LLMOPS_API_KEY:?set LLMOPS_API_KEY in .env.prod}
       LLMOPS_BEACON_KEY: ${LLMOPS_BEACON_KEY:-}  # public key for guard.js; empty = beacon off
+      # Caddy publishes only ingest, /v1/services and /healthz; the screens are reached through an
+      # SSH tunnel to 127.0.0.1. The container itself listens on 0.0.0.0 for Caddy.
+      LLMOPS_ALLOW_REMOTE_UI: "true"
       LLMOPS_RETENTION_SPANS_DAYS: ${LLMOPS_RETENTION_SPANS_DAYS:-7}
       LLMOPS_RETENTION_DAYS: ${LLMOPS_RETENTION_DAYS:-90}
       # Guard alerts (off until turned on in the UI). Empty SMTP settings = no email.

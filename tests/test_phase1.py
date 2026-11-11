@@ -7,7 +7,7 @@ from llmops_server.main import app
 
 
 def test_healthz_and_metrics():
-    c = TestClient(app)
+    c = TestClient(app, client=("127.0.0.1", 50000))
     assert c.get("/healthz").json() == {"status": "ok"}
     assert "llmops_server_up 1.0" in c.get("/metrics").text
 

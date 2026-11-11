@@ -94,7 +94,11 @@ function SetupBody({ status, phase }: { status: SetupStatus; phase: SetupPhase }
           <li className={styles.step}>
             <h3 className={styles.stepTitle}>{t.add.title}</h3>
             <p>{t.add.body}</p>
-            {status.api_key ? null : (
+            {status.api_key ? null : status.api_key_hint ? (
+              <p className={styles.note} role="note">
+                {t.add.keyHidden(status.api_key_hint)}
+              </p>
+            ) : (
               <p className={styles.warning} role="note">
                 {t.add.noKey}
               </p>

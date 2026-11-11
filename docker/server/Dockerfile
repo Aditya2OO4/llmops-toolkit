@@ -16,4 +16,6 @@ RUN pip install --no-cache-dir ".[server]"
 COPY --from=ui /ui/dist /app/ui
 ENV LLMOPS_UI_DIR=/app/ui
 EXPOSE 8765
-CMD ["uvicorn", "llmops_server.main:app", "--host", "0.0.0.0", "--port", "8765"]
+# 0.0.0.0 inside the container needs LLMOPS_ALLOW_REMOTE_UI=true (the compose files set it and
+# publish the port on 127.0.0.1 only, or behind Caddy); otherwise serve.py refuses to start.
+CMD ["python", "-m", "llmops_server.serve", "--host", "0.0.0.0", "--port", "8765"]

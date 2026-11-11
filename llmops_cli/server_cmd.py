@@ -18,9 +18,9 @@ SERVER_EXTRA = 'pip install "llmops-toolkit[cli,server]"'
 
 
 def _run(host: str, port: int) -> None:  # pragma: no cover - the real server, tested in CI
-    import uvicorn
+    from llmops_server import serve
 
-    uvicorn.run("llmops_server.main:app", host=host, port=port)
+    serve.start(host, port)
 
 
 def _db_label(url: str) -> str:
@@ -36,13 +36,15 @@ def server(
         typer.secho(f"error: the server is not installed. Run: {SERVER_EXTRA}", fg="red", err=True)
         raise typer.Exit(1)
     stack.load_dotenv()
+    from llmops_server import serve
+    from llmops_server.config import ServerSettings
+
+    serve.check_bind(host, ServerSettings().allow_remote_ui)  # no login yet (D4)
     if not os.getenv("LLMOPS_API_KEY") or not os.getenv("LLMOPS_BEACON_KEY"):
         added = stack.ensure_env_file()
         stack.load_dotenv()
         if added:
             typer.echo(f"{stack.ENV_FILE.resolve()}: added {', '.join(added)} (random values)")
-    from llmops_server.config import ServerSettings
-
     db = os.getenv("LLMOPS_DB_URL") or ServerSettings.model_fields["db_url"].default
     typer.echo(f"llmops server on http://{host}:{port}/  (database: {_db_label(db)})")
     typer.echo("open that address: the Setup screen shows the two lines for your app")
