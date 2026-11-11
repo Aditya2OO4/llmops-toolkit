@@ -45,8 +45,8 @@ Every finding is first confirmed by code or a test (not real => no change, noted
 | Batch | Findings | Status |
 |---|---|---|
 | B0 Housekeeping (no code) | commit review + App Map docs, G3 row, D1-D6, this plan | done (574b1c4, b3712f7) |
-| B1 Release blockers | F-008 (D2), F-001 (D1, wheel-install CI job `package`), F-028; Phase 15 additions (doctor without key, SDK default URL 127.0.0.1, warn once on empty key); docs/why-not-otel.md, CHANGELOG, twine check; README GIF = TODO for owner. **F-009 (license) deferred by the owner (2026-11-11), still a release blocker** | built, pushed; CI result: ask the owner |
-| B2 Security | F-006 (D4), F-010, F-003, F-016, F-004, F-005 | todo |
+| B1 Release blockers | F-008 (D2), F-001 (D1, wheel-install CI job `package`), F-028; Phase 15 additions (doctor without key, SDK default URL 127.0.0.1, warn once on empty key); docs/why-not-otel.md, CHANGELOG, twine check; README GIF = TODO for owner. **F-009 (license) deferred by the owner (2026-11-11), still a release blocker** | done (owner: CI green 2026-11-11) |
+| B2 Security | F-006 (D4), F-010, F-003, F-016, F-004, F-005 | built, pushed; CI result: ask the owner. Open: contract wording (EVENT_CONTRACT interaction paragraph, UI_API beacon_key line) |
 | B3 Data loss and correctness | F-002, F-007 (+ dropped-rows and queue-depth metrics from F-020), F-011, F-012, F-013 | todo |
 | B4 The rest | F-014, F-015, F-017, F-021, F-022, F-023, F-025, F-026 | todo |
 | Backlog (not in this run) | F-018, F-019, F-024, F-027, F-029: reason to be logged at B4 | - |
@@ -57,10 +57,14 @@ After B4: list what is still needed before a TestPyPI upload, then stop. Nothing
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **CHECKPOINT 2026-11-11 (release prep) - START HERE NEXT SESSION:** branch `release-prep`, B0 + B1 done and pushed. First ask
-  the owner for the CI result of the B1 push (`ci`: new `package` job = UI build + sdist/wheel + twine check + clean-venv README run on
-  SQLite and PostgreSQL; `stack`/`cli` = Dockerfile now copies `llmops_cli`). Next is B2 on "go B2". F-009 (MIT LICENSE) is deferred
-  by the owner and still blocks the upload: needs the copyright holder's legal name (D3). App Map comes after B4, next session.
+- **CHECKPOINT 2026-11-11 (release prep) - START HERE NEXT SESSION:** branch `release-prep`, B0 + B1 (CI green) + B2 pushed. First
+  ask the owner for the CI result of the B2 push: `ci` (unit, package, stack core/advanced with ci_guard, cli, prod with 5 new
+  checks: guard.js + beacon through Caddy, visitor id not Caddy's, salt in container, no ingest access log lines) and `ui`
+  (Setup copy for a held-back key). Then ask the owner to approve the frozen-contract wording (B2 report). Next is B3 on "go B3".
+  F-009 (MIT LICENSE) is deferred by the owner and still blocks the upload (D3 needs the legal name). App Map after B4, next session.
+  - B2 local proof: every targeted pytest file for the B2 changes passed (the local full-suite run was stopped by Claude Code for
+    low memory, not failed; CI runs the full suite), ruff clean, UI typecheck/lint/lint:copy/107 vitest/build OK, both compose files pass
+    `docker compose config` (no Docker engine started). Not run locally: the stack and prod checks (Docker).
   - Local proof for B1: 496 Python tests pass (11 new); `python -m build` + `twine check` PASSED; `scripts/ci_wheel_check.py` 15/15 OK
     on SQLite in a clean venv outside the repo (PostgreSQL variant only runs in CI: no local Docker). The G3 notes below are history.
 - **CHECKPOINT 2026-11-10 (Guard track):** first ask the owner for the CI result of **34128e4** (`ci` and `ui` workflows).
@@ -126,6 +130,9 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   API `api_ui/guard.py`, tables `client_rollups` + `guard_ignores` (migration 0004), SDK `llmops_toolkit/instrumentation/client_id.py`,
   UI `Attention.tsx` chip + `InsightItem` ignore buttons + scenario `unusual-visitors`, CI `scripts/ci_guard.py`, tests `tests/test_guard*.py`.
 - CLI: `llmops_cli/` (was `cli/`, F-008): `entry.py` (console script, typer hint), `main.py`, `server_cmd.py` (`llmops server`, pip-only), `stack.py`, `doctor.py`, `demo.py`, `init_cmd.py`, `eval_cmd.py`.
+  Server entry `llmops_server/serve.py` (bind check, uvicorn without access log; Docker CMD), `local_only.py` (D4 loopback gate),
+  `beacon.py` (beacon key setting, Limiter per IP prefix, Budget, page check, KnownApps). Tests `tests/test_beacon_{key,limits,fakes}.py`,
+  `tests/test_local_only.py`, `tests/test_stack_config.py`.
   Packaging: UI copied to `llmops_server/static` (git-ignored) by CI job `package`; `scripts/ci_wheel_check.py` (clean venv, README run); tests `tests/test_packaging.py`, `tests/test_cli_pip.py`, `tests/test_phase15.py`.
 - Server: `llmops_server/` - `main.py` (startup: migrate, backfill, retention + insights threads), `config.py` (LLMOPS_* settings),
   `db.py` (writer), `rollups.py` + `models_ui.py` (rollup/logs/insights tables), `migrations/versions/000N_*.py`.
