@@ -80,6 +80,9 @@ with lo.span("retrieve_docs", attrs={"k": 5}):
 Events are buffered (cap `LLMOPS_QUEUE_MAX`, default 10000; oldest dropped), batched every 1 s
 or 200 events, gzipped, retried on 429/5xx, and flushed at interpreter exit. A dead server never
 raises into or blocks your app. Set `LLMOPS_URL=` (empty) to disable sending.
+`LLMOPS_URL` defaults to `http://127.0.0.1:8765`. If `LLMOPS_API_KEY` is empty, `init()` logs one warning
+(the server refuses every event without it) and `llmops doctor` says "LLMOPS_API_KEY not set".
+On Windows, `$env:LLMOPS_API_KEY = "..."` applies to the current PowerShell window only.
 Try it: `LLMOPS_API_KEY=... python examples/demo_app/sdk_demo.py`.
 
 ## Instrument a FastAPI app (Phase 4)

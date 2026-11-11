@@ -10,7 +10,7 @@ def test_defaults(monkeypatch):
     for k in ("SERVICE", "ENV", "URL"):
         monkeypatch.delenv(f"LLMOPS_{k}", raising=False)
     s = lo.init()
-    assert s.url == "http://localhost:8765"
+    assert s.url == "http://127.0.0.1:8765"
     assert s.capture_content is False
 
 
@@ -26,7 +26,7 @@ def test_init_never_raises_and_warns_once(monkeypatch, caplog):
         s = lo.init(service="Bad Service!")
     warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
     assert len(warnings) == 1
-    assert s.url == "http://localhost:8765"
+    assert s.url == "http://127.0.0.1:8765"
 
 
 def test_cli_version():

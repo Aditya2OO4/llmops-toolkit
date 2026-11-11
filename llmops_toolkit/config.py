@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     service: str = Field(default="unknown-service", pattern=r"^[a-z0-9._-]{1,64}$")
     env: str = Field(default="local", min_length=1, max_length=32)
-    url: str = "http://localhost:8765"
+    url: str = "http://127.0.0.1:8765"  # not localhost: ::1 first on Windows
     api_key: str = ""
     capture_content: bool = False
     online_eval_sample: float = Field(default=0.0, ge=0.0, le=1.0)  # share of LLM calls scored

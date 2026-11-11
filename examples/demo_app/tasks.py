@@ -36,6 +36,6 @@ def process_item(item_id: int) -> int:
         conn.execute(text("CREATE TABLE IF NOT EXISTS items (id INTEGER, note TEXT)"))
         conn.execute(text("INSERT INTO items VALUES (:id, 'seen')"), {"id": item_id})
         count = conn.execute(text("SELECT count(*) FROM items")).scalar_one()
-    base = os.getenv("LLMOPS_URL", "http://localhost:8765")
+    base = os.getenv("LLMOPS_URL", "http://127.0.0.1:8765")
     httpx.get(f"{base}/healthz", timeout=5)  # becomes an http_client span in the same trace
     return int(count)

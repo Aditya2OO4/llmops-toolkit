@@ -33,7 +33,9 @@ def _ago(ts: float) -> str:
 def check_config(url: str, key: str) -> list[Result]:
     out = [Result("LLMOPS_URL", OK if url else FAIL, url or "empty: the SDK sends nothing")]
     out.append(
-        Result("LLMOPS_API_KEY", OK, "set") if key else Result("LLMOPS_API_KEY", FAIL, "not set")
+        Result("LLMOPS_API_KEY", OK, "set")
+        if key
+        else Result("LLMOPS_API_KEY", FAIL, "LLMOPS_API_KEY not set")
     )
     return out
 
@@ -46,6 +48,8 @@ def check_server(url: str, key: str, service: str | None, max_age_s: float) -> l
         hint = " - is the stack up? (`llmops up`)" if _is_local(url) else ""
         return [Result("server reachable", FAIL, f"{url}: {type(exc).__name__}{hint}")]
     out = [Result("server reachable", OK, url)]
+    if not key:  # an empty `Bearer ` header is not even a valid HTTP header
+        return [*out, Result("API key accepted", SKIP, "LLMOPS_API_KEY not set")]
     try:
         r = httpx.get(
             f"{url.rstrip('/')}/v1/services",

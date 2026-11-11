@@ -219,7 +219,7 @@ snippet + env) · `llmops doctor` (server reachable, events arriving) ·
 
 | Scenario | How |
 |---|---|
-| localhost | `llmops up`; SDK default `http://localhost:8765` |
+| localhost | `llmops up`; SDK default `http://127.0.0.1:8765` |
 | app in Docker Compose | same network; `LLMOPS_URL=http://llmops-server:8765` |
 | prod on VPS/Render | run the same compose on a VPS; `LLMOPS_URL=https://obs.example.com`, `LLMOPS_API_KEY=...` behind TLS reverse proxy |
 | Non-Python app | not supported in v1 (documented) |

@@ -25,6 +25,7 @@ __all__ = [
 
 _log = logging.getLogger("llmops_toolkit")
 _settings: Settings = Settings.model_construct()
+_key_warned = False
 
 
 def get_settings() -> Settings:
@@ -33,7 +34,7 @@ def get_settings() -> Settings:
 
 def init(service: str | None = None, env: str | None = None, **overrides: object) -> Settings:
     """Configure the SDK. Never raises: on invalid config, warn once and use defaults."""
-    global _settings
+    global _settings, _key_warned
     try:
         values = dict(overrides)
         if service is not None:
@@ -47,6 +48,12 @@ def init(service: str | None = None, env: str | None = None, **overrides: object
             _settings = Settings.model_construct()
         except Exception:  # noqa: BLE001
             pass
+    try:
+        if _settings.url and not _settings.api_key and not _key_warned:
+            _key_warned = True
+            _log.warning("llmops: LLMOPS_API_KEY is empty; the server will refuse every event")
+    except Exception:  # noqa: BLE001 - FR1
+        pass
     try:
         _runtime.start(_settings)
         logs.install(_settings)
