@@ -1,6 +1,8 @@
 # PROGRESS
 
-Current phase: G3 pushed (34128e4), waiting for the owner's CI result and approval. Then: Phase 15 Polish (needs "go").
+Current phase: release prep for 0.1.0a1 on branch `release-prep` (review-1 batches B0-B4, each needs "go B<n>"; plan below).
+Inputs: `docs/ui-review/FABLE-REVIEW-1.md` (F-001..F-029), owner decisions D1-D6 (DECISIONS.md, 2026-11-11). App Map
+(`docs/APP_MAP.md`) is design only and ships as 0.2.0: not built in this run.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -33,14 +35,32 @@ Current phase: G3 pushed (34128e4), waiting for the owner's CI result and approv
 | - | G0 Guard server-side rules | done | CI green on 81c47e9; owner said go G1 2026-10-31; docs/ui-review/G0.md |
 | - | G1 Guard browser beacon | done | CI green on 2a77a67; docs/ui-review/G1.md |
 | - | G2 Guard combined signals + measurement | done | owner reported CI green 2026-11-10 (commit 6cb739a); docs/ui-review/G2.md |
-| - | G3 Guard notifications | pushed 34128e4, awaiting CI + owner | owner said go G3 2026-11-10; d006b27 red (kombu bug, not G3), fixed in 34128e4; docs/ui-review/G3.md |
+| - | G3 Guard notifications | built | owner said go G3 2026-11-10; d006b27 red (kombu bug, not G3), fixed in 34128e4; 34128e4 `ui` red (guard-replay timeout), fixed in 8fe2653; owner reported checks green 2026-11-11; CI result to confirm with the owner: ask; docs/ui-review/G3.md |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
+
+## Release prep 0.1.0a1 (review-1 batches; branch `release-prep`; one commit per finding, `review-1 F-0NN: <what>`)
+Every finding is first confirmed by code or a test (not real => no change, noted). Every fix gets a failing-then-passing test.
+
+| Batch | Findings | Status |
+|---|---|---|
+| B0 Housekeeping (no code) | commit review + App Map docs, G3 row, D1-D6, this plan | done (not pushed) |
+| B1 Release blockers | F-008 (D2), F-009 (D3), F-001 (D1, wheel-install CI job), F-028; Phase 15 additions (doctor without key, SDK default URL 127.0.0.1, warn once on empty key); docs/why-not-otel.md, CHANGELOG, twine check; README GIF = TODO for owner | todo |
+| B2 Security | F-006 (D4), F-010, F-003, F-016, F-004, F-005 | todo |
+| B3 Data loss and correctness | F-002, F-007 (+ dropped-rows and queue-depth metrics from F-020), F-011, F-012, F-013 | todo |
+| B4 The rest | F-014, F-015, F-017, F-021, F-022, F-023, F-025, F-026 | todo |
+| Backlog (not in this run) | F-018, F-019, F-024, F-027, F-029: reason to be logged at B4 | - |
+
+To confirm first (marked plausible/unverified in the review): F-002, F-004 (log content), F-005 part 3, F-018, F-022, F-024, F-025.
+After B4: list what is still needed before a TestPyPI upload, then stop. Nothing is published in this run.
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **CHECKPOINT 2026-11-10 (Guard track) - START HERE NEXT SESSION:** first ask the owner for the CI result of **34128e4** (`ci` and `ui` workflows).
+- **CHECKPOINT 2026-11-11 (release prep) - START HERE NEXT SESSION:** branch `release-prep`, B0 done. Next is B1 on the owner's
+  "go B1" (see "Release prep 0.1.0a1" table above, and DECISIONS.md D1-D6). Open for B1: the copyright holder's legal name for
+  the MIT LICENSE (D3 has a placeholder). The G3 notes below are history.
+- **CHECKPOINT 2026-11-10 (Guard track):** first ask the owner for the CI result of **34128e4** (`ci` and `ui` workflows).
   - G2 done (owner: CI green). G3 (notifications) is committed and pushed: d006b27 (feature) + 34128e4 (fix). Alerts per app/env (webhook +
     email), digest for `fyi`, quiet hours, Alerts screen at `/apps/:app/alerts` (link on Needs attention, shortcut `g n`).
   - CI on d006b27: `ui` green; `stack (core)`, `stack (advanced)`, `cli` red. Cause was NOT G3: kombu 5.7.0 imports `packaging` in its Redis
