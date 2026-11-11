@@ -1,11 +1,26 @@
 # Quickstart
 
-Status: Phase 14 (production setup: docs/prod-deploy.md); product UI phase U7 (polish, core vs advanced stack).
+Status: 0.1.0a1 release prep (review-1 B1): `pip install` + `llmops server` works without the checkout or Docker.
 
 Built on PostgreSQL (traces, LLM calls, logs, evals) and the llmops server, which serves the UI.
 Prometheus (metrics), Loki (logs) and Grafana (dashboards) are optional: `llmops up --advanced`.
 
-## Three commands to populated screens (needs Docker)
+## From pip, no Docker (`llmops server`)
+```bash
+pip install "llmops-toolkit[cli,server]"
+llmops server    # http://127.0.0.1:8765/ ; writes a random LLMOPS_API_KEY to ./.env on first run
+```
+Data goes to `LLMOPS_DB_URL`: by default a SQLite file in the current folder (`llmops-dev.db`), fine for
+trying it out. For an app you keep running use PostgreSQL, for example with one line of Docker:
+```bash
+docker run -d --name llmops-postgres -e POSTGRES_USER=llmops -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=llmops -p 127.0.0.1:5432:5432 -v llmops-pg:/var/lib/postgresql/data postgres:16.4
+LLMOPS_DB_URL=postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops llmops server
+```
+`llmops server` listens on 127.0.0.1 only by default (`--host`, `--port` to change). The UI has no login
+in this alpha. Without `[cli]` the `llmops` command prints the install line instead of a traceback.
+`llmops up`, `llmops demo` and `llmops backfill` need the repository checkout (they say so otherwise).
+
+## From the checkout: three commands to populated screens (needs Docker)
 ```bash
 python -m venv .venv && pip install -e ".[dev,cli,server,eval]"
 llmops up        # first run writes .env with random passwords + API key; starts PostgreSQL + server
@@ -50,7 +65,8 @@ Then run the app, send a request, and `llmops doctor --service my-app`.
 ## CLI reference
 | command | does | exit codes |
 |---|---|---|
-| `llmops up [--demo] [--advanced]` | start PostgreSQL + server (`--demo` adds Redis, Celery worker, fake LLM; `--advanced` adds Prometheus, Loki, Grafana); creates `.env` if missing | compose's |
+| `llmops server [--host] [--port]` | run the server + UI in this terminal, no Docker (127.0.0.1:8765; key in `.env`, data in `LLMOPS_DB_URL`) | 0 stopped, 1 server extra missing or no key |
+| `llmops up [--demo] [--advanced]` | (checkout) start PostgreSQL + server (`--demo` adds Redis, Celery worker, fake LLM; `--advanced` adds Prometheus, Loki, Grafana); creates `.env` if missing | compose's |
 | `llmops down [-v]` | stop it (`-v` also deletes data) | compose's |
 | `llmops backfill` | rebuild the UI's summary tables from stored data (safe to repeat; runs by itself on first start) | 0, 1 |
 | `llmops init [PATH] [--service]` | detect frameworks, print snippet + env | 0, 1 bad path |
@@ -59,7 +75,7 @@ Then run the app, send a request, and `llmops doctor --service my-app`.
 | `llmops eval run` / `compare` | see below | 0, 1, 2, 3 |
 | `llmops version` | installed version | 0 |
 
-`llmops up/down/demo` use `docker/docker-compose.yml` of the checkout (or `LLMOPS_COMPOSE_FILE`).
+`llmops up/down/demo/backfill` use `docker/docker-compose.yml` of the checkout (or `LLMOPS_COMPOSE_FILE`).
 `GET /v1/services` (API key required) lists service/env pairs seen since the server started.
 
 ## Send an event (Phase 2)

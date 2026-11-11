@@ -50,8 +50,8 @@ def compose_file() -> Path:
     path = Path(configured) if configured else Path("docker/docker-compose.yml")
     if not path.exists():
         typer.secho(
-            f"error: compose file not found: {path}. Run from the llmops-toolkit checkout "
-            "or set LLMOPS_COMPOSE_FILE.",
+            f"error: compose file not found: {path}. `llmops up` runs from the llmops-toolkit "
+            "checkout (or set LLMOPS_COMPOSE_FILE). Installed with pip? Use `llmops server`.",
             fg="red",
             err=True,
         )
@@ -86,6 +86,7 @@ PROFILES = ("advanced", "demo")
 
 def up(demo: bool = False, build: bool = True, quiet: bool = False, advanced: bool = False) -> int:
     """Core = postgres + server. `advanced` adds Prometheus, Loki, Grafana; `demo` the demo app."""
+    compose_file()  # no checkout: say so before writing a .env here
     if ensure_env_file():
         typer.echo(f"created {ENV_FILE} with random passwords and API key (git-ignored)")
     load_dotenv()

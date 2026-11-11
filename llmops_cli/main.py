@@ -1,4 +1,4 @@
-"""llmops CLI entry point: up, down, init, doctor, demo, eval run|compare, version."""
+"""llmops CLI: server, up, down, init, doctor, demo, eval run|compare, backfill, version."""
 
 from __future__ import annotations
 
@@ -10,9 +10,11 @@ from llmops_cli.demo import demo
 from llmops_cli.doctor import doctor
 from llmops_cli.eval_cmd import eval_app
 from llmops_cli.init_cmd import init
+from llmops_cli.server_cmd import server
 
 app = typer.Typer(help="llmops-toolkit: monitoring and evaluation for LLM backends.")
 app.add_typer(eval_app, name="eval")
+app.command()(server)
 app.command()(init)
 app.command()(doctor)
 app.command()(demo)
@@ -36,8 +38,9 @@ def up(
         False, "--advanced", help="Also start Prometheus, Loki and Grafana (for power users)."
     ),
 ) -> None:
-    """Start the local stack: Postgres and the llmops server (the UI is at its address).
+    """Start the Docker stack from the llmops-toolkit checkout: Postgres and the server.
 
+    Without the checkout (pip install), use `llmops server`.
     Creates `.env` with random passwords and API key on first run.
     """
     raise typer.Exit(stack.up(demo=demo, advanced=advanced))

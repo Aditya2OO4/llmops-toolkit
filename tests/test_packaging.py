@@ -11,7 +11,7 @@ CODE_DIRS = ["llmops_toolkit", "llmops_server", "llmops_cli", "scripts", "tests"
 def test_no_top_level_cli_package():
     # F-008: a top-level `cli` package would shadow (or be shadowed by) any user's own `cli` module.
     assert not (ROOT / "cli").exists()
-    assert 'llmops = "llmops_cli.main:app"' in PYPROJECT
+    assert 'llmops = "llmops_cli.entry:main"' in PYPROJECT
     include = re.search(
         r"\[tool\.setuptools\.packages\.find\]\s*include = \[(.*?)\]", PYPROJECT, re.S
     )

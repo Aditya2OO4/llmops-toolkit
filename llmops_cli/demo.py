@@ -23,6 +23,11 @@ from llmops_cli import stack
 
 DATASET = Path("evals/example/research_assistant.yaml")
 APP = "examples.demo_app.app:app"
+APP_FILE = Path("examples/demo_app/app.py")
+NEEDS_CHECKOUT = (
+    "`llmops demo` runs the example app from the llmops-toolkit checkout (git clone the repository "
+    "and run it there). Installed with pip? Run `llmops server` and point your own app at it."
+)
 APP_LOG = Path(".llmops/demo-app.log")
 DASHBOARDS = ("overview", "backend", "llm", "traces", "evals")
 EXIT_REGRESSION = 3
@@ -142,6 +147,9 @@ def demo(
     ),
 ) -> None:
     """Start the demo app, send traffic, run the example evals, print where to look."""
+    if not APP_FILE.exists():
+        typer.secho(NEEDS_CHECKOUT, fg="yellow", err=True)
+        raise typer.Exit(1)
     stack.load_dotenv()
     if up:
         typer.echo("starting the stack with the demo profile (first time builds images)...")
