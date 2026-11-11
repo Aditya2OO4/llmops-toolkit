@@ -328,15 +328,23 @@ async function runSession(browser: Browser, profile: Profile, seed: number) {
   return events;
 }
 
-test("record the replay corpus", async ({ browser }) => {
-  const out: Record<string, unknown> = {};
-  for (const [pi, profile] of PROFILES.entries()) {
+// One test per profile so each gets its own timeout (a single test for all 480 sessions ran past 10 min on slow
+// CI runners). Serial: a failed profile skips the rest, and the corpus is only written when every profile ran.
+test.describe.configure({ mode: "serial" });
+const out: Record<string, unknown> = {};
+
+for (const [pi, profile] of PROFILES.entries()) {
+  test(`record ${profile.name}`, async ({ browser }) => {
     const sessions: unknown[][] = [];
     for (let i = 0; i < SESSIONS; i++) sessions.push(await runSession(browser, profile, 1000 * (pi + 1) + i));
     const empty = sessions.filter((e) => e.length === 0).length;
     console.log(`${profile.name}: ${sessions.length} sessions, ${empty} without a report`);
     out[profile.name] = { kind: profile.kind, about: profile.about, sessions };
-  }
+  });
+}
+
+test.afterAll(() => {
+  if (Object.keys(out).length !== PROFILES.length) return;
   mkdirSync("e2e-guard/out", { recursive: true });
   writeFileSync("e2e-guard/out/corpus.json", JSON.stringify({ sessions_per_profile: SESSIONS, profiles: out }));
 });

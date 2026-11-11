@@ -46,6 +46,9 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   - CI on d006b27: `ui` green; `stack (core)`, `stack (advanced)`, `cli` red. Cause was NOT G3: kombu 5.7.0 imports `packaging` in its Redis
     transport without declaring it, so the Celery demo worker crashed at start (`prod` has no worker, so it passed). 34128e4 adds
     `packaging>=23.0` to the `celery` extra. Verified locally on real Docker: stack healthy, all 6 `ci_notify.py` checks OK.
+  - 2026-11-11: on 34128e4 `ci` went green, but `ui` / `guard-replay` went red: the single corpus test (480 sessions) hit its
+    600 s Playwright timeout (step failed at 10m 3s; on d006b27 it only just fit). Fixed by making it one test per profile and
+    raising the job timeout to 45 min. No Guard logic changed. Check that the next `ui` run is green.
   - If 34128e4 is still red: ask for the failed step + log tail (the job uploads `stack-logs-*` / `cli-stack-logs` artifacts on failure).
     Least-proven piece in CI: the server container reaching the capture webhook via `extra_hosts: host.docker.internal:host-gateway` (Linux).
   - If green and owner approves: mark G3 done, the Guard track is finished; next is Phase 15 Polish (needs "go").
