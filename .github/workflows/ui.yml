@@ -10,7 +10,7 @@ on:
 
 jobs:
   detect:
-    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
+    runs-on: ubuntu-latest
     outputs:
       ui: ${{ steps.f.outputs.ui }}
     steps:
@@ -22,7 +22,7 @@ jobs:
   ui:
     needs: detect
     if: ${{ needs.detect.outputs.ui == 'true' }}
-    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ui
@@ -46,7 +46,7 @@ jobs:
   ui-e2e:
     needs: [detect, ui]
     if: ${{ needs.detect.outputs.ui == 'true' }}
-    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ui
@@ -58,7 +58,8 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium (system libraries from apt when the mirror answers)
+        run: npx playwright install chromium && (timeout 120 npx playwright install-deps chromium || echo "::warning::apt unavailable; using the runner image libraries")
       - name: End-to-end tests with accessibility checks (mock mode)
         run: npm run e2e
       - name: Screenshots (screens x scenarios x themes x widths)
@@ -83,7 +84,7 @@ jobs:
     # / must open Setup; one posted event must flip Setup to "Connected" within 5 s.
     needs: [detect, ui]
     if: ${{ needs.detect.outputs.ui == 'true' }}
-    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -102,7 +103,8 @@ jobs:
         working-directory: ui
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
+          timeout 120 npx playwright install-deps chromium || echo "::warning::apt unavailable; using the runner image libraries"
       - name: First run on an empty database (live server)
         working-directory: ui
         run: |
@@ -123,7 +125,7 @@ jobs:
     # (keyboard-only, screen reader, autofill, password manager, touch) is flagged or too many people are.
     needs: [detect]
     if: ${{ needs.detect.outputs.ui == 'true' }}
-    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -142,7 +144,8 @@ jobs:
         working-directory: ui
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
+          timeout 120 npx playwright install-deps chromium || echo "::warning::apt unavailable; using the runner image libraries"
       - name: Record the replay corpus (real browser sessions)
         working-directory: ui
         run: npm run e2e:guard
@@ -162,7 +165,7 @@ jobs:
     # Publishes the mock-data demo. One-time owner step: repo Settings -> Pages -> Source: GitHub Actions.
     needs: [detect, ui-e2e, ui-live]
     if: ${{ needs.detect.outputs.ui == 'true' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-24.04  # pinned: on ubuntu-latest (moving to 26.04) playwright --with-deps cannot reach apt
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
