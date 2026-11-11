@@ -1,11 +1,17 @@
 # Production stack. See docs/prod-deploy.md.
 #   docker compose --env-file .env.prod -f docker/docker-compose.prod.yml up -d --build --wait
-# Public: only Caddy (80/443) -> /v1/ingest, /v1/services, /healthz of the ingest server.
+# Public: only Caddy (80/443) -> /v1/ingest, /v1/services, /healthz, /guard.js of the server.
 # Loopback only (reach via SSH tunnel): Grafana 127.0.0.1:3000, trace page 127.0.0.1:8765/ui.
 # Not published at all: Postgres, Prometheus, Loki.
 name: llmops-prod
+# Docker keeps container output with no size limit by default (review-1 F-004).
+x-logging: &default-logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
 services:
   caddy:
+    logging: *default-logging
     image: caddy:2.8.4-alpine
     restart: unless-stopped
     environment:
@@ -24,9 +30,14 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
-    networks: [llmops]
+    networks:
+      llmops:
+        # Fixed address: the server trusts X-Forwarded-For from this address only (F-005). It sits
+        # in another /24 than the network gateway, so visitor ids never collapse into Caddy's.
+        ipv4_address: ${LLMOPS_CADDY_IP:-172.29.53.10}
 
   postgres:
+    logging: *default-logging
     image: postgres:16.4
     restart: unless-stopped
     environment:
@@ -43,6 +54,7 @@ services:
     networks: [llmops]
 
   loki:
+    logging: *default-logging
     image: grafana/loki:3.1.1
     restart: unless-stopped
     command: ["-config.file=/etc/loki/loki-prod.yml", "-config.expand-env=true"]
@@ -60,6 +72,7 @@ services:
     networks: [llmops]
 
   llmops-server:
+    logging: *default-logging
     build:
       context: ..
       dockerfile: docker/server/Dockerfile
@@ -72,6 +85,14 @@ services:
       # Caddy publishes only ingest, /v1/services and /healthz; the screens are reached through an
       # SSH tunnel to 127.0.0.1. The container itself listens on 0.0.0.0 for Caddy.
       LLMOPS_ALLOW_REMOTE_UI: "true"
+      # Behind Caddy every visitor would have Caddy's address: take the client from
+      # X-Forwarded-For, but only when the request comes from Caddy (uvicorn setting).
+      FORWARDED_ALLOW_IPS: ${LLMOPS_CADDY_IP:-172.29.53.10}
+      # Guard (G0-G2): same salt as your apps' SDK so request and click ids match; see quickstart.
+      LLMOPS_GUARD_SALT: ${LLMOPS_GUARD_SALT:-}
+      LLMOPS_GUARD_BROWSER_RULES: ${LLMOPS_GUARD_BROWSER_RULES:-false}
+      LLMOPS_GUARD_CONFIG: ${LLMOPS_GUARD_CONFIG:-}  # a path inside the container: mount the file
+      LLMOPS_BEACON_ALLOWED_ORIGINS: ${LLMOPS_BEACON_ALLOWED_ORIGINS:-}
       LLMOPS_RETENTION_SPANS_DAYS: ${LLMOPS_RETENTION_SPANS_DAYS:-7}
       LLMOPS_RETENTION_DAYS: ${LLMOPS_RETENTION_DAYS:-90}
       # Guard alerts (off until turned on in the UI). Empty SMTP settings = no email.
@@ -93,6 +114,7 @@ services:
     networks: [llmops]
 
   prometheus:
+    logging: *default-logging
     image: prom/prometheus:v2.54.1
     restart: unless-stopped
     command:
@@ -113,6 +135,7 @@ services:
     networks: [llmops]
 
   grafana:
+    logging: *default-logging
     image: grafana/grafana:11.2.0
     restart: unless-stopped
     environment:
@@ -139,7 +162,10 @@ services:
     networks: [llmops]
 
 networks:
-  llmops: {}
+  llmops:
+    ipam:
+      config:
+        - subnet: ${LLMOPS_NET_SUBNET:-172.29.0.0/16}
 
 volumes:
   pgdata: {}

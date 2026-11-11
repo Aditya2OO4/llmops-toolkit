@@ -29,7 +29,11 @@ def check_bind(host: str, allow_remote: bool) -> None:
 def start(host: str, port: int) -> None:  # pragma: no cover - the real server, tested in CI
     import uvicorn
 
-    uvicorn.run("llmops_server.main:app", host=host, port=port)
+    # No access log: it prints every caller's IP (F-004). Proxy headers are trusted only from
+    # FORWARDED_ALLOW_IPS (uvicorn's setting; default 127.0.0.1), e.g. Caddy in the prod stack.
+    uvicorn.run(
+        "llmops_server.main:app", host=host, port=port, access_log=False, proxy_headers=True
+    )
 
 
 def run(host: str, port: int) -> None:

@@ -2,8 +2,14 @@
 # --profile advanced (`llmops up --advanced`): + prometheus, loki, grafana for power users.
 # --profile demo (`llmops up --demo`): + redis, Celery worker, fake LLM for the demo app.
 name: llmops
+# Docker keeps container output with no size limit by default (review-1 F-004).
+x-logging: &default-logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
 services:
   postgres:
+    logging: *default-logging
     image: postgres:16.4
     environment:
       POSTGRES_USER: llmops
@@ -20,6 +26,7 @@ services:
     networks: [llmops]
 
   loki:
+    logging: *default-logging
     profiles: ["advanced"]
     image: grafana/loki:3.1.1
     command: ["-config.file=/etc/loki/local-config.yaml"]
@@ -35,6 +42,7 @@ services:
     networks: [llmops]
 
   llmops-server:
+    logging: *default-logging
     build:
       context: ..
       dockerfile: docker/server/Dockerfile
@@ -49,6 +57,11 @@ services:
       # The container listens on 0.0.0.0 but the port is published on 127.0.0.1 only. Requests from
       # your browser arrive through Docker's network, so Setup shows only the key hint here.
       LLMOPS_ALLOW_REMOTE_UI: "true"
+      # Guard (G0-G2): same salt as your apps' SDK so request and click ids match; see quickstart.
+      LLMOPS_GUARD_SALT: ${LLMOPS_GUARD_SALT:-}
+      LLMOPS_GUARD_BROWSER_RULES: ${LLMOPS_GUARD_BROWSER_RULES:-false}
+      LLMOPS_GUARD_CONFIG: ${LLMOPS_GUARD_CONFIG:-}  # a path inside the container: mount the file
+      LLMOPS_BEACON_ALLOWED_ORIGINS: ${LLMOPS_BEACON_ALLOWED_ORIGINS:-}
       LLMOPS_INSIGHTS_INTERVAL_S: ${LLMOPS_INSIGHTS_INTERVAL_S:-60}  # Needs attention checks
       LLMOPS_INSIGHTS_RESOLVE_AFTER_S: ${LLMOPS_INSIGHTS_RESOLVE_AFTER_S:-0}  # 0 = insights.yaml
       # Guard alerts (off until turned on in the UI). SMTP settings are optional; empty = no email.
@@ -72,6 +85,7 @@ services:
     networks: [llmops]
 
   redis:
+    logging: *default-logging
     profiles: ["demo"]
     image: redis:7.4-alpine
     ports: ["127.0.0.1:${LLMOPS_REDIS_PORT:-6379}:6379"]
@@ -83,6 +97,7 @@ services:
     networks: [llmops]
 
   fake-llm:
+    logging: *default-logging
     profiles: ["demo"]
     build:
       context: ..
@@ -96,6 +111,7 @@ services:
     networks: [llmops]
 
   demo-worker:
+    logging: *default-logging
     profiles: ["demo"]
     build:
       context: ..
@@ -117,6 +133,7 @@ services:
     networks: [llmops]
 
   prometheus:
+    logging: *default-logging
     profiles: ["advanced"]
     image: prom/prometheus:v2.54.1
     volumes:
@@ -135,6 +152,7 @@ services:
     networks: [llmops]
 
   grafana:
+    logging: *default-logging
     profiles: ["advanced"]
     image: grafana/grafana:11.2.0
     environment:

@@ -373,7 +373,7 @@ links to this comparison; the Overview "Answer quality" number links here too.
 
 ## Guard: notice unusual visitors (G0)
 Nothing to set up. The SDK adds an anonymous visitor id (`client.id`, a salted hash of the IP prefix and user-agent; the raw IP
-never leaves your app) to request spans, and Needs attention can then say "One visitor is sending many more requests than usual"
+never leaves your app; for click timing the llmops server sees it once, hashes it and writes no access log line) to request spans, and Needs attention can then say "One visitor is sending many more requests than usual"
 or "A visitor reached /admin". Guard only notifies; it never blocks, slows or changes a response.
 - Choose **Ignore this client** on a finding for your own monitors or team. **Mark as expected** is for a private page that is meant to be open.
 - Set `LLMOPS_GUARD_SALT` (SDK) to keep ids stable across restarts; `LLMOPS_GUARD_CLIENT_ID=false` turns the id off.

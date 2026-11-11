@@ -142,5 +142,5 @@ verification, per-user (logged-in) behavior baselines.
 ## 9. G1 as built
 - `guard.js` is served by the server at `/guard.js` (under 5 KB, no build step); `data-service`, `data-env`, `data-key` attributes.
 - Transport is `POST /v1/ingest?key=<beacon key>` as `text/plain` via `sendBeacon`, not a Bearer header: a page cannot hide a secret. See `docs/EVENT_CONTRACT.md` "interaction".
-- The server sees the visitor's IP on that request (it is the destination of the browser's request). It hashes it with `LLMOPS_GUARD_SALT` at once and never stores it.
+- The server sees the visitor's IP on that request (it is the destination of the browser's request). It hashes it with `LLMOPS_GUARD_SALT` at once and never writes it to its database. The shipped stacks also write no access log for it (uvicorn's access log is off, Caddy has none, Docker logs are size-capped; review-1 F-004). A proxy, load balancer or host log you add in front of the server may still record it: check those yourself.
 - GUARD-006..008 are `enabled: false` in `guard.yaml`; `LLMOPS_GUARD_BROWSER_RULES=true` turns them on. GUARD-006 skips a page and input mode where at least half of the visitors click that fast.

@@ -1,13 +1,14 @@
 # Public entry point of the production stack (docker/docker-compose.prod.yml).
 # HTTPS is automatic: Let's Encrypt for a public LLMOPS_DOMAIN, Caddy's local CA for "localhost".
-# Only the SDK-facing endpoints are public. Grafana, the trace page (/ui), /metrics, Prometheus,
+# Only the SDK-facing endpoints and the click-timing script (/guard.js) are public. Grafana, the
+# trace page (/ui), /metrics, Prometheus,
 # Loki and Postgres are never reachable from outside (use an SSH tunnel, see docs/prod-deploy.md).
 {$LLMOPS_DOMAIN} {
 	request_body {
 		max_size 10MB
 	}
 
-	@public path /v1/ingest /v1/services /healthz
+	@public path /v1/ingest /v1/services /healthz /guard.js
 	handle @public {
 		reverse_proxy llmops-server:8765
 	}
@@ -20,5 +21,6 @@
 		-Server
 		Strict-Transport-Security "max-age=31536000"
 	}
-	log
+	# No access log: it would keep every visitor's IP, the beacon key in the URL and the
+	# User-Agent (review-1 F-004). Caddy still logs its own errors.
 }

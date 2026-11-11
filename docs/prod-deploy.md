@@ -7,7 +7,8 @@ Prometheus, Loki, PostgreSQL and Grafana, with these differences:
 | | dev (`llmops up`) | prod (`docker-compose.prod.yml`) |
 |---|---|---|
 | public entry | none (everything on 127.0.0.1) | **Caddy** on 80/443, automatic HTTPS |
-| public paths | - | only `/v1/ingest`, `/v1/services`, `/healthz` (everything else 404) |
+| public paths | - | only `/v1/ingest`, `/v1/services`, `/healthz`, `/guard.js` (everything else 404) |
+| access logs | none (uvicorn access log off) | none (Caddy and uvicorn); Docker logs capped at 3 x 10 MB per service |
 | Grafana, trace page `/ui` | 127.0.0.1 | 127.0.0.1 only: reach them through an SSH tunnel |
 | Postgres, Prometheus, Loki | 127.0.0.1 ports | **no host ports at all** |
 | secrets | generated `.env` | `.env.prod`, required (the stack refuses to start without them) |
@@ -52,6 +53,13 @@ Grafana is then at http://127.0.0.1:3000 (user `admin`) and its trace links
 (`LLMOPS_TRACE_UI_URL`, default http://127.0.0.1:8765) open the trace page through the same
 tunnel. The trace page has no login, so do not publish it. If you need browser access
 without SSH, put Grafana behind your SSO / VPN; do not add `/ui` to the Caddy public paths.
+
+## Click timing behind Caddy (Guard)
+Caddy serves `/guard.js` and the reports. Caddy has a fixed address (`LLMOPS_CADDY_IP`, default `172.29.53.10`, in the
+network `LLMOPS_NET_SUBNET`, default `172.29.0.0/16`; change both if they clash with your networks) and the server
+trusts `X-Forwarded-For` from that address only, so every visitor keeps their own id. Set `LLMOPS_GUARD_SALT` in
+`.env.prod` to the same value as in your apps. `LLMOPS_GUARD_BROWSER_RULES`, `LLMOPS_GUARD_CONFIG` (a path inside the
+container: mount the file) and `LLMOPS_BEACON_ALLOWED_ORIGINS` are passed through as well.
 
 ## Alerts
 `docker/prometheus/alerts.yml` is loaded by Prometheus (dev and prod):
@@ -105,3 +113,6 @@ local CA) and checks:
 - Postgres, Prometheus and Loki publish no host ports; Grafana and the server bind to 127.0.0.1
 - all four alert rules are loaded and healthy, and `promtool check rules` passes
 - the retention job runs
+- `/guard.js` and a click-timing report go through Caddy; the stored visitor id comes from the visitor's address
+  (X-Forwarded-For, trusted from Caddy's fixed address only), not Caddy's; `LLMOPS_GUARD_SALT` reaches the server;
+  no access log line mentions `/v1/ingest`

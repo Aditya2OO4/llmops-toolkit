@@ -6,6 +6,9 @@
 - Postgres, Prometheus and Loki publish no host ports; Grafana and the server only on 127.0.0.1
 - the alert rules are loaded and evaluate without errors; promtool accepts them
 - the retention job runs
+- review-1 F-005: /guard.js and a beacon report go through Caddy; the server takes the visitor's
+  address from X-Forwarded-For (trusted from Caddy only), so the stored id is not Caddy's; the Guard
+  salt reaches the container. F-004: neither Caddy nor uvicorn writes an access log line for it.
 """
 
 from __future__ import annotations
@@ -41,6 +44,10 @@ def _env() -> dict[str, str]:
 
 
 API_KEY = _env().get("LLMOPS_API_KEY", "")
+BEACON_KEY = _env().get("LLMOPS_BEACON_KEY", "")
+SALT = _env().get("LLMOPS_GUARD_SALT", "")
+CADDY_IP = _env().get("LLMOPS_CADDY_IP", "172.29.53.10")
+PROBE_UA, PROBE_PAGE = "ci-proxy-check/1.0", "/proxy-check"
 EVENT = [{"type": "queue", "service": "prod-check", "env": "ci", "ts": time.time(), "queue": "q",
           "depth": 1}]  # fmt: skip
 
@@ -160,6 +167,57 @@ def _retention() -> str | None:
     return None if proc.returncode == 0 and "deleted" in proc.stdout else proc.stderr[-300:]
 
 
+def _guard_js() -> str | None:
+    with _client() as c:
+        r = c.get(f"{HTTPS}/guard.js")
+    ok = r.status_code == 200 and "javascript" in r.headers.get("content-type", "")
+    return None if ok else f"HTTP {r.status_code} {r.headers.get('content-type')}"
+
+
+def _beacon_through_caddy() -> str | None:
+    tap = {"type": "interaction", "service": "prod-check", "env": "ci", "ts": time.time(),
+           "page": PROBE_PAGE, "input_mode": "mouse"}  # fmt: skip
+    headers = {"content-type": "text/plain", "user-agent": PROBE_UA}
+    with _client() as c:
+        r = c.post(
+            f"{HTTPS}/v1/ingest?key={BEACON_KEY}", content=json.dumps([tap]), headers=headers
+        )
+    ok = r.status_code == 202 and r.json().get("accepted") == 1
+    return None if ok else f"HTTP {r.status_code} {r.text[:200]}"
+
+
+def _visitor_id(ip: str) -> str:
+    code = (
+        "import sys; from llmops_toolkit.instrumentation.client_id import client_attrs; "
+        "print(client_attrs({'client': (sys.argv[1], 0), "
+        f"'headers': [(b'user-agent', b'{PROBE_UA}')]}}, sys.argv[2])['client.id'])"
+    )
+    return _exec("llmops-server", "python", "-c", code, ip, SALT).stdout.strip()
+
+
+def _not_caddys_address() -> str | None:
+    sql = f"select client from interactions where page = '{PROBE_PAGE}' order by id desc limit 1"
+    proc = _exec("postgres", "psql", "-U", "llmops", "-d", "llmops", "-tAc", sql)
+    stored = proc.stdout.strip()
+    if not stored:
+        raise AssertionError(f"beacon row not stored yet {proc.stderr.strip()[:200]}")
+    caddy = _visitor_id(CADDY_IP)
+    print(f"  stored visitor id {stored}; id for Caddy's address {caddy}")
+    return f"visitor id is Caddy's ({stored}): proxy headers not used" if stored == caddy else None
+
+
+def _salt_reaches_server() -> str | None:
+    seen = _exec("llmops-server", "printenv", "LLMOPS_GUARD_SALT").stdout.strip()
+    return None if SALT and seen == SALT else f"LLMOPS_GUARD_SALT in the container: {seen!r}"
+
+
+def _no_access_log_lines() -> str | None:
+    out = subprocess.run([*COMPOSE, "logs", "--no-color", "caddy", "llmops-server"],
+                         capture_output=True, text=True, timeout=60)  # fmt: skip
+    leaks = [ln for ln in out.stdout.splitlines() if "/v1/ingest" in ln or PROBE_UA in ln]
+    return f"access log lines: {leaks[:3]}" if leaks else None
+
+
 def _grafana_loopback() -> str | None:
     port = os.getenv("LLMOPS_GRAFANA_PORT", "3000")
     r = httpx.get(f"http://127.0.0.1:{port}/api/health", timeout=10)
@@ -181,6 +239,11 @@ def main() -> None:
     check("alert rules loaded and healthy", _rules_loaded)
     check("promtool check rules", _promtool)
     check("retention job runs", _retention)
+    check("/guard.js served through Caddy", _guard_js)
+    check("beacon report through Caddy accepted", _beacon_through_caddy)
+    check("visitor address from X-Forwarded-For, not Caddy's", _not_caddys_address)
+    check("Guard salt reaches the server container", _salt_reaches_server)
+    check("no access log lines for ingest (Caddy, uvicorn)", _no_access_log_lines)
     summary()
 
 
