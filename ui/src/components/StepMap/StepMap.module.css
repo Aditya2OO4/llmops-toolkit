@@ -1,0 +1,103 @@
+.scroller {
+  overflow-x: auto;
+  padding: var(--s2) 0 var(--s3);
+  border-top: var(--hairline) solid var(--line);
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.note {
+  margin: 0 0 var(--s2);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.canvas {
+  position: relative;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.onPath {
+  stroke: var(--accent);
+}
+
+.box {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s2) var(--s3);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.selected {
+  background: var(--tint-info);
+  border-color: var(--info);
+}
+
+.failing {
+  border-color: var(--bad);
+}
+
+.name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--fw-medium);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.caption {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.failed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--bad);
+  font-weight: var(--fw-medium);
+}
+
+.icon {
+  width: 1em;
+  height: 1em;
+}
+
+.track {
+  height: var(--s1);
+  border-radius: var(--r-tick);
+  background: var(--hover);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-tick);
+  background: var(--ink);
+}

@@ -34,7 +34,20 @@ function renderAt(path: string, scenario: string, shape = "") {
   );
 }
 
-afterEach(() => sessionStorage.clear());
+afterEach(() => {
+  sessionStorage.clear();
+  vi.unstubAllGlobals();
+});
+
+/** A wide window: the picture is offered (jsdom has no layout, so the media query is faked). */
+function wideWindow() {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("min-width: 768px"),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
 
 const MAP = "/apps/job-hunter/map";
 const fixture = (scenario: "healthy" | "degraded"): Data => {
@@ -150,5 +163,60 @@ describe("App map screen", () => {
     fireEvent.keyDown(window, { key: "g" });
     fireEvent.keyDown(window, { key: "m" });
     await waitFor(() => expect(screen.getByTestId("where").textContent).toContain("/apps/job-hunter/map"));
+  });
+});
+
+describe("App map picture", () => {
+  it("is the default on a wide window: one box per step, in the view the person can switch", async () => {
+    wideWindow();
+    renderAt(MAP, "healthy");
+    const picture = await screen.findByRole("region", { name: "Picture of how your app works" });
+    expect(within(picture).getAllByRole("button")).toHaveLength(7);
+    expect(screen.getByRole("button", { name: "Picture" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "List" }));
+    expect(await screen.findByRole("region", { name: "Steps, most time first" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Picture of how your app works" })).not.toBeInTheDocument();
+  });
+
+  it("is not offered on a narrow window: no View switch, the list only", async () => {
+    renderAt(MAP, "healthy");
+    expect(await screen.findByRole("region", { name: "Steps, most time first" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Picture" })).not.toBeInTheDocument();
+  });
+
+  it("keeps every box a button with only the step's name in it, and says the rest in text", async () => {
+    wideWindow();
+    renderAt(MAP, "degraded");
+    const apply = await screen.findByRole("button", { name: "POST /apply" });
+    expect(apply).toHaveTextContent(/^POST \/apply$/);
+    expect(apply).toHaveAccessibleDescription(/Failed: 67 failed/);
+  });
+
+  it("with too many steps shows the 25 most important and offers the whole list", async () => {
+    wideWindow();
+    renderAt(`${MAP}?view=picture`, "healthy", "big");
+    expect(await screen.findByText("The picture shows the 25 most important of 60 steps.")).toBeInTheDocument();
+    const picture = screen.getByRole("region", { name: "Picture of how your app works" });
+    expect(within(picture).getAllByRole("button")).toHaveLength(25);
+    fireEvent.click(screen.getByRole("button", { name: "Show all steps as a list" }));
+    const steps = await screen.findByRole("region", { name: "Steps, most time first" });
+    expect(within(steps).getAllByRole("button")).toHaveLength(60);
+  });
+
+  it("show: cost changes the line under each step", async () => {
+    wideWindow();
+    renderAt(`${MAP}?show=cost`, "healthy");
+    const box = await screen.findByRole("button", { name: "score_resume" });
+    expect(box).toHaveAccessibleDescription(/^cost \$0\.2/);
+  });
+
+  it("lists the same numbers as a table behind a fold", async () => {
+    wideWindow();
+    renderAt(MAP, "healthy");
+    const fold = await screen.findByText("See the numbers");
+    fireEvent.click(fold);
+    const table = await screen.findByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(8); // header + 7 steps
+    expect(within(table).getByRole("rowheader", { name: "score_resume" })).toBeInTheDocument();
   });
 });

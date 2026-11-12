@@ -171,3 +171,39 @@
   gap: var(--s2);
   max-width: var(--prose);
 }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--s1) var(--s3) var(--s1) 0;
+  border-bottom: var(--hairline) solid var(--line);
+  text-align: left;
+  font-weight: var(--fw-regular);
+}
+
+.table thead th {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}

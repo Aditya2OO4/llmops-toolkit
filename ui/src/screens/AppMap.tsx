@@ -1,20 +1,25 @@
-import { useEffect, useRef } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useApps, useAppMap } from "../api/hooks";
-import type { AppMap as AppMapData, MapEdge, MapStep } from "../api/models";
+import type { AppMap as AppMapData, MapStep } from "../api/models";
 import { CodeSnippet } from "../components/CodeSnippet/CodeSnippet";
+import { Disclosure } from "../components/Disclosure/Disclosure";
 import { ScreenTitle } from "../components/ScreenTitle/ScreenTitle";
+import { Segmented } from "../components/Segmented/Segmented";
 import { EmptyState, ErrorState } from "../components/States/States";
+import { caption, ranked, SHOWS, weight, type Show } from "../components/StepMap/show";
+import { StepMap } from "../components/StepMap/StepMap";
+import { StepPanel, per100, type Names } from "../components/StepPanel/StepPanel";
 import { VerdictSkeleton } from "../components/Verdict/Verdict";
 import { en } from "../copy/en";
-import { clockTime, duration, money } from "../lib/format";
+import { duration, money } from "../lib/format";
 import { STEP_SNIPPET } from "../lib/snippets";
 import { useViewQuery } from "../lib/url";
 import styles from "./AppMap.module.css";
 
-type Names = ReadonlyMap<string, string>;
-
-const per100 = (ratio: number) => Math.max(1, Math.round(ratio * 100));
+const WIDE = "(min-width: 768px)"; // the picture needs room; below it (or at 200% zoom) the list is shown
+const PICTURE_MAX = 40; // more steps than this and the picture would be unreadable
+const PICTURE_SHOWN = 25;
 
 /** One to three sentences: how many steps, where the time goes, what is failing (P1, answer first). */
 export function answerLines(map: AppMapData, app: string): string[] {
@@ -30,14 +35,22 @@ export function answerLines(map: AppMapData, app: string): string[] {
   return lines;
 }
 
-/** "GET /apply" -> "/apply": the route the Requests screen filters by. */
-function routeOf(step: MapStep): string | null {
-  const m = /^[A-Z]+ (\/\S*)$/.exec(step.title);
-  return step.kind === "http_server" && m ? (m[1] ?? null) : null;
+function useWide(): boolean {
+  const query = () => (typeof window.matchMedia === "function" ? window.matchMedia(WIDE).matches : true);
+  const [wide, setWide] = useState(query);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const list = window.matchMedia(WIDE);
+    const onChange = () => setWide(list.matches);
+    list.addEventListener("change", onChange);
+    onChange();
+    return () => list.removeEventListener("change", onChange);
+  }, []);
+  return wide;
 }
 
-/** "How does my app work, and where do time and money go?" - the steps of the app, most time first
- * (PRODUCT_UX 5.9, docs/APP_MAP.md section 4). */
+/** "How does my app work, and where do time and money go?" - the steps of the app, as a picture or
+ * a list (PRODUCT_UX 5.9, docs/APP_MAP.md section 4). */
 export function AppMap() {
   const { app = "" } = useParams();
   const { env, range, keep } = useViewQuery();
@@ -57,56 +70,32 @@ export function AppMap() {
           </>
         ) : map.isError ? (
           <ErrorState error={map.error} onRetry={() => void map.refetch()} />
-        ) : map.data.state === "empty" || map.data.steps.length === 0 ? (
-          <EmptyState body={map.data.state === "empty" ? t.empty.body : t.empty.none(en.inRange[range])} action={map.data.state === "empty" ? { label: t.empty.action, to: "/setup" } : undefined} />
+        ) : map.data.state === "empty" ? (
+          <EmptyState body={t.empty.body} action={{ label: t.empty.action, to: "/setup" }} />
+        ) : map.data.steps.length === 0 ? (
+          <EmptyState body={t.empty.none(en.inRange[range])} />
         ) : (
-          <Loaded map={map.data} app={app} range={en.inRange[range]} keep={keep()} />
+          <Loaded map={map.data} app={app} range={range} keep={keep()} />
         )}
       </div>
     </>
   );
 }
 
-function Loaded({ map, app, range, keep }: { map: AppMapData; app: string; range: string; keep: string }) {
+function Loaded({ map, app, range, keep }: { map: AppMapData; app: string; range: keyof typeof en.inRange; keep: string }) {
   const t = en.map;
-  const lines = answerLines(map, app);
-  const onlyEndpoints = map.steps.every((s) => s.kind === "http_server");
-  const oldToolkit = map.steps.some((s) => s.kind !== "db" && s.kind !== "http_client") && map.steps.every((s) => s.code === null);
-  return (
-    <>
-      <div className={styles.answer} aria-live="polite">
-        {lines.map((line, i) => (
-          <p key={i} className={i === 0 ? styles.lead : styles.headline}>
-            {line}
-          </p>
-        ))}
-        {map.state === "learning" ? <p className={styles.muted}>{t.answer.learning}</p> : null}
-        <p className={styles.muted}>{t.answer.basedOn(range)}</p>
-      </div>
-      <Steps map={map} app={app} keep={keep} />
-      {map.hidden.steps > 0 ? <p className={styles.muted}>{t.hints.hidden(map.hidden.steps)}</p> : null}
-      {onlyEndpoints ? (
-        <section className={styles.hint}>
-          <p>{t.hints.endpointsOnly}</p>
-          <CodeSnippet code={STEP_SNIPPET} label={t.hints.snippetLabel} />
-        </section>
-      ) : null}
-      {oldToolkit ? <p className={styles.muted}>{t.hints.oldToolkit}</p> : null}
-    </>
-  );
-}
-
-function Steps({ map, app, keep }: { map: AppMapData; app: string; keep: string }) {
-  const t = en.map;
+  const wide = useWide();
   const [params, setParams] = useSearchParams();
+  const show = (SHOWS as string[]).includes(params.get("show") ?? "") ? (params.get("show") as Show) : "time";
+  const total = map.steps.length;
+  const view = params.get("view") === "list" || !wide ? "list" : params.get("view") === "picture" || total <= PICTURE_MAX ? "picture" : "list";
   const selected = params.get("step");
-  const opener = useRef<string | null>(null);
+  const names: Names = new Map(map.steps.map((s) => [s.id, s.title]));
 
-  function toggle(id: string) {
+  function set(key: string, value: string | null) {
     const next = new URLSearchParams(params);
-    if (selected === id) next.delete("step");
-    else next.set("step", id);
-    opener.current = id;
+    if (value === null) next.delete(key);
+    else next.set(key, value);
     setParams(next, { replace: true });
   }
 
@@ -124,28 +113,90 @@ function Steps({ map, app, keep }: { map: AppMapData; app: string; keep: string 
     return () => window.removeEventListener("keydown", onKey);
   }, [selected, params, setParams]);
 
-  const names = new Map(map.steps.map((s) => [s.id, s.title]));
+  const toggle = (id: string) => set("step", selected === id ? null : id);
+  const open = map.steps.find((s) => s.id === selected);
+  const onlyEndpoints = map.steps.every((s) => s.kind === "http_server");
+  const oldToolkit = map.steps.some((s) => s.kind !== "db" && s.kind !== "http_client") && map.steps.every((s) => s.code === null);
+  const inPicture = total > PICTURE_MAX ? PICTURE_SHOWN : total; // too many steps: the most important ones
+  const shown = ranked(map.steps, show).slice(0, view === "picture" ? inPicture : total);
+  const panel = (s: MapStep) => <StepPanel step={s} map={map} names={names} app={app} keep={keep} onClose={() => toggle(s.id)} />;
+
   return (
-    <section aria-labelledby="steps-title" className={styles.section}>
-      <h2 id="steps-title" className={styles.title}>
-        {t.list.title}
-      </h2>
-      <ol className={styles.list}>
-        {map.steps.map((s) => {
-          const open = selected === s.id;
-          return (
-            <li key={s.id} className={open ? `${styles.item} ${styles.open}` : styles.item}>
-              <StepRow step={s} open={open} onToggle={() => toggle(s.id)} />
-              {open ? <Panel step={s} map={map} names={names} app={app} keep={keep} onClose={() => toggle(s.id)} /> : null}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+    <>
+      <div className={styles.answer} aria-live="polite">
+        {answerLines(map, app).map((line, i) => (
+          <p key={i} className={i === 0 ? styles.lead : styles.headline}>
+            {line}
+          </p>
+        ))}
+        {map.state === "learning" ? <p className={styles.muted}>{t.answer.learning}</p> : null}
+        <p className={styles.muted}>{t.answer.basedOn(en.inRange[range])}</p>
+      </div>
+      <div className={styles.controls}>
+        <Segmented
+          name={t.controls.show}
+          value={show}
+          options={SHOWS.map((v) => ({ value: v, label: t.controls[v] }))}
+          onChange={(v) => set("show", v === "time" ? null : v)}
+        />
+        {wide ? (
+          <Segmented
+            name={t.controls.view}
+            value={view}
+            options={[
+              { value: "picture", label: t.controls.picture },
+              { value: "list", label: t.controls.list },
+            ]}
+            onChange={(v) => set("view", v)}
+          />
+        ) : null}
+      </div>
+      {selected && !open ? <p className={styles.muted}>{t.picture.notFound(en.inRange[range])}</p> : null}
+      {view === "picture" ? (
+        <section aria-labelledby="picture-title" className={styles.section}>
+          <h2 id="picture-title" className={styles.title}>
+            {t.picture.title}
+          </h2>
+          {total > PICTURE_MAX ? (
+            <p className={styles.muted}>
+              {t.picture.tooBig(shown.length, total)}{" "}
+              <button type="button" className={styles.linkButton} onClick={() => set("view", "list")}>
+                {t.picture.showList}
+              </button>
+            </p>
+          ) : null}
+          <StepMap steps={shown} edges={map.edges} show={show} selected={selected} onSelect={toggle} />
+          {open ? panel(open) : null}
+          <Numbers steps={map.steps} />
+        </section>
+      ) : (
+        <section aria-labelledby="steps-title" className={styles.section}>
+          <h2 id="steps-title" className={styles.title}>
+            {t.list.title}
+          </h2>
+          <ol className={styles.list}>
+            {shown.map((s) => (
+              <li key={s.id} className={selected === s.id ? `${styles.item} ${styles.open}` : styles.item}>
+                <StepRow step={s} show={show} biggest={weight(shown[0] as MapStep, show)} open={selected === s.id} onToggle={() => toggle(s.id)} />
+                {selected === s.id ? panel(s) : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {map.hidden.steps > 0 ? <p className={styles.muted}>{t.hints.hidden(map.hidden.steps)}</p> : null}
+      {onlyEndpoints ? (
+        <section className={styles.hint}>
+          <p>{t.hints.endpointsOnly}</p>
+          <CodeSnippet code={STEP_SNIPPET} label={t.hints.snippetLabel} />
+        </section>
+      ) : null}
+      {oldToolkit ? <p className={styles.muted}>{t.hints.oldToolkit}</p> : null}
+    </>
   );
 }
 
-function StepRow({ step: s, open, onToggle }: { step: MapStep; open: boolean; onToggle: () => void }) {
+function StepRow({ step: s, show, biggest, open, onToggle }: { step: MapStep; show: Show; biggest: number; open: boolean; onToggle: () => void }) {
   const t = en.map.list;
   const facts = [t.ran(s.calls)];
   if (s.typical_ms !== null) facts.push(t.typical(duration(s.typical_ms)));
@@ -166,14 +217,14 @@ function StepRow({ step: s, open, onToggle }: { step: MapStep; open: boolean; on
       >
         {s.title}
       </button>
-      <span className={styles.share}>{t.share(Math.round(s.time_share * 100))}</span>
+      <span className={styles.share}>{caption(s, show)}</span>
       <span className={styles.kind}>
         {s.kind_label}
         {s.detail ? ` · ${s.detail}` : ""}
         {s.entry ? ` · ${t.entry}` : ""}
       </span>
       <span className={styles.track} aria-hidden="true">
-        <span className={styles.bar} style={{ width: `${Math.max(s.time_share * 100, 1)}%` }} />
+        <span className={styles.bar} style={{ width: `${biggest > 0 ? Math.max((weight(s, show) / biggest) * 100, 1) : 0}%` }} />
       </span>
       <span id={`facts-${s.id}`} className={styles.facts}>
         {facts.join(" · ")}
@@ -183,79 +234,35 @@ function StepRow({ step: s, open, onToggle }: { step: MapStep; open: boolean; on
   );
 }
 
-function Panel({ step: s, map, names, app, keep, onClose }: { step: MapStep; map: AppMapData; names: Names; app: string; keep: string; onClose: () => void }) {
-  const t = en.map.panel;
-  const callers = map.edges.filter((e) => e.to === s.id);
-  const calls = map.edges.filter((e) => e.from === s.id);
-  const route = routeOf(s);
-  const failedLink = route && s.failed > 0 ? `/apps/${encodeURIComponent(app)}/requests?${new URLSearchParams({ tab: "failed", route }).toString()}` : null;
-  const traceId = s.last_failure?.trace_id;
-  const inside = s.kind === "db" || s.kind === "http_client";
+/** The same numbers as plain text, behind a fold: nothing in the picture is conveyed by shape alone. */
+function Numbers({ steps }: { steps: MapStep[] }) {
+  const c = en.map.picture.columns;
   return (
-    <div id={`panel-${s.id}`} role="region" aria-label={s.title} className={styles.panel}>
-      <section aria-labelledby={`where-${s.id}`}>
-        <h3 id={`where-${s.id}`} className={styles.sub}>
-          {t.where}
-        </h3>
-        {s.code ? (
-          <>
-            <p className={styles.mono}>{t.code(s.code.function, s.code.file, s.code.line)}</p>
-            <p className={styles.muted}>{t.seen(clockTime(s.code.seen_at))}</p>
-          </>
-        ) : (
-          <p className={styles.muted}>{inside ? t.noCodeInside : t.noCode}</p>
-        )}
-      </section>
-      <Neighbours title={t.callers} edges={callers} pick={(e) => e.from} names={names} />
-      <Neighbours title={t.calls} edges={calls} pick={(e) => e.to} names={names} />
-      <Before step={s} />
-      {s.last_failure ? <p>{t.lastFailure(clockTime(s.last_failure.ts), s.last_failure.error_type)}</p> : null}
-      <div className={styles.links}>
-        {traceId ? (
-          <Link className={styles.link} to={`/requests/${traceId}${keep}`}>
-            {t.openRequest}
-          </Link>
-        ) : null}
-        {failedLink ? (
-          <Link className={styles.link} to={failedLink}>
-            {t.seeFailed}
-          </Link>
-        ) : null}
-        <button type="button" className={styles.link} onClick={onClose}>
-          {t.close}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function Neighbours({ title, edges, pick, names }: { title: string; edges: MapEdge[]; pick: (e: MapEdge) => string; names: Names }) {
-  const t = en.map.panel;
-  if (edges.length === 0) return null;
-  return (
-    <section>
-      <h3 className={styles.sub}>{title}</h3>
-      <ul className={styles.plain}>
-        {edges.map((e) => (
-          <li key={`${e.from}-${e.to}`}>
-            {names.get(pick(e)) ?? pick(e)} <span className={styles.muted}>({t.times(e.calls)})</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function Before({ step: s }: { step: MapStep }) {
-  const t = en.map.panel;
-  if (s.previous_calls === null) return <p className={styles.muted}>{t.needsMore}</p>;
-  const bits = [t.beforeRan(s.previous_calls)];
-  if (s.previous_failed_ratio !== null && s.previous_failed_ratio > 0) bits.push(t.beforeFailed(per100(s.previous_failed_ratio)));
-  if (s.previous_typical_ms !== null) bits.push(t.beforeTypical(duration(s.previous_typical_ms)));
-  return (
-    <p>
-      <span className={styles.sub}>{t.before}: </span>
-      {bits.join(" · ")}
-    </p>
+    <Disclosure summary={en.map.picture.numbers}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th scope="col">{c.step}</th>
+            <th scope="col">{c.share}</th>
+            <th scope="col">{c.ran}</th>
+            <th scope="col">{c.failed}</th>
+            <th scope="col">{c.typical}</th>
+            <th scope="col">{c.cost}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {steps.map((s) => (
+            <tr key={s.id}>
+              <th scope="row">{s.title}</th>
+              <td>{Math.round(s.time_share * 100)}%</td>
+              <td>{s.calls.toLocaleString("en-US")}</td>
+              <td>{s.failed.toLocaleString("en-US")}</td>
+              <td>{s.typical_ms === null ? "" : duration(s.typical_ms)}</td>
+              <td>{money(s.cost_usd)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Disclosure>
   );
 }
