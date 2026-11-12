@@ -4,6 +4,8 @@ A1: the real demo app (run from the repository root, as a process) sends spans, 
 PostgreSQL say where each step lives: a path relative to the project, never an absolute one.
 A2: the step rollups and arrows equal the raw tables; after truncating them the backfill restores
 the same totals; the ingest rate is printed.
+A3: the real /map answer names the demo app's steps and arrows with numbers equal to the database;
+its p95 is printed on a seeded database (100 steps, a week of buckets) and gated at 500 ms.
 """
 
 from __future__ import annotations
@@ -158,6 +160,95 @@ def _ingest_rate() -> str | None:
     return None
 
 
+BIG, BIG_STEPS, BIG_BUCKETS = "ci-map-big", 100, 1008  # a week of 10-minute buckets
+STEP_COLS = (
+    "calls", "errors", *[f"h{i:02d}" for i in range(13)], "input_tokens", "output_tokens",
+    "duration_ms_sum", "cost_usd",
+)  # fmt: skip
+
+
+def _map(app: str, env: str, rng: str = "24h") -> dict:
+    r = httpx.get(f"{SERVER}/api/v1/apps/{app}/map", params={"env": env, "range": rng}, timeout=30)
+    r.raise_for_status()
+    return r.json()
+
+
+def _answer_names_the_demo_steps() -> str | None:
+    m = _map(APP, ENV)
+    steps = {s["title"]: s for s in m["steps"]}
+    ids = {s["id"]: s["title"] for s in m["steps"]}
+    arrows = {(ids[e["from"]], ids[e["to"]]): e["calls"] for e in m["edges"]}
+    if m["state"] == "empty" or "GET /items/{item_id}" not in steps:
+        return f"state {m['state']}, steps {sorted(steps)}"
+    if arrows.get(("GET /items/{item_id}", "load_item"), 0) < 3:
+        return f"arrow GET /items/{{item_id}} -> load_item missing: {arrows}"
+    if "chat" not in steps or steps["chat"]["kind"] != "llm":
+        return f"the tracked AI function is not a step: {sorted(steps)}"
+    return None
+
+
+def _answer_equals_the_database() -> str | None:
+    m = _map(APP, ENV)
+    for s in m["steps"]:
+        if s["kind"] != "http_server" or not s["title"].startswith("GET /items"):
+            continue
+        raw = psql_count(
+            f"SELECT count(*) FROM spans WHERE {MAP_WHERE} AND kind = 'http_server' "
+            "AND attrs->>'http.route' = '/items/{item_id}'"
+        )
+        if abs(s["calls"] - raw) > max(1, raw * 0.01):
+            return f"{s['title']}: map says {s['calls']}, database has {raw}"
+        return None
+    return "no GET /items step in the answer"
+
+
+def _seed_big() -> str | None:
+    ts = "date_trunc('hour', now()) - (b * interval '10 minutes')"
+    sid = "'st_' || lpad(to_hex(i), 12, '0')"
+    values = ["100", "1", *["0"] * 13, "10", "10", "5000", "0.001"]
+    _sql(
+        "INSERT INTO steps (service, env, step_id, kind, key, title, first_seen, last_seen) "
+        f"SELECT '{BIG}', 'ci', {sid}, 'internal', 's' || i, 's' || i, "
+        "now() - interval '9 days', now() "
+        f"FROM generate_series(1, {BIG_STEPS}) i"
+    )
+    _sql(
+        f"INSERT INTO step_rollups (service, env, bucket_ts, step_id, {', '.join(STEP_COLS)}) "
+        f"SELECT '{BIG}', 'ci', {ts}, {sid}, {', '.join(values)} "
+        f"FROM generate_series(1, {BIG_STEPS}) i, generate_series(0, {BIG_BUCKETS - 1}) b"
+    )
+    _sql(
+        "INSERT INTO step_edges "
+        "(service, env, bucket_ts, parent_step, child_step, calls, errors, duration_ms_sum) "
+        f"SELECT '{BIG}', 'ci', {ts}, {sid}, 'st_' || lpad(to_hex(i + 1), 12, '0'), 100, 0, 1000 "
+        f"FROM generate_series(1, {BIG_STEPS - 1}) i, generate_series(0, {BIG_BUCKETS - 1}) b"
+    )
+    return None
+
+
+def _big_map_is_fast() -> str | None:
+    times = []
+    for _ in range(20):
+        t0 = time.monotonic()
+        m = _map(BIG, "ci", "7d")
+        times.append((time.monotonic() - t0) * 1000)
+    p95 = sorted(times)[int(len(times) * 0.95) - 1]
+    print(f"  map A3: /map p95 {p95:.0f} ms ({BIG_STEPS} steps x {BIG_BUCKETS} buckets; gate 500)")
+    if len(m["steps"]) + m["hidden"]["steps"] != BIG_STEPS:
+        return f"the answer lost steps: {len(m['steps'])} shown, {m['hidden']['steps']} hidden"
+    return None if p95 < 500 else f"p95 {p95:.0f} ms is over the 500 ms gate"
+
+
+def run_a3() -> None:
+    check(
+        "map A3: /map names the demo steps and the endpoint -> load_item arrow",
+        _answer_names_the_demo_steps,
+    )
+    check("map A3: the numbers in /map equal the database", _answer_equals_the_database)
+    check("map A3: a seeded database (100 steps, a week) is loaded", _once(_seed_big))
+    check("map A3: /map p95 is under the 500 ms gate", _once(_big_map_is_fast))
+
+
 def run_a2() -> None:
     check("map A2: step calls equal the raw spans", _calls_equal_raw_spans)
     check("map A2: AI cost equals the raw LLM calls within 0.1%", _cost_equals_raw)
@@ -165,6 +256,7 @@ def run_a2() -> None:
         "map A2: the demo endpoint -> load_item arrow is counted once per request",
         _arrow_endpoint_to_span,
     )
+    run_a3()
     check(
         "map A2: truncating the map and running the backfill restores the totals",
         _once(_rebuild_restores_the_totals),

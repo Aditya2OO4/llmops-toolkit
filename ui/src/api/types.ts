@@ -201,7 +201,7 @@ export interface paths {
         };
         /**
          * App Map
-         * @description The steps of the app and the arrows between them (A0: always empty).
+         * @description The steps of the app and the arrows between them, ranked by where the time goes.
          */
         get: operations["app_map_api_v1_apps__app__map_get"];
         put?: never;

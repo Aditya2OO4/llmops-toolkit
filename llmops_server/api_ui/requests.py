@@ -21,6 +21,7 @@ from llmops_server.api_ui.models_requests import (
     StoryStep,
 )
 from llmops_server.api_ui.queries import dt
+from llmops_server.api_ui.step_names import STEP_NAMES
 from llmops_server.models import LlmCall, Span
 from llmops_server.trace_data import load_trace, trace_logs
 from llmops_server.ui_view import epoch, waterfall
@@ -29,14 +30,7 @@ Tab = Literal["failed", "slowest", "recent"]
 S = Span.__table__.c
 
 # Span kind -> step name (docs/PRODUCT_UX.md Section 8). `internal` uses the span name as written.
-STEP_NAMES = {
-    "http_server": "Your app received the request",
-    "db": "Looked something up in the database",
-    "redis": "Used the cache or queue",
-    "http_client": "Called another service",
-    "llm": "Asked the AI model",
-    "task": "Ran a background job",
-}
+# The sentences live in step_names.py so the App map says the same thing.
 
 
 def _http(attrs: dict[str, Any], name: str) -> tuple[str, str, int | None]:
