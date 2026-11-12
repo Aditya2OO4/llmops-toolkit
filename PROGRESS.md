@@ -1,8 +1,8 @@
 # PROGRESS
 
-Current phase: release prep for 0.1.0a1 on branch `release-prep` (review-1 batches B0-B4, each needs "go B<n>"; plan below).
-Inputs: `docs/ui-review/FABLE-REVIEW-1.md` (F-001..F-029), owner decisions D1-D6 (DECISIONS.md, 2026-11-11). App Map
-(`docs/APP_MAP.md`) is design only and ships as 0.2.0: not built in this run.
+Current state (CHECKPOINT 2026-11-12): release prep (review-1, B0-B5) and the App map (A0-A6) are BUILT, merged to `main` and
+CI green (owner reported `ci` + `ui` green on 52a3e01). Nothing is published. Open: the license (needs the owner's legal name),
+the version/release order (see "CHECKPOINT" under "Resume here"), and the owner's approvals listed there.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -75,6 +75,31 @@ After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
+- **CHECKPOINT 2026-11-12 (end of session) - START HERE NEXT SESSION:**
+  - **Git:** `main` = `origin/main` = `app-map` = 52a3e01 (A6) at the time of writing; the checkpoint commit may sit on top, local only
+    (ask before pushing). Branch `release-prep` is merged and can be deleted. Pushing to `main` runs the `pages` job (demo with mock
+    data at https://aditya2oo4.github.io/llmops-toolkit/): ask the owner whether the App map shows there (a direct link to a deep path may 404 on Pages).
+  - **Built and green:** release prep B0-B5 (every review finding F-001..F-029 fixed or answered except F-009), App map A0-A6 (A7 skipped,
+    D6). 749 Python tests, 143+ UI unit tests, mock e2e, live e2e (`ui/e2e-live/map.spec.ts` passes on a real server) and the PostgreSQL
+    stack checks (`scripts/ci_b3.py`, `scripts/ci_map.py`) were reported green by the owner. Review: `docs/ui-review/A.md`.
+  - **DECISION NEEDED (version and release order):** `main` now has version `0.2.0.dev0` and the App map, but the plan (D6) was to upload
+    `0.1.0a1` first and ship the map as `0.2.0`. Options: (a) upload the alpha WITH the map as `0.2.0a1` (change `pyproject.toml`,
+    CHANGELOG heading, README/quickstart "0.1.0a1" mentions); (b) reset `main`'s version to `0.1.0a1` and keep the map behind a branch.
+  - **Blocking the TestPyPI upload:** F-009 license (owner gives the legal name: MIT `LICENSE`, `license` field + classifier, `authors`,
+    sdist check); the owner's TestPyPI account and token (nothing in the repo publishes); README GIF (TODO at README.md line 22).
+  - **Owner approvals still open (DECISIONS.md, OPEN lines):** frozen-contract wording from B2 (beacon key, per-prefix limits) and B3
+    (`X-LLMOps-Batch`, NUL removal, token/retries caps, "429 means nothing stored"); F-023 trace-header default (kept ON); F-025 Host check
+    (people using their own DNS name must set `LLMOPS_ALLOWED_HOSTS`); F-014 salt warning (unconditional); F-029 (commit author email
+    `adityasnalla1412@gmail.com` becomes public; tracked internal files stay public or not); mark G3 and Phase 15 rows done.
+  - **Not proven / known gaps:** F-024 webhook pinning against a real HTTPS server; two real server processes (advisory locks only unit-tested);
+    prompt text under `LLMOPS_CAPTURE_CONTENT=true` is not pattern-redacted; Python 3.14 only in CI; byte budget for the queues not built;
+    A7 (explain this step) and renaming steps in the UI not built by decision.
+  - **Next session menu:** (1) answer the version decision and give the legal name, then I do the license + version + changelog; (2) check the
+    Pages demo; (3) TestPyPI upload and clean-venv install; (4) mark G3/Phase 15 done and tidy PROGRESS; (5) whatever the owner wants next.
+  - **Local machine (Windows, no Docker run this session):** `.venv` works; ui deps installed; Playwright Chromium works. A local demo
+    server may still be running (`npm run dev:mock -- --port 5174`; stops with the session). Heredocs through the Bash tool mangle backslashes
+    and quotes: write files with the Write/Edit tools. Python `write_text` on Windows writes CRLF: use `write_bytes` for files that must stay LF
+    (e.g. `llmops_server/guard/guard.js`, 5 KB limit counted in LF bytes). Model advice given to the owner: Opus for the hard backend parts.
 - **APP MAP TRACK (branch `app-map`, off release-prep; release-prep is merged into main):** A0 and A1 done (owner: CI green). **A2-A6 BUILT 2026-11-12 in one go, commits 8da6293 and earlier, NOT PUSHED, CI never run.** Ask the owner to push `app-map`, then report `ci` (unit 3.10-3.14; stack core/advanced: `map A1`, `map A2`, `map A3` checks incl. the p95 gate and truncate-and-rebuild on PostgreSQL) and `ui` (unit, mock e2e incl. `map.spec.ts`, shots, ui-live `map.spec.ts`). Review: `docs/ui-review/A.md`. Next: fix what CI finds, then the owner decides when the map ships (0.2.0, after the 0.1.0a1 upload; version on this branch is `0.2.0.dev0`). A7 skipped (D6).
   A0 files: `llmops_server/api_ui/models_map.py`, `api_ui/map.py` (empty), `ui/src/mocks/scenarios/maps.ts`, `docs/ui-api-examples/*.json` (`maps`), `tests/test_ui_map_contract.py`. A2 migration is `0008` (see DECISIONS). Brief: `docs/APP_MAP.md` (read sections 6 and 2-3 for the sub-step you build). Model advice given to the owner: Opus for A2, A3, A5; Sonnet is fine for A0, A1, A4, A6.
 - **RELEASE PREP FINISHED 2026-11-12 (CI green on c159159; every finding F-001..F-029 is fixed or answered except F-009, the license).** Next: owner gives the legal name -> LICENSE, then the owner's own steps.
