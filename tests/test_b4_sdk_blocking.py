@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from llmops_toolkit import _runtime
+from llmops_toolkit import _runtime, codeloc
 from llmops_toolkit.spans import span
 from tests.test_sdk_core import FakeClient, start
 
@@ -45,4 +45,4 @@ def test_events_buffered_before_a_reinit_are_still_sent_by_the_old_sender():
 @pytest.mark.parametrize("attrs", [5, "text", ["a", "b"], object()])
 def test_span_with_attrs_that_are_not_a_dict_does_not_raise(attrs):
     with span("work", attrs=attrs) as s:  # type: ignore[arg-type]
-        assert s.attrs == {}
+        assert set(s.attrs) <= set(codeloc.RESERVED)  # at most the location, none of the bad value

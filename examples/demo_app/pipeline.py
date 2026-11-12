@@ -74,7 +74,10 @@ def _llm(question: str, version: str) -> str:
 def answer(inp: dict) -> dict:
     version = os.getenv("LLMOPS_PROMPT_VERSION", "v1")
     question = str(inp.get("question", ""))
-    with lo.span("retrieve", attrs={"question.length": len(question)}):
+    with lo.span(
+        "retrieve",
+        attrs={"question.length": len(question), "step.label": "Find matching documents"},
+    ):
         docs = retrieve(question)
     reply = _llm(question, version)
     found = {"retrieved": [d[0] for d in docs], "contexts": [d[1] for d in docs]}

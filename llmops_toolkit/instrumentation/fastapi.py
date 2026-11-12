@@ -10,7 +10,7 @@ import logging
 from collections.abc import Iterable
 from typing import Any
 
-from llmops_toolkit import _runtime, context, online
+from llmops_toolkit import _runtime, codeloc, context, online
 from llmops_toolkit.instrumentation.client_id import client_attrs
 from llmops_toolkit.spans import Span
 
@@ -71,6 +71,10 @@ class _Request:
             method = scope.get("method", "GET")
             route = _route_template(scope)
             sp.name = f"{method} {route}"[:200]
+            endpoint = getattr(scope.get("route"), "endpoint", None)
+            sp.attrs = codeloc.merge(
+                sp.attrs, codeloc.function_attrs(endpoint)
+            )  # reserved keys first
             sp.attrs.update({"http.route": route, "http.method": method, "http.status": status})
             salt = _guard_salt()
             if salt is not None:

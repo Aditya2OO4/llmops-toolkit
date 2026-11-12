@@ -13,7 +13,7 @@ import threading
 import time
 from typing import Any
 
-from llmops_toolkit import _runtime, context
+from llmops_toolkit import _runtime, codeloc, context
 from llmops_toolkit.spans import Span
 
 log = logging.getLogger("llmops_toolkit")
@@ -131,6 +131,7 @@ def _prerun(task_id: Any = None, task: Any = None, **_: Any) -> None:
         remote_ctx = context.parse_header(_header_of(task.request))
         remote = context.attach(*remote_ctx) if remote_ctx else None
         attrs = {"celery.task": task.name, "celery.id": str(task_id)}
+        attrs = codeloc.merge(attrs, codeloc.function_attrs(getattr(task, "run", None)))
         sp = Span(f"task {task.name}", "task", attrs).__enter__()
         _running[str(task_id)] = _Run(sp, remote)
         _task_event(task, "started", sp.trace_id, None)

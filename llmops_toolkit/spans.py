@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from llmops_toolkit import _runtime, context
+from llmops_toolkit import _runtime, codeloc, context
 
 
 class Span:
@@ -70,7 +70,7 @@ class Span:
 
 def span(name: str, *, kind: str = "internal", attrs: dict[str, Any] | None = None) -> Span:
     """Time a block of code: `with lo.span("retrieve_docs"): ...`"""
-    return Span(name, kind, attrs)
+    return Span(name, kind, codeloc.merge(attrs, codeloc.caller_attrs(1)))
 
 
 class LeafSpan:

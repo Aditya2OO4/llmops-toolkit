@@ -16,7 +16,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from llmops_toolkit import _runtime, context, get_settings, online, pricing
+from llmops_toolkit import _runtime, codeloc, context, get_settings, online, pricing
 from llmops_toolkit.instrumentation.llm_stream import _AsyncStream, _SyncStream
 from llmops_toolkit.instrumentation.llm_usage import classify_error, extract_text, extract_usage
 
@@ -58,7 +58,15 @@ def _prompt_text(args: tuple, kwargs: dict) -> str | None:
 
 
 class _Call:
-    def __init__(self, provider: str, model: str, version: str | None, prompt: str | None) -> None:
+    def __init__(
+        self,
+        provider: str,
+        model: str,
+        version: str | None,
+        prompt: str | None,
+        loc: dict[str, Any] | None = None,
+    ) -> None:
+        self.loc = loc or {}  # code.* attrs of the decorated function
         trace_id, parent = context.current()
         self.trace_id = trace_id or context.new_trace_id()
         self.parent_id = parent if trace_id else None
@@ -105,6 +113,7 @@ class _Call:
         tokens_in, tokens_out = usage or (0, 0)
         cost = pricing.cost_usd(self.provider, self.model, tokens_in, tokens_out)
         attrs: dict[str, Any] = {
+            **self.loc,  # reserved keys first: the server keeps the first 32 attrs
             "llm.provider": self.provider,
             "llm.model": self.model,
             "llm.input_tokens": tokens_in,
@@ -167,11 +176,17 @@ class _Call:
 
 
 def _begin(
-    provider: str, model: str, version: str | None, args: tuple, kwargs: dict
+    provider: str,
+    model: str,
+    version: str | None,
+    args: tuple,
+    kwargs: dict,
+    loc: codeloc.Lazy | None = None,
 ) -> _Call | None:
     try:
         capture = get_settings().capture_content
-        call = _Call(provider, model, version, _prompt_text(args, kwargs) if capture else None)
+        prompt = _prompt_text(args, kwargs) if capture else None
+        call = _Call(provider, model, version, prompt, loc.attrs() if loc else None)
         if online.should_sample():
             call.sample, call.question = True, _question(args, kwargs)
         call.attach()
@@ -212,11 +227,12 @@ def track_llm(
     """Record tokens, cost, latency, TTFT (streams) and errors of every call to the function."""
 
     def decorator(fn: Callable[..., Any]) -> Callable[..., Any]:
+        where = codeloc.Lazy(fn)  # worked out on the first call, once the project root is known
         if inspect.iscoroutinefunction(fn):
 
             @functools.wraps(fn)
             async def awrapper(*args: Any, **kwargs: Any) -> Any:
-                call = _begin(provider, model, prompt_version, args, kwargs)
+                call = _begin(provider, model, prompt_version, args, kwargs, where)
                 try:
                     result = await fn(*args, **kwargs)
                 except BaseException as exc:
@@ -228,7 +244,7 @@ def track_llm(
 
         @functools.wraps(fn)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            call = _begin(provider, model, prompt_version, args, kwargs)
+            call = _begin(provider, model, prompt_version, args, kwargs, where)
             try:
                 result = fn(*args, **kwargs)
             except BaseException as exc:

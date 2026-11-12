@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     guard_client_id: bool = True  # add client.id / client.ua_family (hashed) to request spans
     accept_trace_header: bool = True  # continue a trace named in an incoming x-llmops-trace header
     echo_trace_header: bool = True  # put x-llmops-trace on every response (trace id for support)
+    code_location: Literal["relative", "off"] = (
+        "relative"  # file/function/line of each step ("off" = none)
+    )
     guard_salt: str = ""  # same value in every worker and on the server: stable, shared visitor ids
 
     @field_validator("service", mode="before")

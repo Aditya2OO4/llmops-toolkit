@@ -7,7 +7,7 @@ import math
 import os
 from typing import Any
 
-from llmops_toolkit import redact
+from llmops_toolkit import codeloc, redact
 from llmops_toolkit.buffer import EventBuffer
 from llmops_toolkit.config import Settings
 from llmops_toolkit.transport import Transport
@@ -48,6 +48,7 @@ def start(settings: Settings, client: Any = None) -> None:
     """(Re)start the runtime. An empty LLMOPS_URL disables sending."""
     global _runtime, _atexit_registered
     shutdown(wait=False)  # a second init() must not block its caller for the old sender's flush
+    codeloc.configure(settings.code_location)  # project root = the working directory now
     if not settings.url:
         return
     _runtime = Runtime(settings, client)

@@ -13,6 +13,7 @@ import argparse
 
 import ci_b3
 import ci_guard
+import ci_map
 import ci_notify
 import ci_phase1
 import ci_phase2
@@ -49,6 +50,7 @@ def core() -> None:
     ci_ui6.run()
     ci_guard.run()
     ci_notify.run()
+    ci_map.run()
     ci_ui7.run("core")
     ci_b3.run()  # last: it stops PostgreSQL for a few seconds
 
@@ -75,6 +77,7 @@ def advanced() -> None:
     ci_ui6.run()
     ci_guard.run()
     ci_notify.run()
+    ci_map.run()
     ci_ui7.run("advanced")
     ci_b3.run()  # last: it stops PostgreSQL for a few seconds
 

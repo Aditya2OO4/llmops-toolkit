@@ -149,6 +149,13 @@ lo.instrument_celery(celery_app)  # publish span, header propagation, task span 
   `LLMOPS_CAPTURE_CONTENT=true`; URLs are recorded without query strings.
 - Prefork workers are supported: the SDK restarts its sender thread after `fork()`. A child process that ends with `os._exit()` (for example `multiprocessing` workers) skips the flush at exit and can lose up to a second of buffered events.
 - At exit the SDK waits up to 5 seconds (7 with online eval) to send what is buffered; a dead server makes a script's exit that much slower.
+- **Where a step lives in your code (for the App map).** Each request, background job, `@track_llm` function and
+  `lo.span(...)` block also records three small attributes: `code.function` (e.g. `myapp.pipeline.answer`), `code.file`
+  (the path **relative to the folder your app started in**, forward slashes, e.g. `myapp/pipeline.py`) and `code.line`
+  (where the function starts, or the line of the `with lo.span(...)`). Absolute paths are never sent, code from installed
+  packages and the standard library is not described, and no source code, arguments or return values are read. They go
+  only to your own llmops server. `LLMOPS_CODE_LOCATION=off` sends none of them. Give a step a plain name with
+  `lo.span("retrieve", attrs={"step.label": "Find matching documents"})` (up to 80 characters).
 - Install extras: `pip install "llmops-toolkit[celery]"`.
 - Demo: `llmops up --demo` adds Redis and a demo worker; then run the demo API (see above) and open
   `/enqueue/5`. Set `LLMOPS_REDIS_PORT` if 6379 is taken.
