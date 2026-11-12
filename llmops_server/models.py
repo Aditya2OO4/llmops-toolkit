@@ -65,6 +65,8 @@ class LlmCall(Base):
     __table_args__ = (
         Index("ix_llm_calls_service_ts", "service", "ts"),
         Index("ix_llm_calls_trace_id", "trace_id"),
+        # one LLM call per span: a resent event is ignored (review-1 F-011)
+        Index("uq_llm_calls_span", "trace_id", "span_id", unique=True),
     )
 
 

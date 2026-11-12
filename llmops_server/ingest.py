@@ -9,7 +9,7 @@ import zlib
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from llmops_server import beacon, metrics
+from llmops_server import batch_ids, beacon, metrics
 from llmops_server.auth import check_api_key
 from llmops_server.routing import route
 from llmops_server.schemas import Event, EventRejected, InteractionEvent, parse_event
@@ -69,6 +69,12 @@ def _limits(state) -> tuple[beacon.Limiter, beacon.Budget]:
     return state.beacon_limiter, state.beacon_budget
 
 
+def _batches(state) -> batch_ids.RecentBatches:
+    if not hasattr(state, "recent_batches"):
+        state.recent_batches = batch_ids.RecentBatches()
+    return state.recent_batches
+
+
 @router.post("/v1/ingest", status_code=202)
 async def ingest(request: Request) -> JSONResponse:
     state = request.app.state
@@ -87,6 +93,12 @@ async def ingest(request: Request) -> JSONResponse:
         raise HTTPException(413, f"more than {beacon.MAX_BEACON_EVENTS} events")
     if state.writer.overloaded or state.loki.overloaded:
         raise HTTPException(429, "server overloaded", headers={"Retry-After": "1"})
+
+    # A resend of a batch we already stored (the client timed out first): same answer, no rows.
+    batch_id = None if is_beacon else batch_ids.clean(request.headers.get(batch_ids.HEADER))
+    if batch_id and (answer := _batches(state).get("sdk", batch_id)) is not None:
+        metrics.batches_deduplicated_total.inc()
+        return JSONResponse(status_code=202, content=answer)
 
     now = time.time()
     client = beacon.visitor(request, settings.guard_salt) if is_beacon else ""
@@ -124,11 +136,11 @@ async def ingest(request: Request) -> JSONResponse:
     if not is_beacon:  # beacon reports never create apps or `llmops doctor` entries
         state.known_apps.add({e.service for e in accepted})
         state.services.record(accepted)
-    return JSONResponse(
-        status_code=202,
-        content={
-            "accepted": len(accepted),
-            "rejected": len(raw_events) - len(accepted),
-            "errors": errors,
-        },
-    )
+    answer = {
+        "accepted": len(accepted),
+        "rejected": len(raw_events) - len(accepted),
+        "errors": errors,
+    }
+    if batch_id:  # no await since the check above, so a concurrent resend cannot slip between
+        _batches(state).remember("sdk", batch_id, answer)
+    return JSONResponse(status_code=202, content=answer)

@@ -24,6 +24,7 @@ The product UI does NOT read these metrics (it reads PostgreSQL rollups, see `do
 | llmops_eval_pass_rate | gauge | evaluator, prompt_version, mode | eval: share of `passed=true`, same window |
 | llmops_events_ingested_total | counter | type (no service/env) | all accepted events |
 | llmops_events_rejected_total | counter | reason (no service/env) | rejected events |
+| llmops_batches_deduplicated_total | counter | none | resent batches accepted without storing them again (B3 F-011) |
 | llmops_server_up | gauge | none | always 1 |
 
 Buckets (seconds)

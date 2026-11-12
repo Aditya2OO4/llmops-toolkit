@@ -24,7 +24,12 @@ WRITE_TABLES = {name: model.__table__ for name, model in TABLES.items()} | {
     "interactions": interactions,
 }
 # Tables with a natural unique key: a retried event is not inserted twice, so not counted twice.
-DEDUPE_KEYS = {"spans": ("trace_id", "span_id"), "eval_scores": ("run_id", "case_id", "evaluator")}
+# (tasks, logs, interactions have none: a retried batch is dropped by its X-LLMOps-Batch id.)
+DEDUPE_KEYS = {
+    "spans": ("trace_id", "span_id"),
+    "llm_calls": ("trace_id", "span_id"),
+    "eval_scores": ("run_id", "case_id", "evaluator"),
+}
 
 
 def make_engine(url: str) -> Engine:

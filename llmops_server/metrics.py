@@ -58,6 +58,11 @@ events_ingested_total = Counter(
 events_rejected_total = Counter(
     "llmops_events_rejected_total", "Rejected events.", ["reason"], registry=REGISTRY
 )
+batches_deduplicated_total = Counter(
+    "llmops_batches_deduplicated_total",
+    "Resent batches accepted without storing them again.",
+    registry=REGISTRY,
+)
 server_up = Gauge("llmops_server_up", "Always 1 while the server runs.", registry=REGISTRY)
 server_up.set(1)
 

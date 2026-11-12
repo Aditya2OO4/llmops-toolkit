@@ -4,7 +4,10 @@ Endpoint: `POST /v1/ingest`
 
 Headers: `Authorization: Bearer <LLMOPS_API_KEY>` (required),
 `Content-Type: application/json`, optional `Content-Encoding: gzip`,
-optional `X-LLMOps-SDK: python/<version>`.
+optional `X-LLMOps-SDK: python/<version>`,
+optional `X-LLMOps-Batch: <8-64 chars of A-Z a-z 0-9 _ ->` (the same value on every resend of one batch;
+the server answers a resend it already stored with the first answer and stores nothing again; header
+only, the event schema is unchanged).
 
 Body: a JSON **array** of events (max 500 events, max 1 MB after decompression).
 

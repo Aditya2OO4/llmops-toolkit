@@ -7,6 +7,7 @@ import json
 import logging
 import threading
 import time
+import uuid
 from typing import Any
 
 from llmops_toolkit.buffer import EventBuffer
@@ -104,8 +105,9 @@ class Transport:
             self._send(batch[mid:])
             return
         body = gzip.compress(raw)
+        batch_id = uuid.uuid4().hex  # same id on every attempt: the server drops a stored resend
         for attempt in range(self.max_retries + 1):
-            status = self._post(body)
+            status = self._post(body, batch_id)
             if status is not None and 200 <= status < 300:
                 self.sent += len(batch)
                 return
@@ -121,12 +123,13 @@ class Transport:
         self.failed += len(batch)
         _warn_once("down", f"llmops: could not deliver events to {self.endpoint}; dropping")
 
-    def _post(self, body: bytes) -> int | None:
+    def _post(self, body: bytes, batch_id: str = "") -> int | None:
         if self._client is None:
             return None
         if self._deadline is not None and time.monotonic() > self._deadline:
             return None
         try:
-            return self._client.post(self.endpoint, content=body, headers=self._headers).status_code
+            headers = {**self._headers, "X-LLMOps-Batch": batch_id} if batch_id else self._headers
+            return self._client.post(self.endpoint, content=body, headers=headers).status_code
         except Exception:  # noqa: BLE001
             return None
