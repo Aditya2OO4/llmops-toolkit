@@ -18,10 +18,13 @@ from llmops_server.schemas import (
     TaskEvent,
 )
 
+# A client clock further ahead than this is clamped: retention could never purge such rows.
+MAX_FUTURE_S = 300
+
 
 def _dt(ts: float) -> datetime:
     try:
-        return datetime.fromtimestamp(ts, tz=timezone.utc)
+        return datetime.fromtimestamp(min(ts, time.time() + MAX_FUTURE_S), tz=timezone.utc)
     except (OverflowError, OSError, ValueError):
         return datetime.fromtimestamp(time.time(), tz=timezone.utc)
 

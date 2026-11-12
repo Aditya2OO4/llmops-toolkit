@@ -67,7 +67,8 @@ Then verify (needs the upload): in a clean venv `pip install --index-url https:/
 `llmops server`, send one event; CI job `package` already does this with the local wheel.
 Owner decisions still open: F-023 default (accepting an incoming trace header stays on), F-025 (Host check: users with their own DNS name must set `LLMOPS_ALLOWED_HOSTS`),
 F-014 salt warning (unconditional), F-029 (tracked internal files stay public or not), G3 (mark done), Phase 15 row.
-Known and not done (backlog, reasons in DECISIONS.md): F-018, F-019, F-024, F-027; byte budget for the queues; two real server processes were never started (locks proven by unit tests and "none left held" in CI);
+B5 (2026-11-12, owner asked for the rest): F-018, F-019, F-024, F-027 fixed and F-029 checked (DECISIONS.md, B5 lines); built, not yet pushed; CI result: ask the owner.
+Known and not done: byte budget for the queues; two real server processes were never started (locks proven by unit tests and "none left held" in CI);
 prompt text under `LLMOPS_CAPTURE_CONTENT=true` is not pattern-redacted; Python 3.14 was only ever run in CI.
 After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 

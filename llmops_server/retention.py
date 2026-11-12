@@ -4,7 +4,11 @@ spans older than LLMOPS_RETENTION_SPANS_DAYS (default 7); llm_calls, tasks, eval
 than LLMOPS_RETENTION_DAYS (default 90), then eval_runs that have no scores left.
 Product UI tables: logs older than LLMOPS_RETENTION_LOGS_DAYS (default 7), rollups older than
 LLMOPS_RETENTION_ROLLUPS_DAYS (default 90), resolved insights after the same time.
-The server runs it every LLMOPS_RETENTION_INTERVAL_S (default daily; 0 = off). One-off / cron:
+Rows are deleted in chunks of CHUNK (one short transaction each), so a big purge does not hold long
+locks or write one huge WAL burst. Rows dated more than a day in the future (a wrong client clock)
+are deleted too; new events are clamped at ingest. `notifications` follow the rollups' age.
+The server runs it every LLMOPS_RETENTION_INTERVAL_S (default daily; 0 = off); after a failed run it
+tries again after RETRY_S (5 minutes). One-off / cron:
     python -m llmops_server.retention --once
 """
 
@@ -15,13 +19,36 @@ import logging
 import threading
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import Engine, delete, exists, select
+from sqlalchemy import Engine, and_, delete, exists, or_, select, tuple_
 
 from llmops_server import locks
 from llmops_server.models import EvalRun, EvalScore, LlmCall, Span, Task
-from llmops_server.models_ui import ROLLUPS, insights, interactions, logs
+from llmops_server.models_ui import ROLLUPS, insights, interactions, logs, notifications
 
 log = logging.getLogger("llmops_server")
+CHUNK = 10_000
+RETRY_S = 300.0
+FUTURE = timedelta(days=1)  # newer than this is a wrong clock, not data
+
+
+def delete_chunked(engine: Engine, table, where, chunk: int = CHUNK) -> int:
+    """Delete the rows `where(t)` selects, `chunk` rows per transaction. Returns rows deleted.
+    `where` gets the table (or an alias of it) and returns the condition."""
+    keys = list(table.primary_key.columns)
+    total = 0
+    while True:
+        inner = table.alias()
+        pick = select(*[inner.c[k.name] for k in keys]).where(where(inner)).limit(chunk)
+        target = keys[0] if len(keys) == 1 else tuple_(*keys)
+        with engine.begin() as conn:
+            n = conn.execute(delete(table).where(target.in_(pick))).rowcount
+        total += n
+        if n < chunk:
+            return total
+
+
+def _expired(column, cut: datetime, future: datetime):
+    return lambda t: or_(t.c[column] < cut, t.c[column] > future)
 
 
 def purge(
@@ -29,16 +56,23 @@ def purge(
 ) -> dict[str, int]:
     """Delete expired rows; returns {table: rows deleted}."""
     now = now or datetime.now(timezone.utc)
-    span_cut, cut = now - timedelta(days=spans_days), now - timedelta(days=days)
+    span_cut, cut, future = (
+        now - timedelta(days=spans_days),
+        now - timedelta(days=days),
+        now + FUTURE,
+    )
     counts: dict[str, int] = {}
-    with engine.begin() as conn:
-        counts["spans"] = conn.execute(delete(Span).where(Span.start_ts < span_cut)).rowcount
-        for model in (LlmCall, Task, EvalScore):
-            stmt = delete(model).where(model.ts < cut)
-            counts[model.__tablename__] = conn.execute(stmt).rowcount
-        has_scores = exists(select(EvalScore.id).where(EvalScore.run_id == EvalRun.run_id))
-        stmt = delete(EvalRun).where(EvalRun.started_at < cut, ~has_scores)
-        counts["eval_runs"] = conn.execute(stmt).rowcount
+    counts["spans"] = delete_chunked(engine, Span.__table__, _expired("start_ts", span_cut, future))
+    for model in (LlmCall, Task, EvalScore):
+        table = model.__table__
+        counts[model.__tablename__] = delete_chunked(engine, table, _expired("ts", cut, future))
+    scores = EvalScore.__table__
+
+    def old_run_without_scores(t):
+        has_scores = exists(select(scores.c.id).where(scores.c.run_id == t.c.run_id))
+        return and_(or_(t.c.started_at < cut, t.c.started_at > future), ~has_scores)
+
+    counts["eval_runs"] = delete_chunked(engine, EvalRun.__table__, old_run_without_scores)
     return counts
 
 
@@ -51,19 +85,22 @@ def purge_ui(
 ) -> dict[str, int]:
     """Delete expired product-UI rows (logs copy, rollups); returns {table: rows deleted}."""
     now = now or datetime.now(timezone.utc)
+    future = now + FUTURE
+    cut = now - timedelta(days=rollups_days)
     counts: dict[str, int] = {}
-    with engine.begin() as conn:
-        cut = now - timedelta(days=logs_days)
-        counts["logs"] = conn.execute(delete(logs).where(logs.c.ts < cut)).rowcount
-        cut = now - timedelta(days=rollups_days)
-        for name, (table, _) in ROLLUPS.items():
-            when = now - timedelta(days=guard_days) if name == "client_rollups" else cut
-            counts[name] = conn.execute(delete(table).where(table.c.bucket_ts < when)).rowcount
-        guard_cut = now - timedelta(days=guard_days)
-        stmt = delete(interactions).where(interactions.c.ts < guard_cut)
-        counts["interactions"] = conn.execute(stmt).rowcount
-        stmt = delete(insights).where(insights.c.status == "resolved", insights.c.resolved_at < cut)
-        counts["insights"] = conn.execute(stmt).rowcount
+    logs_cut = now - timedelta(days=logs_days)
+    counts["logs"] = delete_chunked(engine, logs, _expired("ts", logs_cut, future))
+    for name, (table, _) in ROLLUPS.items():
+        when = now - timedelta(days=guard_days) if name == "client_rollups" else cut
+        counts[name] = delete_chunked(engine, table, _expired("bucket_ts", when, future))
+    guard_cut = now - timedelta(days=guard_days)
+    counts["interactions"] = delete_chunked(engine, interactions, _expired("ts", guard_cut, future))
+    counts["notifications"] = delete_chunked(engine, notifications, _expired("ts", cut, future))
+
+    def old_resolved(t):
+        return and_(t.c.status == "resolved", t.c.resolved_at < cut)
+
+    counts["insights"] = delete_chunked(engine, insights, old_resolved)
     return counts
 
 
@@ -99,6 +136,7 @@ class RetentionJob:
 
     def _loop(self) -> None:
         while not self._stop.is_set():
+            wait = self.interval_s
             try:
                 with locks.advisory_lock(self.engine, locks.RETENTION) as got:
                     if got:  # another server process is already purging this round
@@ -111,9 +149,10 @@ class RetentionJob:
                         )
                         if any(counts.values()):
                             log.info("retention: deleted %s", counts)
-            except Exception as exc:  # noqa: BLE001 - try again next interval
+            except Exception as exc:  # noqa: BLE001 - try again soon, not after a whole interval
                 log.warning("retention failed: %s", exc)
-            self._stop.wait(self.interval_s)
+                wait = min(self.interval_s, RETRY_S)
+            self._stop.wait(wait)
 
 
 def main(argv: list[str] | None = None) -> None:

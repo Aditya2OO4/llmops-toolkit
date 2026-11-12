@@ -32,6 +32,8 @@ First public alpha.
 - SDK: an invalid setting no longer discards the valid ones, service names are normalised, `init()` twice does not block,
   log redaction (`LLMOPS_REDACT_PATTERNS`, `LLMOPS_LOG_IGNORE_LOGGERS`), switches for the incoming/echoed trace header.
 - Server: advisory locks around migrations and background jobs; run one server process per database.
+- Retention deletes in chunks and also removes future-dated rows; a slow log store no longer makes ingest answer 429;
+  webhooks connect to the address that passed the private-address check; `guard.js` can hide private page names (`data-pages`, `data-page`).
 
 ### Known issues
 - The UI and its read API have no login. Keep the server on 127.0.0.1 (the default).
