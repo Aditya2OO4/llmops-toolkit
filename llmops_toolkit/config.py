@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     queue_max: int = Field(default=10_000, ge=1)  # event buffer cap; oldest dropped when full
     propagate_hosts: str = ""  # comma-separated host[:port] that get the trace header (httpx)
     guard_client_id: bool = True  # add client.id / client.ua_family (hashed) to request spans
+    guard_salt: str = ""  # same value in every worker and on the server: stable, shared visitor ids
 
     @field_validator("service", mode="before")
     @classmethod

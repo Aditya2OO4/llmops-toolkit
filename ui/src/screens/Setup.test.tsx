@@ -99,5 +99,11 @@ describe("Setup: optional click tracking", () => {
     expect(code).not.toBeNull();
     expect(screen.getByText("Not receiving click timing yet. Open a page that has the line above.")).toBeInTheDocument();
   });
+
+  it("tells people behind a proxy or several workers what to set", async () => {
+    renderAt("/setup", "empty");
+    expect(await screen.findByText(/behind a load balancer or proxy/)).toHaveTextContent("--proxy-headers");
+    expect(screen.getByText(/behind a load balancer or proxy/)).toHaveTextContent("LLMOPS_GUARD_SALT");
+  });
 });
 

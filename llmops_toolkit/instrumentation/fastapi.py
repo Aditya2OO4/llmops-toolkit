@@ -32,9 +32,12 @@ def _route_template(scope: dict[str, Any]) -> str:
     return path if isinstance(path, str) and path else "unknown"
 
 
-def _guard_on() -> bool:
+def _guard_salt() -> str | None:
+    """The salt for visitor ids, or None when Guard ids are off."""
     rt = _runtime.get()
-    return rt is None or rt.settings.guard_client_id
+    if rt is None:
+        return ""
+    return rt.settings.guard_salt if rt.settings.guard_client_id else None
 
 
 class _Request:
@@ -64,8 +67,9 @@ class _Request:
             route = _route_template(scope)
             sp.name = f"{method} {route}"[:200]
             sp.attrs.update({"http.route": route, "http.method": method, "http.status": status})
-            if _guard_on():
-                sp.attrs.update(client_attrs(scope))
+            salt = _guard_salt()
+            if salt is not None:
+                sp.attrs.update(client_attrs(scope, salt))
             sp.status_error = status >= 500
             sp.__exit__(type(exc) if exc else None, exc, None)
         except Exception:  # noqa: BLE001
@@ -112,6 +116,22 @@ class LlmopsMiddleware:
             req.finish(scope, status, exc)
 
 
+_salt_warned = False
+
+
+def _warn_without_salt() -> None:
+    """Visitor ids need one salt shared by every worker, or each worker numbers visitors itself."""
+    global _salt_warned
+    rt = _runtime.get()
+    if _salt_warned or rt is None or not rt.settings.guard_client_id or rt.settings.guard_salt:
+        return
+    _salt_warned = True
+    log.warning(
+        "llmops: LLMOPS_GUARD_SALT is not set, so visitor ids differ per worker and per restart; "
+        "set it to any secret string (the same in every worker) or LLMOPS_GUARD_CLIENT_ID=false"
+    )
+
+
 def instrument_fastapi(app: Any, exclude_paths: Iterable[str] = DEFAULT_EXCLUDE) -> None:
     """Add request spans to a FastAPI/Starlette app. Never raises; safe to call twice."""
     try:
@@ -119,6 +139,7 @@ def instrument_fastapi(app: Any, exclude_paths: Iterable[str] = DEFAULT_EXCLUDE)
             return
         app.add_middleware(LlmopsMiddleware, exclude_paths=tuple(exclude_paths))
         app.state._llmops_instrumented = True
+        _warn_without_salt()
     except Exception as exc:  # noqa: BLE001 - FR1
         try:
             log.warning("llmops: could not instrument app (%s)", exc)

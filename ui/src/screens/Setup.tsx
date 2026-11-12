@@ -140,6 +140,7 @@ function ClickTracking({ status }: { status: SetupStatus }) {
         <p>{g.collected}</p>
         <p>{g.notCollected}</p>
         <p className={styles.note}>{g.consent}</p>
+        <p className={styles.note}>{g.behindProxy}</p>
         <p className={styles.live} aria-live="polite">
           {status.interactions_total > 0 ? g.on(status.interactions_total) : g.off}
         </p>

@@ -376,7 +376,7 @@ Nothing to set up. The SDK adds an anonymous visitor id (`client.id`, a salted h
 never leaves your app; for click timing the llmops server sees it once, hashes it and writes no access log line) to request spans, and Needs attention can then say "One visitor is sending many more requests than usual"
 or "A visitor reached /admin". Guard only notifies; it never blocks, slows or changes a response.
 - Choose **Ignore this client** on a finding for your own monitors or team. **Mark as expected** is for a private page that is meant to be open.
-- Set `LLMOPS_GUARD_SALT` (SDK) to keep ids stable across restarts; `LLMOPS_GUARD_CLIENT_ID=false` turns the id off.
+- Set `LLMOPS_GUARD_SALT` (any secret string) to keep ids stable across restarts. With more than one web worker (`uvicorn --workers`, gunicorn) every worker needs the **same** salt, or one visitor gets a different id in each worker and counts are split; the SDK warns once when it is missing. `LLMOPS_GUARD_CLIENT_ID=false` turns the id off. The id is pseudonymous, not anonymous: anyone who knows your salt can test guesses against it, so keep it secret.
 - Thresholds and the private-route list are in `llmops_server/guard/guard.yaml` (copy it and point `LLMOPS_GUARD_CONFIG` at it).
 - GUARD-004/005 (prompt injection, secrets in answers) are off by default and need `LLMOPS_CAPTURE_CONTENT=true`.
 - Behind a proxy, run uvicorn with `--proxy-headers` so the visitor is the real client, not the proxy.

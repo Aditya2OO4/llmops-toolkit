@@ -14,7 +14,7 @@ import os
 import re
 from typing import Any
 
-# Per process; set LLMOPS_GUARD_SALT to keep ids stable across restarts.
+# Fallback per process; Settings.guard_salt (LLMOPS_GUARD_SALT) keeps ids stable across restarts.
 _SALT = os.urandom(16).hex()
 # Clients that say what they are (docs/GUARD.md GUARD-003). Lower-case token -> family label.
 DECLARED = {
@@ -68,7 +68,7 @@ def client_attrs(scope: dict[str, Any], salt: str = "") -> dict[str, str]:
             if name == b"user-agent":
                 ua = value.decode("latin-1")[:300]
                 break
-        key = (salt or os.environ.get("LLMOPS_GUARD_SALT") or _SALT).encode()
+        key = (salt or os.environ.get("LLMOPS_GUARD_SALT") or _SALT).encode()  # env: no init() yet
         digest = hmac.new(key, f"{_prefix(host)}|{ua}".encode(), hashlib.sha256).hexdigest()
         return {"client.id": f"c_{digest[:12]}", "client.ua_family": ua_family(ua)}
     except Exception:  # noqa: BLE001 - FR1
