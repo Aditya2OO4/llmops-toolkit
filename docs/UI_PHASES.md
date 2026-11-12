@@ -93,4 +93,9 @@ Details shows raw spans; keyboard-only path from an Attention item to its reques
 **Acceptance (CI):** both stack modes pass; all budgets; axe on every screen x scenario x theme; no console errors; 200% zoom test;
 complete screenshot artifact; Lighthouse accessibility >= 95 and performance >= 90 on the mock build (if practical, otherwise report why).
 
+## Track A: App map (design in docs/APP_MAP.md; ships as 0.2.0 after the PyPI alpha, owner decision D6)
+Sub-steps A0 (contracts and fixtures) -> A1 (SDK records where a step lives) -> A2 (steps and rollups at ingest) -> A3 (arrows and the real
+`/map`) -> A4 (screen, list view, states) -> A5 (picture view) -> A6 (connections, live proof, docs); A7 (explain this step) is skipped
+for now. Each needs its own "go". A0 is done when its contract tests are green in CI (E-1 and U-1 approved 2026-11-12).
+
 ## After U7 (owner decides when): G0 server-side rules, G1 browser timing beacon (new "interaction" event type), G2 combined signals + measured false-positive report, G3 notifications. Spec: docs/GUARD.md. Each needs its own "go".

@@ -1,6 +1,7 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
 import { JOB_HUNTER_QUALITY, qualityFixture, withQuality } from "./quality";
 import { advancedInfo, appInsights, appsList, baseSummary, insight, minuteOf, pulse, setup, type Scenario } from "./lib";
+import { jobHunterMap } from "./maps";
 import { KINDS, traffic } from "./requests";
 
 export function silent(now: number): Scenario {
@@ -47,6 +48,7 @@ export function silent(now: number): Scenario {
       advanced: advancedInfo("core"),
       ai: { [app]: aiFixture(now, s, 51, JOB_HUNTER, t) },
       quality: { [app]: quality },
+      maps: { [app]: jobHunterMap(now, env, s.requests_total, "quiet", quietMin * 60) },
     },
   };
 }

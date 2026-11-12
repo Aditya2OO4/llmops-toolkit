@@ -1,4 +1,4 @@
-# Event contract v1 (FROZEN; v1.1 adds `interaction`, Guard G1)
+# Event contract v1 (FROZEN; v1.1 adds `interaction`, Guard G1; v1.2 adds reserved span attrs, App map)
 
 Endpoint: `POST /v1/ingest`
 
@@ -50,6 +50,20 @@ values: string <=1024 | number | bool).
 For `kind=http_server`, `attrs` MUST include `http.route` (the route TEMPLATE,
 e.g. `/items/{id}`, never the raw path), `http.method`, `http.status`. The
 server derives the `route`, `method` and `status_class` metric labels from them.
+
+### Reserved span attrs (v1.2, App map; all optional, owner approved 2026-11-12)
+Four keys inside `attrs`. They add no field, event type or endpoint, and a span without them is as valid as before.
+
+| attrs key | Type | Meaning |
+|---|---|---|
+| `code.function` | string <=200 | module-qualified function that runs the step, e.g. `examples.demo_app.pipeline.answer` |
+| `code.file` | string <=200 | path **relative to the project root**, forward slashes. Never absolute |
+| `code.line` | int >=1 | first line of the function (or of the `with lo.span(...)`) |
+| `step.label` | string <=80 | a human name the developer chose for the step |
+
+Source code, arguments, return values and SQL text are never sent (`LLMOPS_CODE_LOCATION=off` sends none of the three `code.*`
+keys). The server uses the keys only to describe a step on the App map; unknown keys were always stored as they are, so an old
+server accepts them and an old SDK simply omits them. They count toward the 32-key limit, so the SDK puts them first.
 
 ## llm
 `ts`, `trace_id`, `span_id`, `provider` (groq, gemini, openai, ...), `model`,

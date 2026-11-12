@@ -1,6 +1,7 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
 import { advancedInfo, appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
 import { qualityFixture, withQuality } from "./quality";
+import { jobHunterMap } from "./maps";
 import { KINDS, traffic } from "./requests";
 
 export function qualityRegression(now: number): Scenario {
@@ -56,6 +57,7 @@ export function qualityRegression(now: number): Scenario {
       advanced: advancedInfo("core"),
       ai: { [app]: aiFixture(now, s, 41, JOB_HUNTER, t) },
       quality: { [app]: quality },
+      maps: { [app]: jobHunterMap(now, env, s.requests_total, "ok") },
     },
   };
 }

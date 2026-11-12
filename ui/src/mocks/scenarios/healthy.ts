@@ -1,6 +1,7 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
 import { JOB_HUNTER_QUALITY, qualityFixture, withQuality } from "./quality";
 import { advancedInfo, appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
+import { jobHunterMap, researchAgentMap } from "./maps";
 import { KINDS, KNOWN_TRACE, story, traffic } from "./requests";
 
 export function healthy(now: number): Scenario {
@@ -55,6 +56,10 @@ export function healthy(now: number): Scenario {
       stories: { ...jobs.stories, ...research.stories },
       advanced: advancedInfo("advanced"),
       quality: { "job-hunter": quality },
+      maps: {
+        "job-hunter": jobHunterMap(now, "production", main.requests_total, "ok"),
+        "research-agent": researchAgentMap(now, "production", second.requests_total),
+      },
       ai: {
         "job-hunter": aiFixture(now, main, 11, JOB_HUNTER, jobs),
         "research-agent": aiFixture(

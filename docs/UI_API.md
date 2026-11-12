@@ -154,5 +154,22 @@ Webhook body (version 1, JSON, signed with `X-Llmops-Signature: sha256=<hex HMAC
 `{version, kind, app, env, sent_at, link, items:[{id, rule_id, severity, title, why_it_matters, what_to_check[], how_decided, numbers{}, first_seen}]}`.
 Changing this shape needs a `version` bump and tests.
 
+## App map (U-1, owner approved 2026-11-12; docs/APP_MAP.md section 3.3)
+Additive. `GET /api/v1/apps/{app}/map?env=&range=&limit=` -> one object (not a list: no `items` / `next_cursor`), model `AppMap`
+(`llmops_server/api_ui/models_map.py`), `Cache-Control: max-age=15`. `limit` = most important steps to return (default 60, 1..150);
+a bad `range` or `limit` answers 400 `bad_request`.
+- `state`: `ok` | `learning` (fewer than 20 requests in the range, or the first event is under 10 minutes old) | `empty` (no events).
+- `steps[]`: `id` (`st_` + 12 hex), `kind` (a span kind), `title` and `kind_label` (final user-facing text; the kind sentences are the
+  request story's), `detail`, `entry` (work starts here), `code` (`{function, file, line, seen_at}` or null: old SDK, `db`, `http_client`),
+  `calls`, `failed`, `failed_ratio`, `typical_ms`, `approx`, `time_share` (own time / all own time, 0..1), `cost_usd`, `cost_below_usd`
+  (an estimate when steps underneath are shared), `last_failure` (`{ts, trace_id|null, error_type|null}`), `first_seen`, `last_seen`.
+  Every number has a `previous_*` twin for the same-length period before (null when there is none), so the UI computes no business logic.
+- `edges[]`: `{from, to, calls, failed}` (an arrow: `from` called `to`; never from a step to itself).
+- `highlights` (`slowest`, `costliest`, `failing`: a step id or null), `hidden` (`steps`, `edges` cut by `limit`; a failing step is
+  never cut), `explain_available` (always false until the optional A7).
+- Second additive change (A6 only): `StoryStep` in `GET /requests/{trace_id}` gains an optional `step_id`.
+- Contract tests: Pydantic model, a `maps` key in every golden file of `docs/ui-api-examples/` (all but `error`), OpenAPI re-exported,
+  `tests/test_ui_map_contract.py`. A0 serves `state: "empty"` for every app; A2/A3 fill it.
+
 ## Setup status additions (G1)
 `GET /api/v1/setup/status` also returns `beacon_key` (public key for `guard.js`; null when the server has no API key) and `interactions_total` (click-timing reports received).

@@ -1,6 +1,7 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
 import { JOB_HUNTER_QUALITY, qualityFixture, withQuality } from "./quality";
 import { advancedInfo, appInsights, appsList, baseSummary, insight, setup, type Scenario } from "./lib";
+import { jobHunterMap } from "./maps";
 import { KINDS, traffic } from "./requests";
 
 export function costSpike(now: number): Scenario {
@@ -63,6 +64,7 @@ export function costSpike(now: number): Scenario {
       advanced: advancedInfo("core"),
       ai: { [app]: aiFixture(now, s, 31, { ...JOB_HUNTER, spikeLastHourUsd: 1.21 }, t) },
       quality: { [app]: quality },
+      maps: { [app]: jobHunterMap(now, env, s.requests_total, "costly") },
     },
   };
 }

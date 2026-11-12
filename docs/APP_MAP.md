@@ -1,6 +1,6 @@
 # App Map - phase brief (track A, built after the Guard track)
 
-Status: DESIGN ONLY. Nothing here is built. Same rules as `docs/UI_PHASES.md`: one sub-step at a time, only "go" starts one,
+Status: A0 built on branch `app-map` (contracts, models, golden examples, an endpoint that answers `empty`). E-1 and U-1 were approved on 2026-11-12. A1-A6 are not built. NOTE: migration numbers moved: `0007` is taken (review-1 F-011, `llm_calls` unique key), so A2's migration is `0008_app_map.py` and A7's is `0009`. Same rules as `docs/UI_PHASES.md`: one sub-step at a time, only "go" starts one,
 every acceptance check is automated in CI and prints evidence, earlier gates keep running. Sub-steps are prefixed **A**.
 Lines marked **(guess)** were not verified in the code; the named file must be checked first.
 
@@ -83,7 +83,7 @@ Backward compatibility
 
 ## 3. Server side
 
-### 3.1 Storage: migration `0007_app_map.py` (additive)
+### 3.1 Storage: migration `0008_app_map.py` (additive; `0007` was used by review-1 F-011)
 - `steps(service, env, step_id, kind, key, label, function, file, line, code_seen_at, first_seen, last_seen, last_error_ts,
   last_error_trace_id, last_error_type)` - one row per step; the newest values win. This row answers "last failure" with no scan.
 - `step_rollups(service, env, bucket_ts, step_id, calls, errors, duration_ms_sum, h00..h12, cost_usd, input_tokens, output_tokens)` -
@@ -308,7 +308,7 @@ keeps the reserved keys; printed overhead per `lo.span` under 5 microseconds on 
 demo traffic, then spans in Postgres carry `code.file` starting with `examples/demo_app/`.
 
 ### A2 - Steps and step rollups at ingest
-**Build:** migration `0007_app_map.py`; `models_map.py`; new package `llmops_server/appmap/` (`steps.py`: `step_key`, titles;
+**Build:** migration `0008_app_map.py`; `models_map.py` (server tables, in `llmops_server/models_map.py`; the API models are `api_ui/models_map.py`); new package `llmops_server/appmap/` (`steps.py`: `step_key`, titles;
 `rollup.py`: accumulation and upsert, kept out of `rollups.py`); hook in `db.py`; map pass in `backfill.py`; `retention.py`; `config.py`.
 **Acceptance (CI):** unit (`tests/test_appmap_steps.py`): `step_key` for every kind, old-SDK fallbacks, the publish/task rule, eval spans
 left out, the 151st step becomes `other`; a span retried in the same batch and in a later batch is counted once; `llm` cost lands on the
@@ -350,7 +350,7 @@ map, see three steps, one arrow chain and the seeded cost; follow the link from 
 keyboard; mock e2e for both link directions; Pages demo shows the map in every scenario.
 
 ### A7 - Explain this step (optional, off by default)
-**Build:** Section 5: `llmops_server/appmap/explain.py`, endpoint, `step_explanations` in migration 0008, panel button and "What is sent".
+**Build:** Section 5: `llmops_server/appmap/explain.py`, endpoint, `step_explanations` in migration 0009, panel button and "What is sent".
 **Acceptance (CI):** unit: the payload contains only the allowed fields (a test fails if any attr value, log line or content field
 appears); with `LLMOPS_EXPLAIN` unset the endpoint returns 404 and no button renders; stack: with `examples/fake_llm` as the model, the
 answer appears and a second click is served from the cache; rate limit returns 429; axe clean.

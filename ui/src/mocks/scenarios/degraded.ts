@@ -1,6 +1,7 @@
 import { aiFixture, JOB_HUNTER } from "./ai";
 import { JOB_HUNTER_QUALITY, qualityFixture, withQuality } from "./quality";
 import { advancedInfo, appInsights, appsList, baseSummary, insight, pulse, setup, type Scenario } from "./lib";
+import { jobHunterMap } from "./maps";
 import { KINDS, traffic } from "./requests";
 
 // Error spike on one route plus a slow route: "critical" (>= 10% failing uses critical wording).
@@ -83,6 +84,7 @@ export function degraded(now: number): Scenario {
       advanced: advancedInfo("advanced", true),
       ai: { [app]: aiFixture(now, s, 21, JOB_HUNTER, t) },
       quality: { [app]: quality },
+      maps: { [app]: jobHunterMap(now, env, s.requests_total, "degraded") },
     },
   };
 }

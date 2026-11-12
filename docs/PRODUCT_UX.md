@@ -160,6 +160,12 @@ Offline runs and live (sampled) scores are labelled differently: "Test run" vs "
 Plain list: open Grafana (only if it is reachable), raw metrics endpoint, API docs,
 server version, component health. Short, no marketing.
 
+### 5.9 App map - "How does my app work, and where do time and money go?"  (`/apps/:app/map`, shortcut `g m`)
+Answer first: one sentence ("job-hunter has 7 steps. Most of the time goes to score_resume, which asks the AI model."). Then the steps as
+a list, ranked by where time goes, each with what it is, how often it ran, how many failed, a typical time and its cost; a picture of the
+steps and arrows is a second view of the same data. Choosing a step opens a panel with where it lives in the code (as last seen) and links
+to its failed requests. The map is "based on what ran in the chosen range", never "your whole app". Details: docs/APP_MAP.md section 4.
+
 ## 6. First run (P9)
 
 1. If no events have ever arrived, Overview redirects to Setup.
@@ -197,6 +203,9 @@ Verdict wording (server returns the level; UI owns the text):
 | throughput, RPS | "requests per minute" |
 | trace | "request story" (screen), "request" (item) |
 | span | "step" |
+| node, edge, call graph, dependency | "step", "arrow", "how your app works" |
+| self time, exclusive time | "time spent in this step itself" |
+| code location, stack frame | "where it lives in your code" |
 | tokens | "words the AI read and wrote (tokens)" first mention, then "tokens" |
 | TTFT | "time until the AI started answering" |
 | cost per call | "about $0.004 per request" |

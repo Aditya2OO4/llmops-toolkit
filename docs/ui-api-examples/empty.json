@@ -59,5 +59,6 @@
         "url": "http://localhost:8765/docs"
       }
     ]
-  }
+  },
+  "maps": {}
 }

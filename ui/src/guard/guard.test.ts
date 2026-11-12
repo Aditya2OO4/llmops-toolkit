@@ -73,7 +73,8 @@ afterEach(() => {
 
 describe("guard.js", () => {
   it("is smaller than 5 KB", () => {
-    expect(Buffer.byteLength(CODE)).toBeLessThan(5 * 1024);
+    // Count line feeds only: a Windows checkout turns them into CRLF (+1 byte a line); CI and the wheel use LF.
+    expect(Buffer.byteLength(CODE.replace(/\r\n/g, "\n"))).toBeLessThan(5 * 1024);
   });
 
   it("sends nothing when Do Not Track is on", () => {

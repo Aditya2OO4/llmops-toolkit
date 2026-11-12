@@ -4732,5 +4732,257 @@
         }
       }
     }
+  },
+  "maps": {
+    "job-hunter": {
+      "app": "job-hunter",
+      "env": "production",
+      "range": "24h",
+      "generated_at": 1760000600,
+      "state": "ok",
+      "requests": 1240,
+      "highlights": {
+        "slowest": "st_37bdcc855e2d",
+        "costliest": "st_37bdcc855e2d",
+        "failing": null
+      },
+      "steps": [
+        {
+          "id": "st_37bdcc855e2d",
+          "kind": "llm",
+          "title": "score_resume",
+          "detail": "llama-3.3-70b",
+          "entry": false,
+          "code": {
+            "function": "job_hunter.pipeline.score_resume",
+            "file": "job_hunter/pipeline.py",
+            "line": 74,
+            "seen_at": 1760000300
+          },
+          "calls": 560,
+          "previous_calls": 530,
+          "failed": 0,
+          "failed_ratio": 0,
+          "previous_failed_ratio": 0,
+          "typical_ms": 2100,
+          "previous_typical_ms": 2050,
+          "time_share": 0.62,
+          "cost_usd": 0.224,
+          "previous_cost_usd": 0.212,
+          "cost_below_usd": 0,
+          "last_failure": null,
+          "kind_label": "Asked the AI model",
+          "approx": true,
+          "first_seen": 1759223000,
+          "last_seen": 1760000540
+        },
+        {
+          "id": "st_2752a5a19458",
+          "kind": "llm",
+          "title": "rank_jobs",
+          "detail": "llama-3.3-70b",
+          "entry": false,
+          "code": {
+            "function": "job_hunter.pipeline.rank_jobs",
+            "file": "job_hunter/pipeline.py",
+            "line": 131,
+            "seen_at": 1760000300
+          },
+          "calls": 380,
+          "previous_calls": 361,
+          "failed": 0,
+          "failed_ratio": 0,
+          "previous_failed_ratio": 0,
+          "typical_ms": 1200,
+          "previous_typical_ms": 1180,
+          "time_share": 0.19,
+          "cost_usd": 0.076,
+          "previous_cost_usd": 0.0722,
+          "cost_below_usd": 0,
+          "kind_label": "Asked the AI model",
+          "approx": true,
+          "last_failure": null,
+          "first_seen": 1759223000,
+          "last_seen": 1760000540
+        },
+        {
+          "id": "st_407b8864ea7f",
+          "kind": "http_server",
+          "title": "POST /apply",
+          "detail": null,
+          "entry": true,
+          "code": {
+            "function": "job_hunter.api.apply",
+            "file": "job_hunter/api.py",
+            "line": 42,
+            "seen_at": 1760000300
+          },
+          "calls": 560,
+          "previous_calls": 530,
+          "failed": 0,
+          "failed_ratio": 0,
+          "previous_failed_ratio": 0.004,
+          "typical_ms": 2400,
+          "previous_typical_ms": 2350,
+          "time_share": 0.06,
+          "cost_usd": 0,
+          "previous_cost_usd": 0,
+          "cost_below_usd": 0.224,
+          "last_failure": null,
+          "kind_label": "Your app received the request",
+          "approx": true,
+          "first_seen": 1759223000,
+          "last_seen": 1760000540
+        },
+        {
+          "id": "st_2bf846b3ee68",
+          "kind": "http_server",
+          "title": "GET /search",
+          "detail": null,
+          "entry": true,
+          "code": {
+            "function": "job_hunter.api.search",
+            "file": "job_hunter/api.py",
+            "line": 88,
+            "seen_at": 1760000300
+          },
+          "calls": 380,
+          "previous_calls": 361,
+          "failed": 0,
+          "failed_ratio": 0,
+          "previous_failed_ratio": 0,
+          "typical_ms": 1600,
+          "previous_typical_ms": 1570,
+          "time_share": 0.02,
+          "cost_usd": 0,
+          "previous_cost_usd": 0,
+          "cost_below_usd": 0.076,
+          "kind_label": "Your app received the request",
+          "approx": true,
+          "last_failure": null,
+          "first_seen": 1759223000,
+          "last_seen": 1760000540
+        },
+        {
+          "id": "st_a16da1ea552f",
+          "kind": "http_server",
+          "title": "GET /jobs",
+          "detail": null,
+          "entry": true,
+          "code": {
+            "function": "job_hunter.api.jobs",
+            "file": "job_hunter/api.py",
+            "line": 117,
+            "seen_at": 1760000300
+          },
+          "calls": 300,
+          "previous_calls": 288,
+          "failed": 0,
+          "failed_ratio": 0,
+          "previous_failed_ratio": 0,
+          "typical_ms": 120,
+          "previous_typical_ms": 118,
+          "time_share": 0.04,
+          "cost_usd": 0,
+          "previous_cost_usd": 0,
+          "cost_below_usd": 0,
+          "kind_label": "Your app received the request",
+          "approx": true,
+          "last_failure": null,
+          "first_seen": 1759223000,
+          "last_seen": 1760000540
+        },
+        {
+          "id": "st_61dd9594ccca",
+          "kind": "db",
+          "title": "SELECT",
+          "detail": null,
+          "entry": false,
+          "code": null,
+          "calls": 860,
+          "previous_calls": 818,
+          "failed": 0,
+          "failed_ratio": 0,
+          "previous_failed_ratio": 0,
+          "typical_ms": 35,
+          "previous_typical_ms": 34,
+          "time_share": 0.04,
+          "cost_usd": 0,
+          "previous_cost_usd": 0,
+          "cost_below_usd": 0,
+          "kind_label": "Looked something up in the database",
+          "approx": true,
+          "last_failure": null,
+          "first_seen": 1759223000,
+          "last_seen": 1760000540
+        },
+        {
+          "id": "st_007e85150620",
+          "kind": "task",
+          "title": "email_result",
+          "detail": null,
+          "entry": false,
+          "code": {
+            "function": "job_hunter.tasks.email_result",
+            "file": "job_hunter/tasks.py",
+            "line": 19,
+            "seen_at": 1760000300
+          },
+          "calls": 560,
+          "previous_calls": 530,
+          "failed": 0,
+          "failed_ratio": 0,
+          "previous_failed_ratio": 0,
+          "typical_ms": 600,
+          "previous_typical_ms": 590,
+          "time_share": 0.03,
+          "cost_usd": 0,
+          "previous_cost_usd": 0,
+          "cost_below_usd": 0,
+          "kind_label": "Ran a background job",
+          "approx": true,
+          "last_failure": null,
+          "first_seen": 1759223000,
+          "last_seen": 1760000540
+        }
+      ],
+      "edges": [
+        {
+          "from": "st_407b8864ea7f",
+          "to": "st_37bdcc855e2d",
+          "calls": 560,
+          "failed": 0
+        },
+        {
+          "from": "st_407b8864ea7f",
+          "to": "st_61dd9594ccca",
+          "calls": 560,
+          "failed": 0
+        },
+        {
+          "from": "st_407b8864ea7f",
+          "to": "st_007e85150620",
+          "calls": 560,
+          "failed": 0
+        },
+        {
+          "from": "st_2bf846b3ee68",
+          "to": "st_2752a5a19458",
+          "calls": 380,
+          "failed": 0
+        },
+        {
+          "from": "st_a16da1ea552f",
+          "to": "st_61dd9594ccca",
+          "calls": 300,
+          "failed": 0
+        }
+      ],
+      "hidden": {
+        "steps": 0,
+        "edges": 0
+      },
+      "explain_available": false
+    }
   }
 }
