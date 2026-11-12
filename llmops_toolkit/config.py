@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def normalize_service(name: str) -> str:
+    """`MyApp` -> `myapp`, `my app!` -> `my-app-`: the wire format only takes [a-z0-9._-]."""
+    return re.sub(r"[^a-z0-9._-]", "-", name.strip().lower())[:64]
 
 
 class Settings(BaseSettings):
@@ -27,3 +33,8 @@ class Settings(BaseSettings):
     queue_max: int = Field(default=10_000, ge=1)  # event buffer cap; oldest dropped when full
     propagate_hosts: str = ""  # comma-separated host[:port] that get the trace header (httpx)
     guard_client_id: bool = True  # add client.id / client.ua_family (hashed) to request spans
+
+    @field_validator("service", mode="before")
+    @classmethod
+    def _normalize_service(cls, v: object) -> object:
+        return normalize_service(v) if isinstance(v, str) else v
