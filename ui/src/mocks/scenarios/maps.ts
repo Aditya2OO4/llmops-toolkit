@@ -22,6 +22,7 @@ const KIND_LABEL = {
   db: "Looked something up in the database",
   llm: "Asked the AI model",
   task: "Ran a background job",
+  internal: "Ran a step in your code",
 } as const;
 
 const round6 = (v: number) => Math.round(v * 1e6) / 1e6;
@@ -151,4 +152,71 @@ export function researchAgentMap(now: number, env: string, requests: number): Ap
     hidden: { steps: 0, edges: 0 },
     explain_available: false,
   };
+}
+
+/** The `maps` answer for an app that has sent nothing: the server answers state "empty". */
+export function emptyMap(app: string, env: string, range: AppMap["range"], now: number): AppMap {
+  return {
+    app,
+    env,
+    range,
+    generated_at: now,
+    state: "empty",
+    requests: 0,
+    highlights: { slowest: null, costliest: null, failing: null },
+    steps: [],
+    edges: [],
+    hidden: { steps: 0, edges: 0 },
+    explain_available: false,
+  };
+}
+
+/** Extra shapes the demo can show, picked with `?map=` (mock only; the real server decides for itself). */
+export type MapShape = "ok" | "big" | "learning" | "endpoints-only" | "old-sdk";
+export const MAP_SHAPES: MapShape[] = ["ok", "big", "learning", "endpoints-only", "old-sdk"];
+
+const hex = (n: number) => n.toString(16).padStart(12, "0");
+
+function bigMap(map: AppMap, now: number): AppMap {
+  const keep = map.steps.map((s) => ({ ...s, time_share: round6(s.time_share * 0.55) }));
+  const extra: MapStep[] = Array.from({ length: 80 - keep.length }, (_, i) => {
+    const calls = 400 - i * 4;
+    return step(now, 60, {
+      id: `st_${hex(0xb16000 + i)}`, kind: "internal", title: `step_${String(i + 1).padStart(2, "0")}`, detail: null,
+      entry: false, code: code(now, `job_hunter.steps.step_${i + 1}`, "job_hunter/steps.py", 10 + i * 3),
+      calls, previous_calls: calls - 5, failed: 0, failed_ratio: 0, previous_failed_ratio: 0,
+      typical_ms: 20 + (i % 7) * 15, previous_typical_ms: 20 + (i % 7) * 14,
+      time_share: round6(0.45 * ((72 - i) / 2628)), cost_usd: 0, previous_cost_usd: 0, cost_below_usd: 0,
+    });
+  });
+  const entry = map.steps.find((s) => s.entry);
+  const edges = [...map.edges, ...extra.filter((_, i) => i % 3 === 0).map((s) => ({ from: entry?.id ?? s.id, to: s.id, calls: s.calls, failed: 0 }))];
+  return { ...map, steps: [...keep, ...extra], edges };
+}
+
+/** Shape the fixture the way `shape` says (demo and screenshots only). */
+export function withShape(map: AppMap, shape: MapShape, now: number): AppMap {
+  if (map.state === "empty" || shape === "ok") return map;
+  if (shape === "big") return bigMap(map, now);
+  if (shape === "learning") {
+    const steps = map.steps.map((s) => ({ ...s, previous_calls: null, previous_failed_ratio: null, previous_typical_ms: null, previous_cost_usd: null }));
+    return { ...map, state: "learning", requests: 12, steps, highlights: { slowest: null, costliest: null, failing: null } };
+  }
+  if (shape === "endpoints-only") {
+    const steps = map.steps.filter((s) => s.kind === "http_server").map((s) => ({ ...s, cost_below_usd: 0, time_share: 1 / 3 }));
+    return { ...map, steps, edges: [], highlights: { slowest: steps[0]?.id ?? null, costliest: null, failing: null } };
+  }
+  return { ...map, steps: map.steps.map((s) => ({ ...s, code: null })) }; // old-sdk
+}
+
+/** What the server does with `limit`: the least important steps are cut, the rest keep their arrows. */
+export function limitMap(map: AppMap, limit: number): AppMap {
+  if (map.steps.length <= limit) return map;
+  const ranked = [...map.steps].sort((a, b) => b.time_share - a.time_share);
+  const must = map.highlights.failing;
+  const kept = ranked.slice(0, limit);
+  if (must && !kept.some((s) => s.id === must)) kept[kept.length - 1] = map.steps.find((s) => s.id === must) ?? kept[kept.length - 1]!;
+  const ids = new Set(kept.map((s) => s.id));
+  const edges = map.edges.filter((e) => ids.has(e.from) && ids.has(e.to));
+  return { ...map, steps: kept, edges, hidden: { steps: map.steps.length - kept.length, edges: map.edges.length - edges.length } };
 }

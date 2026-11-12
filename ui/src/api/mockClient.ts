@@ -1,6 +1,7 @@
 // Mock API for the demo build and for screenshots: serves the scenario fixtures, never the network.
 import { isScenario, SCENARIOS, type ScenarioName } from "../mocks/scenarios";
 import { pulse } from "../mocks/scenarios/lib";
+import { emptyMap, limitMap, MAP_SHAPES, withShape, type MapShape } from "../mocks/scenarios/maps";
 import { ApiError, type AlertSettings, type Api, type Insight, type SendLogResponse, type Summary } from "./models";
 
 const KEY = "llmops.scenario";
@@ -23,6 +24,29 @@ export function currentScenario(): ScenarioName {
     // ignore
   }
   return "healthy";
+}
+
+const MAP_KEY = "llmops.map";
+
+/** `?map=big|learning|endpoints-only|old-sdk` shows another shape of the App map (demo and screenshots only). */
+export function currentMapShape(): MapShape {
+  const fromUrl = new URLSearchParams(window.location.search).get("map");
+  const valid = (v: string | null): v is MapShape => v !== null && (MAP_SHAPES as string[]).includes(v);
+  if (valid(fromUrl)) {
+    try {
+      sessionStorage.setItem(MAP_KEY, fromUrl);
+    } catch {
+      // storage can be blocked; the URL still works
+    }
+    return fromUrl;
+  }
+  try {
+    const stored = sessionStorage.getItem(MAP_KEY);
+    if (valid(stored)) return stored;
+  } catch {
+    // ignore
+  }
+  return "ok";
 }
 
 // Building a scenario (stories, cost series, quality comparisons) is real work on a phone; the demo
@@ -152,6 +176,12 @@ export const mockApi: Api = {
     const found = data().ai[app];
     if (metric === "ai_cost_usd" && found) return found.series[range];
     return { metric, unit: "usd", step_s: 3600, points: [], usual: null, markers: [] };
+  },
+  appMap: async (app, { env, range, limit }) => {
+    const found = data().maps[app];
+    if (!found) return emptyMap(app, env ?? "production", range, Date.now() / 1000);
+    const shaped = withShape({ ...found, range }, currentMapShape(), Date.now() / 1000);
+    return limitMap(shaped, limit ?? 60);
   },
   qualityVersions: async (app) => data().quality[app]?.versions ?? { app, items: [] },
   compare: async (app, query) => {

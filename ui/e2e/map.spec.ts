@@ -1,0 +1,98 @@
+// App map (A4): the answer, the steps, the details panel, every state, the keyboard path, and axe.
+import { expect, expectAccessible, open, settle, test, THEMES, WIDTHS } from "./helpers";
+
+const PATH = "/apps/job-hunter/map";
+const rows = (page: import("@playwright/test").Page) => page.locator("ol button[aria-expanded]");
+
+test("healthy: the answer, seven steps, the biggest first", async ({ page }) => {
+  await open(page, "healthy", PATH);
+  await settle(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How does my app work, and where do time and money go?");
+  await expect(page.getByText("job-hunter has 7 steps.")).toBeVisible();
+  await expect(page.getByText("Most of the time goes to score_resume, which asks the AI model.")).toBeVisible();
+  await expect(rows(page)).toHaveCount(7);
+  await expect(rows(page).first()).toContainText("score_resume");
+  await expect(page.locator("ol > li").first()).toContainText("62% of the time");
+  await expect(page.getByText(/Based on what ran in the last 24 hours/)).toBeVisible();
+});
+
+test("degraded: the failing step is named and flagged", async ({ page }) => {
+  await open(page, "degraded", PATH);
+  await settle(page);
+  await expect(page.getByText("POST /apply is failing: 12 of every 100 calls failed.")).toBeVisible();
+  await expect(page.locator("ol > li").filter({ hasText: "POST /apply" })).toContainText("67 failed");
+});
+
+test("a step opens with where it lives, who calls it and its links", async ({ page }) => {
+  await open(page, "degraded", PATH);
+  await settle(page);
+  await page.getByRole("button", { name: "POST /apply", exact: true }).click();
+  const panel = page.getByRole("region", { name: "POST /apply" });
+  await expect(panel).toContainText("job_hunter.api.apply in job_hunter/api.py, line 42");
+  await expect(panel).toContainText("It calls");
+  await panel.getByRole("link", { name: "See failed requests" }).click();
+  await expect(page).toHaveURL(/\/apps\/job-hunter\/requests\?tab=failed&route=%2Fapply/);
+});
+
+test("the keyboard reaches a step from the navigation and Escape returns to it", async ({ page }) => {
+  await open(page, "healthy", "/apps/job-hunter");
+  await settle(page);
+  await page.keyboard.press("g");
+  await page.keyboard.press("m");
+  await expect(page).toHaveURL(/\/apps\/job-hunter\/map/);
+  await expect(page.locator("#main-heading")).toBeFocused();
+  const first = rows(page).first();
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "score_resume" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("region", { name: "score_resume" })).toHaveCount(0);
+  await expect(first).toBeFocused();
+});
+
+test("the navigation has an App map link", async ({ page }) => {
+  await open(page, "healthy", "/apps/job-hunter");
+  await page.getByRole("navigation").getByRole("link", { name: "App map" }).first().click();
+  await expect(page).toHaveURL(/\/apps\/job-hunter\/map/);
+  await expect(rows(page)).toHaveCount(7);
+});
+
+test("the demo shapes: learning, endpoints only, old toolkit, big", async ({ page }) => {
+  await open(page, "healthy", `${PATH}?map=learning`);
+  await expect(page.getByText(/Still learning how your app works/)).toBeVisible();
+  await open(page, "healthy", `${PATH}?map=endpoints-only`);
+  await expect(page.getByText(/Only your endpoints show so far/)).toBeVisible();
+  await open(page, "healthy", `${PATH}?map=old-sdk`);
+  await expect(page.getByText(/Update the llmops toolkit in your app/)).toBeVisible();
+  await open(page, "healthy", `${PATH}?map=big`);
+  await expect(page.getByText(/20 more steps are not shown/)).toBeVisible();
+  await expect(rows(page)).toHaveCount(60);
+});
+
+test("a fresh install goes to Setup and an unreachable server says so", async ({ page }) => {
+  await open(page, "empty", PATH);
+  await expect(page).toHaveURL(/\/setup/);
+  await open(page, "error", PATH);
+  await expect(page.getByRole("alert")).toBeVisible();
+});
+
+for (const [name, scenario, query] of [
+  ["healthy", "healthy", ""],
+  ["degraded", "degraded", ""],
+  ["big", "healthy", "?map=big"],
+  ["learning", "healthy", "?map=learning"],
+] as const) {
+  for (const theme of THEMES) {
+    for (const width of WIDTHS) {
+      test(`map ${name} accessible: ${theme} ${width}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+        await open(page, scenario, `${PATH}${query}`);
+        await settle(page);
+        await rows(page).first().click(); // axe also sees an open details panel
+        await expectAccessible(page);
+        await expect(page.locator("html")).toHaveJSProperty("scrollWidth", width);
+      });
+    }
+  }
+}

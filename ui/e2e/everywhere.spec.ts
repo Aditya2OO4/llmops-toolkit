@@ -8,6 +8,7 @@ export const SCREENS = {
   attention: "/apps/job-hunter/attention",
   requests: "/apps/job-hunter/requests",
   story: "/requests/4bf92f3577b34da6a3ce929d0e0e4736",
+  map: "/apps/job-hunter/map",
   ai: "/apps/job-hunter/ai",
   quality: "/apps/job-hunter/quality",
   alerts: "/apps/job-hunter/alerts",

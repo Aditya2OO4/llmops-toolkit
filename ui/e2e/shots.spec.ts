@@ -12,6 +12,8 @@ const SCREENS: { name: string; path: string; scenarios: readonly string[]; lateM
   { name: "requests", path: "/apps/job-hunter/requests", scenarios: ["healthy", "degraded", "error"] },
   { name: "requests-slowest", path: "/apps/job-hunter/requests?tab=slowest", scenarios: ["degraded"] },
   { name: "story", path: "/requests/4bf92f3577b34da6a3ce929d0e0e4736", scenarios: ["healthy"] },
+  { name: "map", path: "/apps/job-hunter/map", scenarios: ["healthy", "degraded", "error"] },
+  { name: "map-big", path: "/apps/job-hunter/map?map=big", scenarios: ["healthy"] },
   { name: "ai", path: "/apps/job-hunter/ai", scenarios: ["healthy", "cost-spike", "error"] },
   { name: "ai-new-app", path: "/apps/research-agent/ai", scenarios: ["healthy"] },
   { name: "quality", path: "/apps/job-hunter/quality", scenarios: ["healthy", "quality-regression", "cost-spike", "error"] },

@@ -107,6 +107,18 @@ export function useAi(app: string | undefined, env: string | undefined, range: R
   });
 }
 
+const MAP_MS = 15_000; // the server marks the map cacheable for 15 s
+
+export function useAppMap(app: string | undefined, env: string | undefined, range: Range) {
+  return useQuery({
+    queryKey: ["map", app, env, range],
+    queryFn: () => api.appMap(app as string, { env, range }),
+    enabled: Boolean(app),
+    refetchInterval: MAP_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
 const SERIES_MS = 15_000; // the server marks series cacheable for 15 s
 
 export function useSeries(app: string | undefined, env: string | undefined, range: Range, metric: SeriesMetric) {

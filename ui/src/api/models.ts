@@ -50,6 +50,7 @@ export interface Api {
   story(traceId: string): Promise<RequestStory>;
   ai(app: string, query: { env?: string; range: Range }): Promise<AiUsage>;
   series(app: string, query: { env?: string; range: Range; metric: SeriesMetric }): Promise<Series>;
+  appMap(app: string, query: { env?: string; range: Range; limit?: number }): Promise<AppMap>;
   qualityVersions(app: string): Promise<QualityVersions>;
   compare(app: string, query: { a?: string; b?: string }): Promise<QualityCompare>;
   changes(app: string, query: { env?: string; range: Range }): Promise<ChangesResponse>;

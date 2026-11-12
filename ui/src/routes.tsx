@@ -24,6 +24,7 @@ function screen(load: Parameters<typeof lazy>[0]) {
 
 const Attention = () => import("./screens/Attention").then((m) => ({ default: m.Attention }));
 const Requests = () => import("./screens/Requests").then((m) => ({ default: m.Requests }));
+const AppMap = () => import("./screens/AppMap").then((m) => ({ default: m.AppMap }));
 const AiUsage = () => import("./screens/AiUsage").then((m) => ({ default: m.AiUsage }));
 const Quality = () => import("./screens/Quality").then((m) => ({ default: m.Quality }));
 const RequestStory = () => import("./screens/RequestStory").then((m) => ({ default: m.RequestStory }));
@@ -41,6 +42,7 @@ export const routes: RouteObject[] = [
       { path: "apps/:app", element: <Overview /> },
       { path: "apps/:app/attention", element: screen(Attention) },
       { path: "apps/:app/requests", element: screen(Requests) },
+      { path: "apps/:app/map", element: screen(AppMap) },
       { path: "apps/:app/ai", element: screen(AiUsage) },
       { path: "apps/:app/quality", element: screen(Quality) },
       { path: "apps/:app/alerts", element: screen(Alerts) },

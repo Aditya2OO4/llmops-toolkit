@@ -6,6 +6,9 @@ export function beaconSnippet(url: string, key: string, app = "my-app"): string 
   return `<script src="${url}/guard.js" data-service="${app}" data-env="production" data-key="${key}" defer></script>`;
 }
 
+/** App map hint: how to see inside a request. */
+export const STEP_SNIPPET = ['with lo.span("find_documents"):  # wrap the work you want to see', "    ..."].join("\n");
+
 export type Framework = "fastapi" | "celery" | "python";
 export const FRAMEWORKS: Framework[] = ["fastapi", "celery", "python"];
 
