@@ -23,6 +23,10 @@ full API key is shown on Setup only there. `--host 0.0.0.0` is refused unless `L
 `/healthz` and `/guard.js` always answer other machines. The Docker stacks set it (their port is published
 on 127.0.0.1 only, or behind Caddy), so Setup there shows only the key hint: copy the key from `.env`. Without `[cli]` the `llmops` command prints the install line instead of a traceback.
 `llmops up`, `llmops demo` and `llmops backfill` need the repository checkout (they say so otherwise).
+The screens also guard against other websites: a page whose own name points at 127.0.0.1 cannot read the API
+(a request whose `Host` is a dotted name that is not an IP address, `localhost`, your `LLMOPS_PUBLIC_URL` host or a
+name in `LLMOPS_ALLOWED_HOSTS` gets 421), and a write that names another site as its `Origin` gets 403. If you open
+the screens through your own DNS name, set `LLMOPS_ALLOWED_HOSTS=name1,name2` (or `LLMOPS_PUBLIC_URL`).
 
 ## From the checkout: three commands to populated screens (needs Docker)
 ```bash

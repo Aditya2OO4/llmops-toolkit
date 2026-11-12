@@ -13,7 +13,7 @@ from fastapi import FastAPI, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from llmops_server import beacon, local_only
+from llmops_server import beacon, local_only, web_guard
 from llmops_server.api_ui import queries as ui_queries
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
@@ -103,6 +103,7 @@ def create_app(
     # about a second sooner on screen. Only responses to clients that ask for gzip are compressed.
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     local_only.install(app)  # no login yet: screens and the UI API only for loopback callers
+    web_guard.install(app)  # Host / Origin checks and security headers (review-1 F-025)
     app.state.settings = settings or ServerSettings()
     app.state.known_apps = beacon.KnownApps()
     cfg = app.state.settings

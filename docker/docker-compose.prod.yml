@@ -97,6 +97,7 @@ services:
       LLMOPS_RETENTION_DAYS: ${LLMOPS_RETENTION_DAYS:-90}
       # Guard alerts (off until turned on in the UI). Empty SMTP settings = no email.
       LLMOPS_PUBLIC_URL: ${LLMOPS_PUBLIC_URL:-}
+      LLMOPS_ALLOWED_HOSTS: ${LLMOPS_ALLOWED_HOSTS:-}  # extra names the screens answer to (DNS-rebinding check)
       LLMOPS_SMTP_HOST: ${LLMOPS_SMTP_HOST:-}
       LLMOPS_SMTP_PORT: ${LLMOPS_SMTP_PORT:-587}
       LLMOPS_SMTP_USER: ${LLMOPS_SMTP_USER:-}
