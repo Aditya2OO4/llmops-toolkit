@@ -96,6 +96,6 @@ complete screenshot artifact; Lighthouse accessibility >= 95 and performance >= 
 ## Track A: App map (design in docs/APP_MAP.md; ships as 0.2.0 after the PyPI alpha, owner decision D6)
 Sub-steps A0 (contracts and fixtures) -> A1 (SDK records where a step lives) -> A2 (steps and rollups at ingest) -> A3 (arrows and the real
 `/map`) -> A4 (screen, list view, states) -> A5 (picture view) -> A6 (connections, live proof, docs); A7 (explain this step) is skipped
-for now. Each needs its own "go". A0 is done when its contract tests are green in CI (E-1 and U-1 approved 2026-11-12).
+for now. A0 and A1 were built one by one (CI green); A2-A6 were built in one go on 2026-11-12 at the owner's request (CI pending). Review: docs/ui-review/A.md.
 
 ## After U7 (owner decides when): G0 server-side rules, G1 browser timing beacon (new "interaction" event type), G2 combined signals + measured false-positive report, G3 notifications. Spec: docs/GUARD.md. Each needs its own "go".

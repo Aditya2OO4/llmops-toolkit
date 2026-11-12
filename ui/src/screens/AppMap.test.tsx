@@ -111,7 +111,7 @@ describe("App map screen", () => {
     const failed = within(panel).getByRole("link", { name: "See failed requests" });
     expect(failed).toHaveAttribute("href", "/apps/job-hunter/requests?tab=failed&route=%2Fapply");
     const open = within(panel).getByRole("link", { name: "Open that request" });
-    expect(open.getAttribute("href")).toContain("/requests/9a3c1f0e7b2d4c58a6e1f3b0d2c4a5e7");
+    expect(open.getAttribute("href")).toMatch(/\/requests\/[0-9a-f]{32}/);
     expect(within(panel).getByText(/Last failed .* with RateLimitError\./)).toBeInTheDocument();
   });
 
@@ -189,7 +189,7 @@ describe("App map picture", () => {
     renderAt(MAP, "degraded");
     const apply = await screen.findByRole("button", { name: "POST /apply" });
     expect(apply).toHaveTextContent(/^POST \/apply$/);
-    expect(apply).toHaveAccessibleDescription(/Failed: 67 failed/);
+    expect(apply).toHaveAccessibleDescription(/67 failed/);
   });
 
   it("with too many steps shows the 25 most important and offers the whole list", async () => {
@@ -218,5 +218,32 @@ describe("App map picture", () => {
     const table = await screen.findByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(8); // header + 7 steps
     expect(within(table).getByRole("rowheader", { name: "score_resume" })).toBeInTheDocument();
+  });
+});
+
+describe("App map and the request story", () => {
+  it("each step of a story links to that step on the map", async () => {
+    renderAt("/requests/4bf92f3577b34da6a3ce929d0e0e4736", "healthy");
+    const links = await screen.findAllByRole("link", { name: /^See this step on the app map: / });
+    expect(links.length).toBeGreaterThanOrEqual(3);
+    const hrefs = links.map((l) => l.getAttribute("href"));
+    expect(hrefs).toContain("/apps/job-hunter/map?step=st_407b8864ea7f"); // POST /apply
+    expect(hrefs).toContain("/apps/job-hunter/map?step=st_37bdcc855e2d"); // score_resume
+  });
+
+  it("keeps the range and environment the person was looking at", async () => {
+    renderAt("/requests/4bf92f3577b34da6a3ce929d0e0e4736?range=7d", "healthy");
+    const [first] = await screen.findAllByRole("link", { name: /^See this step on the app map: / });
+    expect(first?.getAttribute("href")).toMatch(/^\/apps\/job-hunter\/map\?range=7d&step=st_/);
+  });
+
+  it("opens the linked step when the map is opened from the story", async () => {
+    renderAt("/apps/job-hunter/map?step=st_37bdcc855e2d", "healthy");
+    expect(await screen.findByRole("region", { name: "score_resume" })).toBeInTheDocument();
+  });
+
+  it("says so when the linked step has not run in the range", async () => {
+    renderAt("/apps/job-hunter/map?step=st_000000000000", "healthy");
+    expect(await screen.findByText("That step has not run in the last 24 hours.")).toBeInTheDocument();
   });
 });

@@ -396,6 +396,30 @@ Versions that only have live (sampled) scores are labelled "Live sample", test r
 When a version scores clearly lower on a check, Needs attention shows a finding (QUAL-001) that
 links to this comparison; the Overview "Answer quality" number links here too.
 
+## See how your app works (App map)
+`/apps/<app>/map` (press `g` then `m`) answers "How does my app work, and where do time and money go?". It draws the steps your
+app actually took in the chosen range and what started what: each endpoint, background job, AI call, database lookup and call to
+another app or website, with how often it ran, how many failed, a typical time and what it cost. It shows **what ran**, not all
+of your code, and it is built from the requests your app already sends: nothing extra to install.
+
+- **Answer first:** "job-hunter has 14 steps. Most of the time goes to `score_resume`, which asks the AI model." A failing step is named in
+  words ("POST /apply is failing: 12 of every 100 calls failed").
+- **Picture or list:** from 768 px wide the steps are drawn in columns (what starts work on the left) with arrows; every box is a
+  button and the arrow keys follow the arrows. On a phone, with more than 40 steps, or at 200% zoom you get the ranked list.
+  **Show** changes what bars and emphasis mean (time, cost or failures); **View** switches picture and list.
+- **Open a step** to see where it lives in your code ("as last seen"), what calls it and what it calls, how it compares with before,
+  its last failure, and links to **See failed requests** and **Open that request**. On a request story each step has **See this step on the
+  app map**.
+- **Where a step lives** comes from three small attributes the SDK adds (`code.function`, `code.file`, `code.line`), a path relative to
+  the folder your app started in; see [Use the SDK](#use-the-sdk-phase-3). `LLMOPS_CODE_LOCATION=off` turns it off; give a step a plain name with
+  `lo.span("retrieve", attrs={"step.label": "Find matching documents"})`.
+- **Still learning / endpoints only / old toolkit:** with fewer than 20 requests the map says it is still learning and makes no claims;
+  with only endpoints it shows how to see inside a request (`with lo.span("find_documents"): ...`); an app on an older toolkit shows its steps
+  without file and line and says how to update.
+- Counting happens when events arrive (no scan of raw spans): `steps`, 10-minute `step_rollups` and `step_edges`, kept 15 days
+  (`LLMOPS_RETENTION_MAP_DAYS`). After an upgrade the map is built from the spans already stored on the first start, and
+  `llmops backfill` rebuilds it. Apps that send under several app names get one map per name; an arrow between names is not drawn.
+
 ## Guard: notice unusual visitors (G0)
 Nothing to set up. The SDK adds an anonymous visitor id (`client.id`, a salted hash of the IP prefix and user-agent; the raw IP
 never leaves your app; for click timing the llmops server sees it once, hashes it and writes no access log line) to request spans, and Needs attention can then say "One visitor is sending many more requests than usual"

@@ -54,6 +54,16 @@ export function StepMap({ steps, edges, show, selected, onSelect }: Props) {
       <p className={styles.note}>{en.map.picture.scroll}</p>
       <div className={styles.canvas} style={{ width, height }}>
         <svg className={styles.lines} width={width} height={height} aria-hidden="true" focusable="false">
+          <defs>
+            {[
+              ["arrow", "var(--muted)"],
+              ["arrow-on", "var(--accent)"],
+            ].map(([id, color]) => (
+              <marker key={id} id={`step-map-${id}`} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 z" style={{ fill: color }} />
+              </marker>
+            ))}
+          </defs>
           {forward.map((k) => {
             const a = at.get(k.from);
             const b = at.get(k.to);
@@ -69,6 +79,7 @@ export function StepMap({ steps, edges, show, selected, onSelect }: Props) {
                 key={`${k.from}-${k.to}`}
                 className={onPath ? `${styles.line} ${styles.onPath}` : styles.line}
                 d={`M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`}
+                markerEnd={`url(#step-map-${onPath ? "arrow-on" : "arrow"})`}
               />
             );
           })}
@@ -96,7 +107,7 @@ export function StepMap({ steps, edges, show, selected, onSelect }: Props) {
                 {failing ? (
                   <span className={styles.failed}>
                     <OctagonX aria-hidden="true" className={styles.icon} strokeWidth={1.75} />
-                    {en.map.picture.failedWord}: {caption(s, "failures")}
+                    {caption(s, "failures")}
                   </span>
                 ) : (
                   caption(s, show)

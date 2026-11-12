@@ -1207,6 +1207,8 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "error";
+            /** Step Id */
+            step_id?: string | null;
         };
         /** Summary */
         Summary: {

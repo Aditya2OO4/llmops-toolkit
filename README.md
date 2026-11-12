@@ -13,6 +13,8 @@ quality drop, a silent app or a fresh install).
 | ![Overview](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/overview.png) | ![Quality](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/quality.png) |
 | **What should I fix first?** | **Where do my time and money go?** |
 | ![Needs attention](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/attention.png) | ![AI usage](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/ai-usage.png) |
+| **How does my app work?** | |
+| ![App map](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/map.png) | |
 
 ## Quick start
 

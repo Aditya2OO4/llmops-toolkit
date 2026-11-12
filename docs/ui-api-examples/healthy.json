@@ -1245,7 +1245,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /apply",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_407b8864ea7f"
         },
         {
           "span_id": "000000000e0e4737",
@@ -1255,7 +1256,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT resumes",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "000000000e0e4738",
@@ -1265,7 +1267,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_37bdcc855e2d"
         },
         {
           "span_id": "000000000e0e4739",
@@ -1275,7 +1278,8 @@
           "kind": "task",
           "label": "Ran a background job",
           "detail": "score_resume",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_007e85150620"
         }
       ],
       "logs": [
@@ -1392,7 +1396,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /search",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2bf846b3ee68"
         },
         {
           "span_id": "000000000001544d",
@@ -1402,7 +1407,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "000000000001544e",
@@ -1412,7 +1418,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2752a5a19458"
         }
       ],
       "logs": [],
@@ -1497,7 +1504,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /apply",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_407b8864ea7f"
         },
         {
           "span_id": "0000000000015447",
@@ -1507,7 +1515,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT resumes",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "0000000000015448",
@@ -1517,7 +1526,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_37bdcc855e2d"
         },
         {
           "span_id": "0000000000015449",
@@ -1527,7 +1537,8 @@
           "kind": "task",
           "label": "Ran a background job",
           "detail": "score_resume",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_007e85150620"
         }
       ],
       "logs": [
@@ -1644,7 +1655,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_a16da1ea552f"
         },
         {
           "span_id": "0000000000015453",
@@ -1654,7 +1666,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         }
       ],
       "logs": [],
@@ -1726,7 +1739,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /search",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2bf846b3ee68"
         },
         {
           "span_id": "000000000001544e",
@@ -1736,7 +1750,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "000000000001544f",
@@ -1746,7 +1761,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2752a5a19458"
         }
       ],
       "logs": [],
@@ -1831,7 +1847,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_a16da1ea552f"
         },
         {
           "span_id": "0000000000015454",
@@ -1841,7 +1858,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         }
       ],
       "logs": [],
@@ -1913,7 +1931,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /apply",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_407b8864ea7f"
         },
         {
           "span_id": "0000000000015448",
@@ -1923,7 +1942,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT resumes",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "0000000000015449",
@@ -1933,7 +1953,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_37bdcc855e2d"
         },
         {
           "span_id": "000000000001544a",
@@ -1943,7 +1964,8 @@
           "kind": "task",
           "label": "Ran a background job",
           "detail": "score_resume",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_007e85150620"
         }
       ],
       "logs": [
@@ -2060,7 +2082,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /apply",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_407b8864ea7f"
         },
         {
           "span_id": "0000000000015449",
@@ -2070,7 +2093,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT resumes",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "000000000001544a",
@@ -2080,7 +2104,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_37bdcc855e2d"
         },
         {
           "span_id": "000000000001544b",
@@ -2090,7 +2115,8 @@
           "kind": "task",
           "label": "Ran a background job",
           "detail": "score_resume",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_007e85150620"
         }
       ],
       "logs": [
@@ -2207,7 +2233,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /search",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2bf846b3ee68"
         },
         {
           "span_id": "000000000001544f",
@@ -2217,7 +2244,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "0000000000015450",
@@ -2227,7 +2255,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2752a5a19458"
         }
       ],
       "logs": [],
@@ -2312,7 +2341,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_a16da1ea552f"
         },
         {
           "span_id": "0000000000015455",
@@ -2322,7 +2352,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         }
       ],
       "logs": [],
@@ -2394,7 +2425,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_a16da1ea552f"
         },
         {
           "span_id": "0000000000015456",
@@ -2404,7 +2436,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         }
       ],
       "logs": [],
@@ -2476,7 +2509,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /apply",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_407b8864ea7f"
         },
         {
           "span_id": "000000000001544a",
@@ -2486,7 +2520,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT resumes",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "000000000001544b",
@@ -2496,7 +2531,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_37bdcc855e2d"
         },
         {
           "span_id": "000000000001544c",
@@ -2506,7 +2542,8 @@
           "kind": "task",
           "label": "Ran a background job",
           "detail": "score_resume",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_007e85150620"
         }
       ],
       "logs": [
@@ -2623,7 +2660,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /search",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2bf846b3ee68"
         },
         {
           "span_id": "0000000000015450",
@@ -2633,7 +2671,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "0000000000015451",
@@ -2643,7 +2682,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2752a5a19458"
         }
       ],
       "logs": [],
@@ -2728,7 +2768,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /apply",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_407b8864ea7f"
         },
         {
           "span_id": "000000000001544b",
@@ -2738,7 +2779,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT resumes",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "000000000001544c",
@@ -2748,7 +2790,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_37bdcc855e2d"
         },
         {
           "span_id": "000000000001544d",
@@ -2758,7 +2801,8 @@
           "kind": "task",
           "label": "Ran a background job",
           "detail": "score_resume",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_007e85150620"
         }
       ],
       "logs": [
@@ -2875,7 +2919,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_a16da1ea552f"
         },
         {
           "span_id": "0000000000015457",
@@ -2885,7 +2930,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         }
       ],
       "logs": [],
@@ -2957,7 +3003,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /search",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2bf846b3ee68"
         },
         {
           "span_id": "0000000000015451",
@@ -2967,7 +3014,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "0000000000015452",
@@ -2977,7 +3025,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2752a5a19458"
         }
       ],
       "logs": [],
@@ -3062,7 +3111,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /apply",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_407b8864ea7f"
         },
         {
           "span_id": "000000000001544c",
@@ -3072,7 +3122,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT resumes",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "000000000001544d",
@@ -3082,7 +3133,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 812 tokens in, 240 out, $0.0004",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_37bdcc855e2d"
         },
         {
           "span_id": "000000000001544e",
@@ -3092,7 +3144,8 @@
           "kind": "task",
           "label": "Ran a background job",
           "detail": "score_resume",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_007e85150620"
         }
       ],
       "logs": [
@@ -3209,7 +3262,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_a16da1ea552f"
         },
         {
           "span_id": "0000000000015458",
@@ -3219,7 +3273,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         }
       ],
       "logs": [],
@@ -3291,7 +3346,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /search",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2bf846b3ee68"
         },
         {
           "span_id": "0000000000015452",
@@ -3301,7 +3357,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         },
         {
           "span_id": "0000000000015453",
@@ -3311,7 +3368,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 420 tokens in, 90 out, $0.0002",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_2752a5a19458"
         }
       ],
       "logs": [],
@@ -3396,7 +3454,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_a16da1ea552f"
         },
         {
           "span_id": "0000000000015459",
@@ -3406,7 +3465,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         }
       ],
       "logs": [],
@@ -3478,7 +3538,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "GET /jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_a16da1ea552f"
         },
         {
           "span_id": "000000000001545a",
@@ -3488,7 +3549,8 @@
           "kind": "db",
           "label": "Looked something up in the database",
           "detail": "SELECT jobs",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_61dd9594ccca"
         }
       ],
       "logs": [],
@@ -3560,7 +3622,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /ask",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_8a9676b1a949"
         },
         {
           "span_id": "0000000000017337",
@@ -3570,7 +3633,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 650 tokens in, 180 out, $0.0003",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_7ba772158b31"
         }
       ],
       "logs": [],
@@ -3642,7 +3706,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /ask",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_8a9676b1a949"
         },
         {
           "span_id": "0000000000017338",
@@ -3652,7 +3717,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 650 tokens in, 180 out, $0.0003",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_7ba772158b31"
         }
       ],
       "logs": [],
@@ -3724,7 +3790,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /ask",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_8a9676b1a949"
         },
         {
           "span_id": "0000000000017339",
@@ -3734,7 +3801,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 650 tokens in, 180 out, $0.0003",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_7ba772158b31"
         }
       ],
       "logs": [],
@@ -3806,7 +3874,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /ask",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_8a9676b1a949"
         },
         {
           "span_id": "000000000001733a",
@@ -3816,7 +3885,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 650 tokens in, 180 out, $0.0003",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_7ba772158b31"
         }
       ],
       "logs": [],
@@ -3888,7 +3958,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /ask",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_8a9676b1a949"
         },
         {
           "span_id": "000000000001733b",
@@ -3898,7 +3969,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 650 tokens in, 180 out, $0.0003",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_7ba772158b31"
         }
       ],
       "logs": [],
@@ -3970,7 +4042,8 @@
           "kind": "http_server",
           "label": "Your app received the request",
           "detail": "POST /ask",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_8a9676b1a949"
         },
         {
           "span_id": "000000000001733c",
@@ -3980,7 +4053,8 @@
           "kind": "llm",
           "label": "Asked the AI model",
           "detail": "llama-3.3-70b: 650 tokens in, 180 out, $0.0003",
-          "status": "ok"
+          "status": "ok",
+          "step_id": "st_7ba772158b31"
         }
       ],
       "logs": [],

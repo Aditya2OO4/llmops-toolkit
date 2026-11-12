@@ -259,3 +259,21 @@ def test_other_apps_and_environments_are_not_mixed_in(client):
     other = client.get("/api/v1/apps/nobody/map", params={"range": "1h"}).json()
     assert other["state"] == "empty"
     assert get_map(client, env="prod").state == "empty"
+
+
+# -- the link from the request story (A6) ------------------------------------------------
+
+
+def test_every_story_step_names_the_map_step_it_belongs_to(client):
+    post(client, traffic(25))
+    ids = {s.id for s in get_map(client).steps}
+    story_ = client.get(f"/api/v1/requests/{2:032x}").json()
+    linked = [s["step_id"] for s in story_["steps"]]
+    assert len(linked) == 3 and all(linked)
+    assert set(linked) <= ids  # a click from the story always finds its step on the map
+
+
+def test_a_span_the_map_leaves_out_has_no_step_id(client):
+    post(client, [sp(1, "case 1", trace=9, **{"eval.run_id": "r1"})])
+    steps = client.get(f"/api/v1/requests/{9:032x}").json()["steps"]
+    assert [s["step_id"] for s in steps] == [None]

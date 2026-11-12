@@ -56,6 +56,7 @@ class StoryStep(_Model):
     label: str  # final user-facing text: span kind through the glossary
     detail: str
     status: Literal["ok", "error"]
+    step_id: str | None = None  # the step of the App map this span belongs to (U-1, A6)
 
 
 class StoryLog(_Model):

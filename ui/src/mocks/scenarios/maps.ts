@@ -5,7 +5,7 @@ import type { AppMap, MapEdge, MapStep } from "../../api/models";
 
 export type MapVariant = "ok" | "degraded" | "costly" | "quiet";
 
-const ID = {
+export const ID = {
   apply: "st_407b8864ea7f", // http_server "POST /apply"
   search: "st_2bf846b3ee68", // http_server "GET /search"
   jobs: "st_a16da1ea552f", // http_server "GET /jobs"
@@ -44,7 +44,14 @@ function step(now: number, lastSeenAgoS: number, f: Fields): MapStep {
 const code = (now: number, fn: string, file: string, line: number) => ({ function: fn, file, line, seen_at: now - 300 });
 
 /** job-hunter: three endpoints, one database lookup, two AI steps and one background job. */
-export function jobHunterMap(now: number, env: string, requests: number, variant: MapVariant, lastSeenAgoS = 60): AppMap {
+export function jobHunterMap(
+  now: number,
+  env: string,
+  requests: number,
+  variant: MapVariant,
+  lastSeenAgoS = 60,
+  failedTrace = "4bf92f3577b34da6a3ce929d0e0e4736", // a real failed request of the scenario, so the link opens its story
+): AppMap {
   const degraded = variant === "degraded";
   const costly = variant === "costly";
   const quiet = variant === "quiet";
@@ -59,7 +66,7 @@ export function jobHunterMap(now: number, env: string, requests: number, variant
       calls: n(560), previous_calls: n(530), failed: degraded ? 41 : 0, failed_ratio: degraded ? 0.0732 : 0,
       previous_failed_ratio: 0, typical_ms: degraded ? 3300 : 2100, previous_typical_ms: 2050, time_share: 0.62,
       cost_usd: scoreCost, previous_cost_usd: round6(n(530) * 0.0004), cost_below_usd: 0,
-      last_failure: degraded ? { ts: now - 240, trace_id: "4bf92f3577b34da6a3ce929d0e0e4736", error_type: "rate_limit" } : null,
+      last_failure: degraded ? { ts: now - 240, trace_id: failedTrace, error_type: "rate_limit" } : null,
     }),
     step(now, lastSeenAgoS, {
       id: ID.rank, kind: "llm", title: "rank_jobs", detail: "llama-3.3-70b", entry: false,
@@ -74,7 +81,7 @@ export function jobHunterMap(now: number, env: string, requests: number, variant
       calls: n(560), previous_calls: n(530), failed: degraded ? 67 : 0, failed_ratio: degraded ? 0.1196 : 0,
       previous_failed_ratio: 0.004, typical_ms: degraded ? 3900 : 2400, previous_typical_ms: 2350, time_share: 0.06,
       cost_usd: 0, previous_cost_usd: 0, cost_below_usd: scoreCost,
-      last_failure: degraded ? { ts: now - 90, trace_id: "9a3c1f0e7b2d4c58a6e1f3b0d2c4a5e7", error_type: "RateLimitError" } : null,
+      last_failure: degraded ? { ts: now - 90, trace_id: failedTrace, error_type: "RateLimitError" } : null,
     }),
     step(now, lastSeenAgoS, {
       id: ID.search, kind: "http_server", title: "GET /search", detail: null, entry: true,

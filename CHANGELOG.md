@@ -3,6 +3,16 @@
 All notable changes to this project are listed here. Versions follow [PEP 440](https://peps.python.org/pep-0440/);
 until 1.0 any release may change behavior.
 
+## 0.2.0 (unreleased, branch `app-map`)
+
+### Added
+- **App map** (`/apps/<app>/map`, `g m`): how your app works. The steps your app actually took (endpoints, background jobs, AI calls,
+  database lookups, calls to other apps), what started what, where time and money go, what is failing, and where each step lives in
+  your code. Picture or list, ranked by time, cost or failures; each request step links to its place on the map and back.
+- The SDK adds `code.function`, `code.file` (relative to the folder your app started in, never absolute) and `code.line` to each step,
+  and `step.label` for a plain name you choose. `LLMOPS_CODE_LOCATION=off` turns the three code keys off.
+- Event contract v1.2 (reserved span attributes) and `GET /api/v1/apps/{app}/map`; migration 0008.
+
 ## 0.1.0a1 (unreleased)
 
 First public alpha.

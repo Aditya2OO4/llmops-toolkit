@@ -1,6 +1,6 @@
 # App Map - phase brief (track A, built after the Guard track)
 
-Status: A0 built on branch `app-map` (contracts, models, golden examples, an endpoint that answers `empty`). E-1 and U-1 were approved on 2026-11-12. A1-A6 are not built. NOTE: migration numbers moved: `0007` is taken (review-1 F-011, `llm_calls` unique key), so A2's migration is `0008_app_map.py` and A7's is `0009`. Same rules as `docs/UI_PHASES.md`: one sub-step at a time, only "go" starts one,
+Status: A0-A6 built on branch `app-map` (A0 and A1 CI green; A2-A6 built 2026-11-12, CI pending; A7 skipped by owner decision). E-1 and U-1 were approved on 2026-11-12. NOTE: migration numbers moved: `0007` is taken (review-1 F-011, `llm_calls` unique key), so A2's migration is `0008_app_map.py` and A7's is `0009`. Same rules as `docs/UI_PHASES.md`: one sub-step at a time, only "go" starts one,
 every acceptance check is automated in CI and prints evidence, earlier gates keep running. Sub-steps are prefixed **A**.
 Lines marked **(guess)** were not verified in the code; the named file must be checked first.
 

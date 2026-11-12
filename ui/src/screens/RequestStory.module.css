@@ -192,3 +192,10 @@
   outline: var(--focus-width) solid var(--accent);
   outline-offset: var(--focus-offset);
 }
+
+.onMap {
+  align-self: flex-start;
+  color: var(--accent);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}

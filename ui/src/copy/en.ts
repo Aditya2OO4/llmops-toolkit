@@ -372,7 +372,6 @@ export const en = {
       showList: "Show all steps as a list",
       numbers: "See the numbers",
       columns: { step: "Step", ran: "Ran", failed: "Failed", typical: "Typical time", cost: "Cost", share: "Share of time" },
-      failedWord: "Failed",
       notFound: (range: string) => `That step has not run in ${range}.`,
     },
     panel: {
@@ -464,6 +463,8 @@ export const en = {
       n ? `Includes ${count(n)} ${plural(n, "log line", "log lines")} from this request, at the moment they were written.` : "",
     log: "Log",
     failedStep: "Failed",
+    onMap: "See this step on the app map",
+    onMapFor: (step: string) => `See this step on the app map: ${step}`,
     sent: "Sent the response",
     status: (status: number) => `Status ${status}`,
     details: "Details",

@@ -149,3 +149,19 @@ for (const [name, scenario, query] of [
     }
   }
 }
+
+test("from a failing step to that request's story, to the step on the map, and back, by keyboard", async ({ page }) => {
+  await open(page, "degraded", `${PATH}?view=list`);
+  await settle(page);
+  await page.getByRole("button", { name: "POST /apply", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  const panel = page.getByRole("region", { name: "POST /apply" });
+  await panel.getByRole("link", { name: "Open that request" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What happened in this request?");
+  const toMap = page.getByRole("link", { name: /^See this step on the app map: / }).first();
+  await toMap.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/apps\/job-hunter\/map\?.*step=st_/);
+  await expect(page.getByRole("region", { name: "POST /apply" })).toBeVisible();
+});

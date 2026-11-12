@@ -23,8 +23,8 @@
 
 .line {
   fill: none;
-  stroke: var(--line);
-  stroke-width: 2;
+  stroke: var(--muted);
+  stroke-width: 1.5;
 }
 
 .onPath {

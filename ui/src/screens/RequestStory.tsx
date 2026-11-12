@@ -98,7 +98,7 @@ function StoryBody({ s, keep }: { s: Story; keep: string }) {
             <li key={i} className={"log" in line ? styles.logLine : styles.line} data-kind={"step" in line ? line.step.kind : "log" in line ? "log" : "end"}>
               <span className={styles.at}>{at(line.at)}</span>
               {"step" in line ? (
-                <StepLine step={line.step} depth={line.depth} total={s.total_ms} widest={line.step.parent_id !== null && line.step.duration_ms === widest} />
+                <StepLine step={line.step} depth={line.depth} total={s.total_ms} widest={line.step.parent_id !== null && line.step.duration_ms === widest} app={s.app} keep={keep} />
               ) : "log" in line ? (
                 <LogLine log={line.log} />
               ) : (
@@ -132,7 +132,12 @@ function StoryBody({ s, keep }: { s: Story; keep: string }) {
   );
 }
 
-function StepLine({ step, depth, total, widest }: { step: Step; depth: number; total: number; widest: boolean }) {
+/** The App map with this step opened; keeps the environment and range the person is looking at. */
+function mapLink(app: string, stepId: string, keep: string): string {
+  return `/apps/${encodeURIComponent(app)}/map${keep ? `${keep}&` : "?"}step=${stepId}`;
+}
+
+function StepLine({ step, depth, total, widest, app, keep }: { step: Step; depth: number; total: number; widest: boolean; app: string; keep: string }) {
   const left = total ? (step.offset_ms / total) * 100 : 0;
   const width = total ? Math.max((step.duration_ms / total) * 100, 0.5) : 0;
   return (
@@ -148,6 +153,11 @@ function StepLine({ step, depth, total, widest }: { step: Step; depth: number; t
           {step.label}
         </span>
         {step.detail ? <span className={styles.sub}>{step.detail}</span> : null}
+        {step.step_id ? (
+          <Link className={styles.onMap} to={mapLink(app, step.step_id, keep)} aria-label={en.story.onMapFor(step.label)}>
+            {en.story.onMap}
+          </Link>
+        ) : null}
       </span>
       <span className={styles.took}>{duration(step.duration_ms)}</span>
       <span className={styles.track} aria-hidden="true">

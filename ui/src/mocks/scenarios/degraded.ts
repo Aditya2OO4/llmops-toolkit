@@ -84,7 +84,7 @@ export function degraded(now: number): Scenario {
       advanced: advancedInfo("advanced", true),
       ai: { [app]: aiFixture(now, s, 21, JOB_HUNTER, t) },
       quality: { [app]: quality },
-      maps: { [app]: jobHunterMap(now, env, s.requests_total, "degraded") },
+      maps: { [app]: jobHunterMap(now, env, s.requests_total, "degraded", 60, t.rows.find((r) => r.outcome === "failed")?.trace_id) },
     },
   };
 }

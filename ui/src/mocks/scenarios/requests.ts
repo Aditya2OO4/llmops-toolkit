@@ -2,6 +2,7 @@
 // server returns: step names from the glossary, AI step detail "model: N tokens in, M out, $cost".
 import type { RequestRow, RequestStory } from "../../api/models";
 import { seeded } from "./lib";
+import { ID } from "./maps";
 
 interface Ai {
   ms: number;
@@ -90,6 +91,15 @@ function money(usd: number): string {
   return usd >= 0.01 ? `$${usd.toFixed(2)}` : `$${usd.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}`;
 }
 
+/** The App map steps (maps.ts) that these fixture requests belong to. */
+const ENDPOINT_STEP: Record<string, string> = {
+  "POST /apply": ID.apply,
+  "GET /search": ID.search,
+  "GET /jobs": ID.jobs,
+  "POST /ask": ID.ask,
+};
+const AI_STEP: Record<string, string> = { "/apply": ID.score, "/search": ID.rank, "/ask": ID.answer };
+
 const hex = (n: number, width: number) => n.toString(16).padStart(width, "0").slice(-width);
 
 /** One request story. `scale` stretches every duration (real requests vary). */
@@ -106,6 +116,7 @@ export function story(id: string, ts: number, app: string, env: string, k: Kind,
       label: "Your app received the request",
       detail: `${k.method} ${k.route}`,
       status: k.status >= 500 ? "error" : "ok",
+      step_id: ENDPOINT_STEP[`${k.method} ${k.route}`],
     },
   ];
   let at = 100;
@@ -119,6 +130,7 @@ export function story(id: string, ts: number, app: string, env: string, k: Kind,
       label: "Looked something up in the database",
       detail: k.route === "/apply" ? "SELECT resumes" : "SELECT jobs",
       status: "ok",
+      step_id: ID.select,
     });
     at += 100;
   }
@@ -133,6 +145,7 @@ export function story(id: string, ts: number, app: string, env: string, k: Kind,
       label: "Asked the AI model",
       detail: `${k.ai.model}: ${k.ai.input.toLocaleString("en-US")} tokens in, ${k.ai.output.toLocaleString("en-US")} out, ${money(k.ai.cost)}`,
       status: "ok",
+      step_id: AI_STEP[k.route],
     });
     at += aiMs;
   }
@@ -146,6 +159,7 @@ export function story(id: string, ts: number, app: string, env: string, k: Kind,
       label: "Ran a background job",
       detail: k.task,
       status: "ok",
+      step_id: ID.email,
     });
   }
   return {

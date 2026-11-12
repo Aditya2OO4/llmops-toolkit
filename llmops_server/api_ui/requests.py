@@ -22,6 +22,7 @@ from llmops_server.api_ui.models_requests import (
 )
 from llmops_server.api_ui.queries import dt
 from llmops_server.api_ui.step_names import STEP_NAMES
+from llmops_server.appmap.steps import step_for_span
 from llmops_server.models import LlmCall, Span
 from llmops_server.trace_data import load_trace, trace_logs
 from llmops_server.ui_view import epoch, waterfall
@@ -31,6 +32,15 @@ S = Span.__table__.c
 
 # Span kind -> step name (docs/PRODUCT_UX.md Section 8). `internal` uses the span name as written.
 # The sentences live in step_names.py so the App map says the same thing.
+
+
+def _step_id(row: dict[str, Any]) -> str | None:
+    """The App map step of a span (for the story's link). None for spans the map leaves out."""
+    try:
+        step = step_for_span(row)
+        return step.step_id if step else None
+    except Exception:  # noqa: BLE001 - a link is optional; the story is not
+        return None
 
 
 def _http(attrs: dict[str, Any], name: str) -> tuple[str, str, int | None]:
@@ -164,6 +174,7 @@ def story(conn: Connection, trace_id: str) -> RequestStory | None:
             label=STEP_NAMES.get(r["kind"], r["name"]),
             detail=_detail(r, by_span),
             status="error" if r["status"] == "error" else "ok",
+            step_id=_step_id(r),
         )
         for r in rows
     ]

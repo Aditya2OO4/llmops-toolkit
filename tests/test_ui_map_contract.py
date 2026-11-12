@@ -150,3 +150,21 @@ def test_edges_are_serialised_with_the_key_from_not_from_():
     from llmops_server.api_ui.models_map import MapEdge
 
     assert MapEdge.model_validate(raw).model_dump(by_alias=True) == raw
+
+
+@pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.stem)
+def test_every_story_step_id_in_the_examples_is_a_step_on_that_apps_map(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for trace_id, story in data["stories"].items():
+        on_map = {s["id"] for s in data["maps"][story["app"]]["steps"]}
+        linked = [s["step_id"] for s in story["steps"] if s.get("step_id")]
+        assert linked, trace_id  # the demo can show the link on every story
+        assert set(linked) <= on_map, (trace_id, set(linked) - on_map)
+
+
+def test_the_degraded_maps_last_failure_opens_a_story_that_exists_and_failed():
+    data = json.loads((ROOT / "docs" / "ui-api-examples" / "degraded.json").read_text("utf-8"))
+    m = AppMap.model_validate(data["maps"]["job-hunter"])
+    traces = {s.last_failure.trace_id for s in m.steps if s.last_failure}
+    assert traces and all(t in data["stories"] for t in traces)
+    assert all(data["stories"][t]["outcome"] == "failed" for t in traces)
