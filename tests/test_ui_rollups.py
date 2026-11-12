@@ -154,6 +154,9 @@ def test_purge_ui_deletes_old_logs_and_rollups(client, service):
         "client_rollups": 0,
         "interactions": 0,
         "notifications": 0,
+        "step_rollups": 0,
+        "step_edges": 0,
+        "steps": 0,
         "insights": 0,
     }
     later = now + timedelta(days=8)

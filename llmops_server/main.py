@@ -21,6 +21,7 @@ from llmops_server.api_ui.alerts import router as alerts_router
 from llmops_server.api_ui.guard import router as guard_router
 from llmops_server.api_ui.map import router as map_router
 from llmops_server.api_ui.router import router as api_ui_router
+from llmops_server.appmap.rebuild import rebuild_if_empty as map_if_empty
 from llmops_server.backfill import backfill_if_empty
 from llmops_server.config import ServerSettings
 from llmops_server.db import DbWriter, make_engine, migrate
@@ -59,6 +60,10 @@ def create_app(
             backfill_if_empty(engine)
         except Exception as exc:  # noqa: BLE001 - the UI is optional; ingest must start
             log.warning("rollup backfill failed (%s); run `llmops backfill`", exc)
+        try:  # the App map from spans stored before it existed
+            map_if_empty(engine)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("app map backfill failed (%s); run `llmops backfill`", exc)
         try:  # apps that sent authenticated events before this start (rollups never hold beacons)
             with engine.connect() as conn:
                 app.state.known_apps.add(s for s, _, _ in ui_queries.apps(conn))
@@ -78,6 +83,7 @@ def create_app(
             cfg.retention_logs_days,
             cfg.retention_rollups_days,
             cfg.guard_retention_days,
+            cfg.retention_map_days,
         )
         retention.start()
         insights_job = InsightsJob(

@@ -32,6 +32,7 @@ class ServerSettings(BaseSettings):
     retention_interval_s: float = Field(default=86_400, ge=0)  # 0 disables the in-server job
     retention_logs_days: float = Field(default=7, gt=0)  # Postgres logs copy (product UI)
     retention_rollups_days: float = Field(default=90, gt=0)  # UI rollup tables
+    retention_map_days: float = Field(default=15, gt=0)  # App map step rollups and arrows
     guard_retention_days: float = Field(default=8, gt=0)  # per-visitor request counts (Guard)
     guard_config: str = ""  # optional guard.yaml that overrides the packaged thresholds
     guard_salt: str = (

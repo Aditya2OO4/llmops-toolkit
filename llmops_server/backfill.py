@@ -20,7 +20,9 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import Engine, delete, exists, select, text
 
+from llmops_server.appmap import rebuild as appmap_rebuild
 from llmops_server.models import EvalRun, EvalScore, LlmCall, Span, Task
+from llmops_server.models_map import MAP_TABLES
 from llmops_server.models_ui import ROLLUPS, logs
 from llmops_server.rollups import Rollups, RouteCap
 
@@ -96,7 +98,7 @@ def backfill(engine: Engine, since: datetime | None = None) -> dict[str, int]:
     cap = RouteCap()  # oldest routes win, as they did at ingest
     with engine.begin() as conn:
         if conn.dialect.name == "postgresql":
-            names = ", ".join(ROLLUPS)
+            names = ", ".join([*ROLLUPS, *MAP_TABLES, "steps"])
             conn.execute(text(f"LOCK TABLE {names} IN EXCLUSIVE MODE"))
         for table, _ in ROLLUPS.values():
             conn.execute(
@@ -113,6 +115,7 @@ def backfill(engine: Engine, since: datetime | None = None) -> dict[str, int]:
             if not acc.empty():
                 acc.upsert(conn)
             counts[name] = n
+        counts |= {f"map_{k}": v for k, v in appmap_rebuild.rebuild(conn, since).items()}
     return counts
 
 

@@ -14,6 +14,9 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from llmops_server import locks
+from llmops_server.appmap.rebuild import stored_steps
+from llmops_server.appmap.rollup import MapAccumulator, fetch_spans
+from llmops_server.appmap.steps import StepCap
 from llmops_server.models import TABLES
 from llmops_server.models_ui import interactions, logs, route_rollups
 from llmops_server.rollups import Rollups, RouteCap
@@ -91,6 +94,7 @@ class DbWriter(BatchWorker):
         self.engine = engine
         self._insert = {"postgresql": pg_insert, "sqlite": sqlite_insert}.get(engine.dialect.name)
         self._route_cap = RouteCap(self._stored_routes)
+        self._step_cap = StepCap(self._stored_steps)
 
     def is_transient(self, exc: Exception) -> bool:
         return is_outage(exc)
@@ -111,6 +115,33 @@ class DbWriter(BatchWorker):
             "db-writer: dropped %d row(s) of %s the database refused: %s", len(batch), tables, exc
         )
 
+    def _stored_steps(self, service: str, env: str) -> list[str]:
+        with self.engine.connect() as conn:
+            return stored_steps(conn, service, env)
+
+    def _record_map(self, conn, new_spans: list[dict], new_llm: list[dict]) -> None:
+        """Steps, step rollups and arrows for the rows this batch inserted. A problem here must
+        never cost the batch its real data: it is logged and the map misses this batch."""
+        acc = MapAccumulator(self._step_cap)
+        try:
+            savepoint = conn.begin_nested() if conn.dialect.name == "postgresql" else None
+            for s in new_spans:
+                acc.add_span(s)
+            acc.resolve_edges(conn, new_spans)
+            wanted = [(r["trace_id"], r["span_id"]) for r in new_llm]
+            unseen = [k for k in wanted if k not in acc.refs]
+            acc.add_llm_rows(new_llm, fetch_spans(conn, unseen))
+            if not acc.empty():
+                acc.upsert(conn)
+            if savepoint is not None:
+                savepoint.commit()
+        except Exception as exc:  # noqa: BLE001 - the map is optional; ingest is not
+            if savepoint is not None:
+                savepoint.rollback()
+            log.warning(
+                "db-writer: app map update skipped for a batch (%s: %s)", type(exc).__name__, exc
+            )
+
     def _stored_routes(self, service: str) -> list[str]:
         stmt = select(route_rollups.c.route).where(route_rollups.c.service == service).distinct()
         with self.engine.connect() as conn:
@@ -126,6 +157,8 @@ class DbWriter(BatchWorker):
                 seen_runs.add(row["run_id"])
             grouped.setdefault(table, []).append(row)
         rollups = Rollups(self._route_cap) if self._insert else None
+        new_spans: list[dict] = []
+        new_llm: list[dict] = []
         with self.engine.begin() as conn:
             for table in (
                 "eval_runs",
@@ -156,7 +189,13 @@ class DbWriter(BatchWorker):
                     rows = [r for key, r in first.items() if key in inserted]
                 else:
                     conn.execute(stmt, stored)
+                if table == "spans":
+                    new_spans = rows  # after the dedupe: only spans that were really inserted
+                elif table == "llm_calls":
+                    new_llm = rows
                 for row in rows:
                     rollups.add(table, row)
             if rollups is not None and not rollups.empty():
                 rollups.upsert(conn)
+            if self._insert is not None and (new_spans or new_llm):
+                self._record_map(conn, new_spans, new_llm)

@@ -23,6 +23,7 @@ from sqlalchemy import Engine, and_, delete, exists, or_, select, tuple_
 
 from llmops_server import locks
 from llmops_server.models import EvalRun, EvalScore, LlmCall, Span, Task
+from llmops_server.models_map import MAP_TABLES, steps
 from llmops_server.models_ui import ROLLUPS, insights, interactions, logs, notifications
 
 log = logging.getLogger("llmops_server")
@@ -82,8 +83,9 @@ def purge_ui(
     rollups_days: float,
     now: datetime | None = None,
     guard_days: float = 8.0,
+    map_days: float = 15.0,
 ) -> dict[str, int]:
-    """Delete expired product-UI rows (logs copy, rollups); returns {table: rows deleted}."""
+    """Delete expired product-UI rows (logs, rollups, app map); returns {table: rows deleted}."""
     now = now or datetime.now(timezone.utc)
     future = now + FUTURE
     cut = now - timedelta(days=rollups_days)
@@ -93,6 +95,12 @@ def purge_ui(
     for name, (table, _) in ROLLUPS.items():
         when = now - timedelta(days=guard_days) if name == "client_rollups" else cut
         counts[name] = delete_chunked(engine, table, _expired("bucket_ts", when, future))
+    map_cut = now - timedelta(
+        days=map_days
+    )  # twice the longest range: the "before" period needs it
+    for name, (table, _) in MAP_TABLES.items():
+        counts[name] = delete_chunked(engine, table, _expired("bucket_ts", map_cut, future))
+    counts["steps"] = delete_chunked(engine, steps, _expired("last_seen", map_cut, future))
     guard_cut = now - timedelta(days=guard_days)
     counts["interactions"] = delete_chunked(engine, interactions, _expired("ts", guard_cut, future))
     counts["notifications"] = delete_chunked(engine, notifications, _expired("ts", cut, future))
@@ -116,8 +124,10 @@ class RetentionJob:
         logs_days: float = 7,
         rollups_days: float = 90,
         guard_days: float = 8.0,
+        map_days: float = 15.0,
     ) -> None:
         self.logs_days, self.rollups_days, self.guard_days = logs_days, rollups_days, guard_days
+        self.map_days = map_days
         self.engine, self.spans_days, self.days, self.interval_s = (
             engine,
             spans_days,
@@ -146,6 +156,7 @@ class RetentionJob:
                             self.logs_days,
                             self.rollups_days,
                             guard_days=self.guard_days,
+                            map_days=self.map_days,
                         )
                         if any(counts.values()):
                             log.info("retention: deleted %s", counts)
@@ -166,7 +177,11 @@ def main(argv: list[str] | None = None) -> None:
     engine = make_engine(s.db_url)
     counts = purge(engine, s.retention_spans_days, s.retention_days)
     counts |= purge_ui(
-        engine, s.retention_logs_days, s.retention_rollups_days, guard_days=s.guard_retention_days
+        engine,
+        s.retention_logs_days,
+        s.retention_rollups_days,
+        guard_days=s.guard_retention_days,
+        map_days=s.retention_map_days,
     )
     print(
         f"retention: spans > {s.retention_spans_days:g}d, other rows > {s.retention_days:g}d; "
