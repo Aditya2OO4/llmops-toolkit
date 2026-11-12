@@ -47,7 +47,8 @@ def test_span_attributes_are_redacted_too():
     with span("work", attrs={"note": "id secret-123 here", "n": 5}):
         pass
     (sp,) = [e for e in flush(client) if e["type"] == "span"]
-    assert sp["attrs"] == {"note": "id [redacted] here", "n": 5}
+    attrs = {k: v for k, v in sp["attrs"].items() if not k.startswith("code.")}
+    assert attrs == {"note": "id [redacted] here", "n": 5}
 
 
 def test_ignored_loggers_are_not_forwarded():

@@ -72,7 +72,8 @@ def test_one_request_gives_span_and_log_sharing_one_trace_id(sdk):
     logs = [e for e in events if e["type"] == "log" and e["logger"] == "tests.app"]
     http = spans["GET /items/{item_id}"]
     assert http["kind"] == "http_server" and http["parent_id"] is None
-    attrs = {k: v for k, v in http["attrs"].items() if not k.startswith("client.")}
+    skip = ("client.", "code.")  # Guard visitor id and the App map location have their own tests
+    attrs = {k: v for k, v in http["attrs"].items() if not k.startswith(skip)}
     assert attrs == {"http.route": "/items/{item_id}", "http.method": "GET", "http.status": 200}
     assert http["attrs"]["client.id"].startswith("c_")  # Guard: hashed visitor id
     assert spans["db_lookup"]["parent_id"] == http["span_id"]

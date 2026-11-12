@@ -118,7 +118,8 @@ def test_guard_js_is_served_and_under_5_kb(client):
     r = client.get("/guard.js")
     assert r.status_code == 200 and "javascript" in r.headers["content-type"]
     assert r.text == GUARD_JS.read_text(encoding="utf-8")
-    assert GUARD_JS.stat().st_size < 5 * 1024
+    # read_text gives LF bytes: a Windows checkout has CRLF (+1 byte a line), CI and the wheel LF
+    assert len(GUARD_JS.read_text(encoding="utf-8").encode("utf-8")) < 5 * 1024
 
 
 # GUARD-006 click speed
