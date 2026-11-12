@@ -156,8 +156,30 @@ def locks_check() -> None:
     check("b4: no advisory lock stays held between job rounds", none_left)
 
 
+def web_guard_check() -> None:
+    """F-025: a foreign Host cannot read the UI API; HTML pages carry a CSP."""
+
+    def rebinding_refused() -> str | None:
+        ok = httpx.get(f"{SERVER}/api/v1/setup/status", timeout=10)
+        bad = httpx.get(
+            f"{SERVER}/api/v1/setup/status", headers={"Host": "evil.example.com"}, timeout=10
+        )
+        if ok.status_code != 200:
+            return f"normal request answered {ok.status_code}"
+        return None if bad.status_code == 421 else f"foreign Host answered {bad.status_code}"
+
+    def html_has_csp() -> str | None:
+        r = httpx.get(f"{SERVER}/index.html", timeout=10)
+        csp = r.headers.get("content-security-policy", "")
+        return None if "default-src 'self'" in csp else f"no CSP on /index.html ({csp!r})"
+
+    check("b4: foreign Host header gets 421 on the UI API", rebinding_refused)
+    check("b4: /index.html carries the Content-Security-Policy", html_has_csp)
+
+
 def run() -> None:
     nul_check()
     resend_check()
     locks_check()
+    web_guard_check()
     outage_check()
