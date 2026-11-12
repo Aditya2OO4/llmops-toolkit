@@ -12,7 +12,7 @@ import json
 import smtplib
 import socket
 from email.message import EmailMessage
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlunparse
 
 import httpx
 
@@ -21,22 +21,47 @@ from llmops_server.config import ServerSettings
 TIMEOUT_S = 5.0
 
 
-def check_webhook_url(url: str, allow_private: bool) -> str:
-    """Empty when the address is acceptable, else a plain-words reason (also used on save)."""
+def resolve_webhook(url: str, allow_private: bool) -> tuple[str, str]:
+    """(reason, address). `reason` is empty when the URL is acceptable, else plain words.
+    `address` is the checked IP to connect to ("" when private addresses are allowed): the request
+    goes to exactly this address, so a name that answers differently a moment later cannot send it
+    somewhere private (review-1 F-024)."""
     parts = urlparse(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
-        return "The webhook address must start with http:// or https://."
+        return "The webhook address must start with http:// or https://.", ""
     if allow_private:
-        return ""
+        return "", ""
+    port = parts.port or (443 if parts.scheme == "https" else 80)
     try:
-        infos = socket.getaddrinfo(parts.hostname, parts.port or 443, proto=socket.IPPROTO_TCP)
+        infos = socket.getaddrinfo(parts.hostname, port, proto=socket.IPPROTO_TCP)
     except OSError:
-        return "That address could not be found."
-    for info in infos:
-        ip = ipaddress.ip_address(str(info[4][0]).split("%")[0])
-        if not ip.is_global:
-            return "Webhooks to private or local addresses are turned off on this server."
-    return ""
+        return "That address could not be found.", ""
+    addresses = [str(info[4][0]).split("%")[0] for info in infos]
+    for address in addresses:
+        if not ipaddress.ip_address(address).is_global:
+            return "Webhooks to private or local addresses are turned off on this server.", ""
+    return ("", addresses[0]) if addresses else ("That address could not be found.", "")
+
+
+def check_webhook_url(url: str, allow_private: bool) -> str:
+    """Empty when the address is acceptable, else a plain-words reason (also used on save)."""
+    return resolve_webhook(url, allow_private)[0]
+
+
+def pinned_request(url: str, address: str) -> tuple[str, dict[str, str], dict]:
+    """The URL with the host replaced by `address`, the original Host header, and the extensions
+    that keep TLS checking the certificate for the original name."""
+    parts = urlparse(url)
+    userinfo = parts.netloc.rpartition("@")[0]
+    host = f"[{address}]" if ":" in address else address
+    netloc = (userinfo + "@" if userinfo else "") + host + (f":{parts.port}" if parts.port else "")
+    original = parts.hostname or ""
+    host_header = original + (f":{parts.port}" if parts.port else "")
+    return (
+        urlunparse(parts._replace(netloc=netloc)),
+        {"Host": host_header},
+        {"sni_hostname": original},
+    )
 
 
 def email_available(cfg: ServerSettings) -> bool:
@@ -50,7 +75,7 @@ def send_webhook(
     cfg: ServerSettings,
     client: httpx.Client | None = None,
 ) -> str:
-    reason = check_webhook_url(url, cfg.notify_allow_private)
+    reason, address = resolve_webhook(url, cfg.notify_allow_private)
     if reason:
         return reason
     body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode()
@@ -58,9 +83,18 @@ def send_webhook(
     if secret:
         digest = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
         headers["X-Llmops-Signature"] = f"sha256={digest}"
+    target, extra = url, {}
+    if address:  # connect to the address that was checked, not to a second lookup of the name
+        target, host_header, extensions = pinned_request(url, address)
+        headers |= host_header
+        extra = {"extensions": extensions}
     post = client.post if client is not None else httpx.post
     try:
-        r = post(url, content=body, headers=headers, timeout=TIMEOUT_S)
+        if extra and client is None:
+            with httpx.Client(timeout=TIMEOUT_S) as pinned:
+                r = pinned.post(target, content=body, headers=headers, **extra)
+        else:
+            r = post(target, content=body, headers=headers, timeout=TIMEOUT_S, **extra)
     except httpx.HTTPError as exc:
         return f"The webhook could not be reached ({type(exc).__name__})."
     if r.status_code >= 300:
