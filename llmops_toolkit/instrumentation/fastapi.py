@@ -32,6 +32,11 @@ def _route_template(scope: dict[str, Any]) -> str:
     return path if isinstance(path, str) and path else "unknown"
 
 
+def _setting(name: str) -> bool:
+    rt = _runtime.get()
+    return True if rt is None else bool(getattr(rt.settings, name, True))
+
+
 def _guard_salt() -> str | None:
     """The salt for visitor ids, or None when Guard ids are off."""
     rt = _runtime.get()
@@ -47,7 +52,7 @@ class _Request:
         self.span: Span | None = None
         self._remote: context.Tokens | None = None
         try:
-            remote = _incoming_trace(scope)
+            remote = _incoming_trace(scope) if _setting("accept_trace_header") else None
             if remote:
                 self._remote = context.attach(*remote)  # continue the caller's trace
             self.span = Span(scope.get("method", "GET"), "http_server", None).__enter__()
@@ -93,7 +98,7 @@ class LlmopsMiddleware:
             return
         req = _Request(scope)
         status = 500  # what the client sees if the app raises before responding
-        header = req.trace_header()
+        header = req.trace_header() if _setting("echo_trace_header") else None
 
         async def send_wrapper(message: dict[str, Any]) -> None:
             nonlocal status

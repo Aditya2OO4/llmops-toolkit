@@ -116,7 +116,7 @@ lo.init(service="my-app", env="local")
 app = FastAPI()
 lo.instrument_fastapi(app)  # one span per request, route TEMPLATE as the label
 ```
-- Each response carries `x-llmops-trace: <trace_id>-<span_id>`; an incoming header continues that trace.
+- Each response carries `x-llmops-trace: <trace_id>-<span_id>`; an incoming header continues that trace. If your app is open to the public, anyone can send that header and attach their requests to one trace. Set `LLMOPS_ACCEPT_TRACE_HEADER=false` to ignore incoming headers (calls between your own services then start new traces), and `LLMOPS_ECHO_TRACE_HEADER=false` to stop sending the header back.
 - `/healthz`, `/health` and `/metrics` are not traced (pass `exclude_paths=` to change).
 - Log records become `log` events with the request's `trace_id` (set `LLMOPS_CAPTURE_LOGS=false`
   to disable, `LLMOPS_LOG_LEVEL` for the minimum level; the SDK's own logs are never forwarded).
