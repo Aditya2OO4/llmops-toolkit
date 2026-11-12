@@ -48,7 +48,7 @@ def up(
 
 @app.command()
 def backfill() -> None:
-    """Rebuild the product UI's summary tables from stored data (safe to run again)."""
+    """Rebuild the recent UI summary tables from stored data; older days are kept."""
     raise typer.Exit(stack.backfill())
 
 

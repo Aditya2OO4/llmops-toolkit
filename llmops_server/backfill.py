@@ -1,7 +1,11 @@
 """Rebuild the UI rollups from the raw tables. Idempotent: running it twice gives the same totals.
 
-The server runs it at startup when the rollups are empty and raw data exists. One-off:
+The server runs it at startup when the rollups are empty and raw data exists (everything is
+rebuilt then). One-off:
     python -m llmops_server.backfill        (or `llmops backfill` for the Docker stack)
+The one-off run rebuilds only the time range every raw table still covers (the shortest raw
+retention, 7 days by default) and leaves older rollup buckets alone: they are kept 90 days, raw
+rows are not, so recomputing them would erase history (review-1 F-012).
 On PostgreSQL the rollup tables are locked for the rebuild, so a concurrent ingest batch waits and
 is then counted exactly once.
 """
@@ -12,6 +16,7 @@ import argparse
 import logging
 import time
 from collections.abc import Iterator
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import Engine, delete, exists, select, text
 
@@ -23,25 +28,42 @@ log = logging.getLogger("llmops_server")
 CHUNK = 20_000
 
 
-def _sources() -> list[tuple[str, object]]:
+def covered_since(
+    spans_days: float, days: float, logs_days: float, now: datetime | None = None
+) -> datetime:
+    """First whole minute that every raw table still holds in full (its shortest retention)."""
+    now = now or datetime.now(timezone.utc)
+    since = now - timedelta(days=min(spans_days, days, logs_days))
+    return since.replace(second=0, microsecond=0) + timedelta(minutes=1)
+
+
+def _sources(since: datetime | None = None) -> list[tuple[str, object]]:
     s, c, t = Span.__table__, LlmCall.__table__, Task.__table__
     scores, runs = EvalScore.__table__, EvalRun.__table__
+
+    def only(stmt, col):  # restrict a source to the rebuilt range
+        return stmt if since is None else stmt.where(col >= since)
+
     return [
         (
             "spans",
-            select(
-                s.c.service, s.c.env, s.c.kind, s.c.start_ts, s.c.duration_ms, s.c.attrs
+            only(
+                select(s.c.service, s.c.env, s.c.kind, s.c.start_ts, s.c.duration_ms, s.c.attrs),
+                s.c.start_ts,
             ).order_by(s.c.start_ts),
         ),
-        ("llm_calls", select(c).order_by(c.c.ts)),
-        ("tasks", select(t.c.service, t.c.env, t.c.state, t.c.ts)),
+        ("llm_calls", only(select(c), c.c.ts).order_by(c.c.ts)),
+        ("tasks", only(select(t.c.service, t.c.env, t.c.state, t.c.ts), t.c.ts)),
         (
             "eval_scores",
-            select(runs.c.service, runs.c.env, scores.c.ts).join(
-                runs, runs.c.run_id == scores.c.run_id
+            only(
+                select(runs.c.service, runs.c.env, scores.c.ts).join(
+                    runs, runs.c.run_id == scores.c.run_id
+                ),
+                scores.c.ts,
             ),
         ),
-        ("logs", select(logs.c.service, logs.c.env, logs.c.ts)),
+        ("logs", only(select(logs.c.service, logs.c.env, logs.c.ts), logs.c.ts)),
     ]
 
 
@@ -66,8 +88,10 @@ def has_raw(engine: Engine) -> bool:
     return False
 
 
-def backfill(engine: Engine) -> dict[str, int]:
-    """Delete and recompute all rollups in one transaction. Returns raw rows read per table."""
+def backfill(engine: Engine, since: datetime | None = None) -> dict[str, int]:
+    """Delete and recompute rollups in one transaction; returns raw rows read per table.
+
+    With `since` (a whole minute, UTC) only buckets from that minute on are rebuilt."""
     counts: dict[str, int] = {}
     cap = RouteCap()  # oldest routes win, as they did at ingest
     with engine.begin() as conn:
@@ -75,8 +99,10 @@ def backfill(engine: Engine) -> dict[str, int]:
             names = ", ".join(ROLLUPS)
             conn.execute(text(f"LOCK TABLE {names} IN EXCLUSIVE MODE"))
         for table, _ in ROLLUPS.values():
-            conn.execute(delete(table))
-        for name, stmt in _sources():
+            conn.execute(
+                delete(table) if since is None else delete(table).where(table.c.bucket_ts >= since)
+            )
+        for name, stmt in _sources(since):
             acc, n = Rollups(cap), 0
             for row in _rows(conn, stmt):
                 acc.add(name, row)
@@ -105,11 +131,15 @@ def main(argv: list[str] | None = None) -> None:
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.parse_args(argv)
-    url = ServerSettings().db_url
-    migrate(url)
+    cfg = ServerSettings()
+    migrate(cfg.db_url)
+    since = covered_since(cfg.retention_spans_days, cfg.retention_days, cfg.retention_logs_days)
     started = time.monotonic()
-    counts = backfill(make_engine(url))
-    print(f"backfill: rebuilt rollups from {counts} in {time.monotonic() - started:.1f}s")
+    counts = backfill(make_engine(cfg.db_url), since)
+    print(
+        f"backfill: rebuilt rollups from {since:%Y-%m-%d %H:%M} UTC on, from {counts} "
+        f"in {time.monotonic() - started:.1f}s; older buckets were left as they are"
+    )
 
 
 if __name__ == "__main__":

@@ -72,7 +72,7 @@ Then run the app, send a request, and `llmops doctor --service my-app`.
 | `llmops server [--host] [--port]` | run the server + UI in this terminal, no Docker (127.0.0.1:8765; key in `.env`, data in `LLMOPS_DB_URL`) | 0 stopped, 1 server extra missing or no key |
 | `llmops up [--demo] [--advanced]` | (checkout) start PostgreSQL + server (`--demo` adds Redis, Celery worker, fake LLM; `--advanced` adds Prometheus, Loki, Grafana); creates `.env` if missing | compose's |
 | `llmops down [-v]` | stop it (`-v` also deletes data) | compose's |
-| `llmops backfill` | rebuild the UI's summary tables from stored data (safe to repeat; runs by itself on first start) | 0, 1 |
+| `llmops backfill` | rebuild the last 7 days of the UI's summary tables from stored data (older days are kept; safe to repeat; the first start fills empty tables by itself) | 0, 1 |
 | `llmops init [PATH] [--service]` | detect frameworks, print snippet + env | 0, 1 bad path |
 | `llmops doctor [--service] [--max-age]` | config, server, API key, events per service/env (via `GET /v1/services`), Prometheus/Grafana for a local server (`SKIP` when not started) | 0 ok (warnings allowed), 1 a check failed |
 | `llmops demo [--rounds] [--no-up] [--no-evals] [--advanced]` | demo app + traffic + v1/bad-v1 evals | 0, 1 something unexpected |
