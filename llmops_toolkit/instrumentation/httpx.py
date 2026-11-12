@@ -13,7 +13,7 @@ from typing import Any
 
 import httpx
 
-from llmops_toolkit import context
+from llmops_toolkit import context, redact
 from llmops_toolkit.spans import LeafSpan
 
 _patched = False
@@ -50,7 +50,8 @@ def _end(
 ) -> None:
     try:
         url = request.url
-        clean = f"{url.scheme}://{url.host}{':' + str(url.port) if url.port else ''}{url.path}"
+        path = redact.mask_path(url.path)  # some APIs carry a token in the path
+        clean = f"{url.scheme}://{url.host}{':' + str(url.port) if url.port else ''}{path}"
         attrs: dict[str, Any] = {"http.method": request.method, "http.url": clean}
         if status is not None:
             attrs["http.status"] = status

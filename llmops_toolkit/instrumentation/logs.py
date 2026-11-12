@@ -30,6 +30,9 @@ class LlmopsHandler(logging.Handler):
     def emit(self, record: logging.LogRecord) -> None:
         if record.name.startswith(_IGNORED) or getattr(_guard, "busy", False):
             return
+        rt = _runtime.get()
+        if rt is not None and rt.ignored_loggers and record.name.startswith(rt.ignored_loggers):
+            return
         _guard.busy = True
         try:
             msg = record.getMessage()
@@ -48,7 +51,7 @@ class LlmopsHandler(logging.Handler):
                     "trace_id": trace_id,
                     "span_id": span_id,
                     "level": _level_name(record.levelno),
-                    "msg": msg[:_MAX_MSG],
+                    "msg": _runtime.redact_text(msg)[:_MAX_MSG],
                     "logger": record.name[:200],
                     "fields": _runtime.sanitize_attrs(extras),
                 }

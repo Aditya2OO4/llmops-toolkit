@@ -7,6 +7,7 @@ import math
 import os
 from typing import Any
 
+from llmops_toolkit import redact
 from llmops_toolkit.buffer import EventBuffer
 from llmops_toolkit.config import Settings
 from llmops_toolkit.transport import Transport
@@ -26,6 +27,10 @@ class Runtime:
         self.settings = settings
         self.client = client
         self.buffer = EventBuffer(settings.queue_max)
+        self.redactors = redact.compile_patterns(list(settings.redact_patterns))
+        self.ignored_loggers = tuple(
+            n.strip() for n in settings.log_ignore_loggers.split(",") if n.strip()
+        )
         self.transport = Transport(
             settings.url, settings.api_key, self.buffer, client=client, sdk_version=__version__
         )
@@ -91,6 +96,12 @@ def emit(event: dict[str, Any]) -> None:
         pass
 
 
+def redact_text(text: str) -> str:
+    """Apply the user's LLMOPS_REDACT_PATTERNS (no-op before init or without patterns)."""
+    rt = _runtime
+    return redact.apply(rt.redactors, text) if rt is not None and rt.redactors else text
+
+
 def sanitize_attrs(attrs: dict[str, Any] | None) -> dict[str, Any]:
     """Coerce to the contract: <=32 keys, values str(<=1024) | finite number | bool."""
     out: dict[str, Any] = {}
@@ -100,5 +111,5 @@ def sanitize_attrs(attrs: dict[str, Any] | None) -> dict[str, Any]:
         elif isinstance(val, (int, float)):
             continue
         else:
-            out[str(key)] = str(val)[:1024]
+            out[str(key)] = redact_text(str(val))[:1024]
     return out

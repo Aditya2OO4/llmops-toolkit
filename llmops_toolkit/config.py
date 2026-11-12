@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     online_eval_queue_max: int = Field(default=100, ge=1)  # pending samples; extra are dropped
     capture_logs: bool = True  # forward stdlib log records at/above log_level
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    log_ignore_loggers: str = ""  # comma-separated logger names (prefixes) that are not forwarded
+    redact_patterns: list[str] = Field(
+        default_factory=list
+    )  # JSON list of regexes; matches -> [redacted]
     pricing_file: str = ""  # JSON price table merged over the built-in one
     auto_instrument: bool = True  # patch httpx / SQLAlchemy when installed
     queue_poll_interval: float = Field(default=8.0, gt=0)  # seconds; 8+1 flush+5 scrape <= 15 (FR3)

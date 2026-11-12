@@ -120,6 +120,12 @@ lo.instrument_fastapi(app)  # one span per request, route TEMPLATE as the label
 - `/healthz`, `/health` and `/metrics` are not traced (pass `exclude_paths=` to change).
 - Log records become `log` events with the request's `trace_id` (set `LLMOPS_CAPTURE_LOGS=false`
   to disable, `LLMOPS_LOG_LEVEL` for the minimum level; the SDK's own logs are never forwarded).
+  **Logs are captured by default** (message, traceback and `extra` fields of every INFO+ record of your app) and
+  stored for 7 days, so anything your app logs, such as a key or an email address, is stored too. To keep secrets out:
+  `LLMOPS_LOG_IGNORE_LOGGERS=audit,payments.raw` skips those loggers (and their children);
+  `LLMOPS_REDACT_PATTERNS='["sk-[A-Za-z0-9]+", "[^ ]+@[^ ]+"]'` (a JSON list of regular expressions) replaces matches with
+  `[redacted]` in log messages and in span and log attribute values. URL parts of outgoing calls that look like a token
+  (20+ letters and digits, such as a Telegram bot path) are always masked.
 - Grafana (http://127.0.0.1:3000) has **LLMOps / Overview** and **LLMOps / Backend** with `service`
   and `env` dropdowns. Run the demo: `uvicorn examples.demo_app.app:app` with `LLMOPS_API_KEY` set.
 - Dashboards are generated: edit `scripts/gen_dashboards.py`, run it, commit the JSON.
