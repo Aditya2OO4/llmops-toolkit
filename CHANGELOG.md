@@ -24,6 +24,15 @@ First public alpha.
 - The SDK's default `LLMOPS_URL` is `http://127.0.0.1:8765` (`localhost` resolves to IPv6 first on
   Windows). `init()` warns once when `LLMOPS_API_KEY` is empty.
 
+### Fixed and hardened before the first release
+- A database outage no longer drops accepted events (the server keeps the batch and answers 429 when its queue fills);
+  one bad row no longer takes its batch with it; resent batches are stored once; `llmops backfill` keeps older history.
+- Browser and network hardening: Host and Origin checks on the screens, a Content-Security-Policy on every HTML page,
+  a public beacon key of its own, rate limits and budgets for click reports, no access log lines with visitor addresses.
+- SDK: an invalid setting no longer discards the valid ones, service names are normalised, `init()` twice does not block,
+  log redaction (`LLMOPS_REDACT_PATTERNS`, `LLMOPS_LOG_IGNORE_LOGGERS`), switches for the incoming/echoed trace header.
+- Server: advisory locks around migrations and background jobs; run one server process per database.
+
 ### Known issues
 - The UI and its read API have no login. Keep the server on 127.0.0.1 (the default).
 - See the open items in the pre-release review: `docs/ui-review/FABLE-REVIEW-1.md`.

@@ -48,16 +48,33 @@ Every finding is first confirmed by code or a test (not real => no change, noted
 | B1 Release blockers | F-008 (D2), F-001 (D1, wheel-install CI job `package`), F-028; Phase 15 additions (doctor without key, SDK default URL 127.0.0.1, warn once on empty key); docs/why-not-otel.md, CHANGELOG, twine check; README GIF = TODO for owner. **F-009 (license) deferred by the owner (2026-11-11), still a release blocker** | done (owner: CI green 2026-11-11) |
 | B2 Security | F-006 (D4), F-010, F-003, F-016, F-004, F-005 | built, pushed; owner reported `ci` + `ui` green on 634748d (2026-11-12; 634748d = ui jobs survive an apt mirror outage, ubuntu-24.04 pin undone). Open: owner approval of contract wording (EVENT_CONTRACT interaction paragraph, UI_API beacon_key line) |
 | B3 Data loss and correctness | F-002, F-007 (+ dropped-rows and queue-depth metrics from F-020), F-011, F-012, F-013 | built and pushed (d950551); owner reported `ci` + `ui` green 2026-11-12. CI check `scripts/ci_b3.py` (NUL batch, resend, PostgreSQL outage) is unproven locally (no Docker). Open: owner approval of the contract wording (X-LLMOps-Batch header, NUL removal, token/retries caps) |
-| B4 The rest | F-014, F-015, F-017, F-021, F-022, F-023, F-025, F-026 | built (2026-11-12), 8 commits, not pushed; CI result: ask the owner. New CI checks `b4:` in `scripts/ci_b3.py`; the unit matrix now includes Python 3.13 and 3.14 (if red only there, see DECISIONS F-022). Open: owner to approve F-023 default (kept on), F-025 host check |
+| B4 The rest | F-014, F-015, F-017, F-021, F-022, F-023, F-025, F-026 | built and pushed (2f7c88c); owner reported `ci` + `ui` green 2026-11-12 (incl. Python 3.13/3.14 and the new `b4:` stack checks). 623 Python tests pass locally. Open: owner approval of F-023 default (kept on) and F-025 host check |
 | Backlog (not in this run) | F-018, F-019, F-024, F-027, F-029: reason to be logged at B4 | - |
 
 To confirm first (marked plausible/unverified in the review): F-002, F-004 (log content), F-005 part 3, F-018, F-022, F-024, F-025.
 After B4: list what is still needed before a TestPyPI upload, then stop. Nothing is published in this run.
 
+### Before a TestPyPI upload (written 2026-11-12, after B4 green)
+Blocking:
+1. **F-009 license**: owner gives the legal name (D3); add `LICENSE` (MIT), the `license` field + classifier, `authors`, and check the sdist includes it.
+2. **Owner approval of the frozen-contract wording** (DECISIONS.md, the OPEN lines of B2 and B3): beacon key / per-prefix wording in EVENT_CONTRACT and UI_API;
+   optional `X-LLMOps-Batch` header, NUL removal, token cap 10,000,000 and retries cap 1,000,000, "a 429 means nothing was stored".
+3. **Merge `release-prep` into `main`**: the README images, CHANGELOG/Documentation/Demo links and the GitHub Pages demo all point at `main`.
+4. **README GIF** (TODO in README.md line 22, owner records it) and a look at the README on the TestPyPI page (images show only once the repo is public).
+5. **A TestPyPI account and API token** (or trusted publishing) and the upload itself, which is the owner's call: `python -m build`, `twine check`, `twine upload --repository testpypi dist/*`.
+   Nothing in the repo publishes anything.
+Then verify (needs the upload): in a clean venv `pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ "llmops-toolkit[server,cli]==0.1.0a1"`,
+`llmops server`, send one event; CI job `package` already does this with the local wheel.
+Owner decisions still open: F-023 default (accepting an incoming trace header stays on), F-025 (Host check: users with their own DNS name must set `LLMOPS_ALLOWED_HOSTS`),
+F-014 salt warning (unconditional), F-029 (tracked internal files stay public or not), G3 (mark done), Phase 15 row.
+Known and not done (backlog, reasons in DECISIONS.md): F-018, F-019, F-024, F-027; byte budget for the queues; two real server processes were never started (locks proven by unit tests and "none left held" in CI);
+prompt text under `LLMOPS_CAPTURE_CONTENT=true` is not pattern-redacted; Python 3.14 was only ever run in CI.
+After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
+
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **B4 BUILT 2026-11-12 (START HERE):** F-026, F-014, F-022, F-021, F-023, F-015, F-017, F-025 committed on `release-prep` (not pushed). Ask the owner to push and report `ci` and `ui` (ui: Setup step 4 has a new proxy note). Then: list what is still needed before a TestPyPI upload and STOP (nothing is published in this run). Backlog reasons are in DECISIONS.md (last line).
+- **B4 DONE 2026-11-12 (CI green, START HERE):** release prep batches B0-B4 are finished; read the section "Before a TestPyPI upload" above. Next needs the owner (legal name, contract approvals, GIF, merge). Old note:  F-026, F-014, F-022, F-021, F-023, F-015, F-017, F-025 committed on `release-prep` (not pushed). Ask the owner to push and report `ci` and `ui` (ui: Setup step 4 has a new proxy note). Then: list what is still needed before a TestPyPI upload and STOP (nothing is published in this run). Backlog reasons are in DECISIONS.md (last line).
 - **B3 (done, CI green 2026-11-12):** commits F-013, F-012, F-011 and one for F-002 + F-007 + F-020 on `release-prep`, not pushed. Ask the owner to push and report `ci` (new step `b3:` checks in stack core/advanced; migration 0007 on PostgreSQL) and `ui`. Then the owner approves the B2 and B3 contract wording (DECISIONS.md, last two OPEN lines). Next is B4 on "go B4".
   - B3 local proof: new tests `tests/test_b3_*.py` (sdk_config, backfill, dedupe, writer) fail before the fix and pass after; ruff clean. Not run locally: Docker stack, PostgreSQL (NUL / outage), so F-002 on PostgreSQL is first proven by CI.
   - Files: `llmops_server/worker.py` (outage retry, drop metrics), `db.py` (is_outage, row-by-row give_up), `batch_ids.py`, `ingest.py` (X-LLMOps-Batch), `schemas.py` (strip_nul, caps), `backfill.py` (covered_since), migration `0007_llm_calls_unique.py`, SDK `config.py` / `__init__.py` / `transport.py`.
