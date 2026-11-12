@@ -67,7 +67,7 @@ Then verify (needs the upload): in a clean venv `pip install --index-url https:/
 `llmops server`, send one event; CI job `package` already does this with the local wheel.
 Owner decisions still open: F-023 default (accepting an incoming trace header stays on), F-025 (Host check: users with their own DNS name must set `LLMOPS_ALLOWED_HOSTS`),
 F-014 salt warning (unconditional), F-029 (tracked internal files stay public or not), G3 (mark done), Phase 15 row.
-B5 (2026-11-12, owner asked for the rest): F-018, F-019, F-024, F-027 fixed and F-029 checked (DECISIONS.md, B5 lines); built, not yet pushed; CI result: ask the owner.
+B5 (2026-11-12, owner asked for the rest): F-018, F-019, F-024, F-027 fixed and F-029 checked (DECISIONS.md, B5 lines); pushed (c159159); owner reported `ci` + `ui` green 2026-11-12. 637 Python tests pass locally.
 Known and not done: byte budget for the queues; two real server processes were never started (locks proven by unit tests and "none left held" in CI);
 prompt text under `LLMOPS_CAPTURE_CONTENT=true` is not pattern-redacted; Python 3.14 was only ever run in CI.
 After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
@@ -75,7 +75,8 @@ After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **B4 DONE 2026-11-12 (CI green, START HERE):** release prep batches B0-B4 are finished; read the section "Before a TestPyPI upload" above. Next needs the owner (legal name, contract approvals, GIF, merge). Old note:  F-026, F-014, F-022, F-021, F-023, F-015, F-017, F-025 committed on `release-prep` (not pushed). Ask the owner to push and report `ci` and `ui` (ui: Setup step 4 has a new proxy note). Then: list what is still needed before a TestPyPI upload and STOP (nothing is published in this run). Backlog reasons are in DECISIONS.md (last line).
+- **RELEASE PREP FINISHED 2026-11-12 (CI green on c159159; every finding F-001..F-029 is fixed or answered except F-009, the license).** Next: owner gives the legal name -> LICENSE, then the owner's own steps.
+- **B4 DONE 2026-11-12 (CI green):** release prep batches B0-B4 are finished; read the section "Before a TestPyPI upload" above. Next needs the owner (legal name, contract approvals, GIF, merge). Old note:  F-026, F-014, F-022, F-021, F-023, F-015, F-017, F-025 committed on `release-prep` (not pushed). Ask the owner to push and report `ci` and `ui` (ui: Setup step 4 has a new proxy note). Then: list what is still needed before a TestPyPI upload and STOP (nothing is published in this run). Backlog reasons are in DECISIONS.md (last line).
 - **B3 (done, CI green 2026-11-12):** commits F-013, F-012, F-011 and one for F-002 + F-007 + F-020 on `release-prep`, not pushed. Ask the owner to push and report `ci` (new step `b3:` checks in stack core/advanced; migration 0007 on PostgreSQL) and `ui`. Then the owner approves the B2 and B3 contract wording (DECISIONS.md, last two OPEN lines). Next is B4 on "go B4".
   - B3 local proof: new tests `tests/test_b3_*.py` (sdk_config, backfill, dedupe, writer) fail before the fix and pass after; ruff clean. Not run locally: Docker stack, PostgreSQL (NUL / outage), so F-002 on PostgreSQL is first proven by CI.
   - Files: `llmops_server/worker.py` (outage retry, drop metrics), `db.py` (is_outage, row-by-row give_up), `batch_ids.py`, `ingest.py` (X-LLMOps-Batch), `schemas.py` (strip_nul, caps), `backfill.py` (covered_since), migration `0007_llm_calls_unique.py`, SDK `config.py` / `__init__.py` / `transport.py`.
