@@ -192,6 +192,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * App Map
+         * @description The steps of the app and the arrows between them (A0: always empty).
+         */
+        get: operations["app_map_api_v1_apps__app__map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps/{app}/quality/compare": {
         parameters: {
             query?: never;
@@ -503,6 +523,35 @@ export interface components {
              */
             state: "ok" | "attention" | "critical" | "silent";
         };
+        /** AppMap */
+        AppMap: {
+            /** App */
+            app: string;
+            /** Edges */
+            edges: components["schemas"]["MapEdge"][];
+            /** Env */
+            env: string;
+            /** Explain Available */
+            explain_available: boolean;
+            /** Generated At */
+            generated_at: number;
+            hidden: components["schemas"]["Hidden"];
+            highlights: components["schemas"]["Highlights"];
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "1h" | "6h" | "24h" | "7d";
+            /** Requests */
+            requests: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "learning" | "empty";
+            /** Steps */
+            steps: components["schemas"]["MapStep"][];
+        };
         /** AppsResponse */
         AppsResponse: {
             /** Items */
@@ -553,6 +602,20 @@ export interface components {
              * @enum {string}
              */
             verdict: "better" | "same" | "worse";
+        };
+        /**
+         * CodeLocation
+         * @description Where a step lives, as last seen. Path relative to the project root, never absolute.
+         */
+        CodeLocation: {
+            /** File */
+            file: string;
+            /** Function */
+            function: string;
+            /** Line */
+            line: number;
+            /** Seen At */
+            seen_at: number;
         };
         /** CompareSide */
         CompareSide: {
@@ -613,6 +676,22 @@ export interface components {
             ts: number;
             /** What */
             what: string | null;
+        };
+        /** Hidden */
+        Hidden: {
+            /** Edges */
+            edges: number;
+            /** Steps */
+            steps: number;
+        };
+        /** Highlights */
+        Highlights: {
+            /** Costliest */
+            costliest: string | null;
+            /** Failing */
+            failing: string | null;
+            /** Slowest */
+            slowest: string | null;
         };
         /** IgnoreRequest */
         IgnoreRequest: {
@@ -711,6 +790,77 @@ export interface components {
             items: components["schemas"]["Insight"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** LastFailure */
+        LastFailure: {
+            /** Error Type */
+            error_type: string | null;
+            /** Trace Id */
+            trace_id: string | null;
+            /** Ts */
+            ts: number;
+        };
+        /**
+         * MapEdge
+         * @description An arrow: `from_` called `to`. Serialised as `from` (a Python keyword).
+         */
+        MapEdge: {
+            /** Calls */
+            calls: number;
+            /** Failed */
+            failed: number;
+            /** From */
+            from: string;
+            /** To */
+            to: string;
+        };
+        /** MapStep */
+        MapStep: {
+            /** Approx */
+            approx: boolean;
+            /** Calls */
+            calls: number;
+            code: components["schemas"]["CodeLocation"] | null;
+            /** Cost Below Usd */
+            cost_below_usd: number;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Detail */
+            detail: string | null;
+            /** Entry */
+            entry: boolean;
+            /** Failed */
+            failed: number;
+            /** Failed Ratio */
+            failed_ratio: number;
+            /** First Seen */
+            first_seen: number;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "http_server" | "http_client" | "db" | "redis" | "task" | "llm" | "internal";
+            /** Kind Label */
+            kind_label: string;
+            last_failure: components["schemas"]["LastFailure"] | null;
+            /** Last Seen */
+            last_seen: number;
+            /** Previous Calls */
+            previous_calls: number | null;
+            /** Previous Cost Usd */
+            previous_cost_usd: number | null;
+            /** Previous Failed Ratio */
+            previous_failed_ratio: number | null;
+            /** Previous Typical Ms */
+            previous_typical_ms: number | null;
+            /** Time Share */
+            time_share: number;
+            /** Title */
+            title: string;
+            /** Typical Ms */
+            typical_ms: number | null;
         };
         /** Marker */
         Marker: {
@@ -1548,6 +1698,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Insight"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    app_map_api_v1_apps__app__map_get: {
+        parameters: {
+            query?: {
+                env?: string | null;
+                range?: "1h" | "6h" | "24h" | "7d";
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppMap"];
                 };
             };
             /** @description Default Response */

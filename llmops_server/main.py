@@ -19,6 +19,7 @@ from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
 from llmops_server.api_ui.alerts import router as alerts_router
 from llmops_server.api_ui.guard import router as guard_router
+from llmops_server.api_ui.map import router as map_router
 from llmops_server.api_ui.router import router as api_ui_router
 from llmops_server.backfill import backfill_if_empty
 from llmops_server.config import ServerSettings
@@ -122,6 +123,7 @@ def create_app(
     app.include_router(advanced_router)
     app.include_router(guard_router)
     app.include_router(alerts_router)
+    app.include_router(map_router)
 
     @app.get("/guard.js", include_in_schema=False)
     def guard_js() -> Response:

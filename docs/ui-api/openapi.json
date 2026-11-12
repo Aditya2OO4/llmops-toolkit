@@ -454,6 +454,85 @@
         "title": "AppItem",
         "type": "object"
       },
+      "AppMap": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/MapEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "explain_available": {
+            "title": "Explain Available",
+            "type": "boolean"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "number"
+          },
+          "hidden": {
+            "$ref": "#/components/schemas/Hidden"
+          },
+          "highlights": {
+            "$ref": "#/components/schemas/Highlights"
+          },
+          "range": {
+            "enum": [
+              "1h",
+              "6h",
+              "24h",
+              "7d"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "learning",
+              "empty"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/MapStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "app",
+          "env",
+          "range",
+          "generated_at",
+          "state",
+          "requests",
+          "highlights",
+          "steps",
+          "edges",
+          "hidden",
+          "explain_available"
+        ],
+        "title": "AppMap",
+        "type": "object"
+      },
       "AppsResponse": {
         "additionalProperties": false,
         "properties": {
@@ -590,6 +669,37 @@
           "verdict"
         ],
         "title": "CheckCompare",
+        "type": "object"
+      },
+      "CodeLocation": {
+        "additionalProperties": false,
+        "description": "Where a step lives, as last seen. Path relative to the project root, never absolute.",
+        "properties": {
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "function": {
+            "title": "Function",
+            "type": "string"
+          },
+          "line": {
+            "minimum": 1.0,
+            "title": "Line",
+            "type": "integer"
+          },
+          "seen_at": {
+            "title": "Seen At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "function",
+          "file",
+          "line",
+          "seen_at"
+        ],
+        "title": "CodeLocation",
         "type": "object"
       },
       "CompareSide": {
@@ -754,6 +864,70 @@
           "model"
         ],
         "title": "ExpensiveRequest",
+        "type": "object"
+      },
+      "Hidden": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "title": "Edges",
+            "type": "integer"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "steps",
+          "edges"
+        ],
+        "title": "Hidden",
+        "type": "object"
+      },
+      "Highlights": {
+        "additionalProperties": false,
+        "properties": {
+          "costliest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costliest"
+          },
+          "failing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failing"
+          },
+          "slowest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slowest"
+          }
+        },
+        "required": [
+          "slowest",
+          "costliest",
+          "failing"
+        ],
+        "title": "Highlights",
         "type": "object"
       },
       "IgnoreRequest": {
@@ -1005,6 +1179,261 @@
           "items"
         ],
         "title": "InsightsResponse",
+        "type": "object"
+      },
+      "LastFailure": {
+        "additionalProperties": false,
+        "properties": {
+          "error_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Type"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ts",
+          "trace_id",
+          "error_type"
+        ],
+        "title": "LastFailure",
+        "type": "object"
+      },
+      "MapEdge": {
+        "additionalProperties": false,
+        "description": "An arrow: `from_` called `to`. Serialised as `from` (a Python keyword).",
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "from": {
+            "pattern": "^st_[0-9a-f]{12}$",
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^st_[0-9a-f]{12}$",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "calls",
+          "failed"
+        ],
+        "title": "MapEdge",
+        "type": "object"
+      },
+      "MapStep": {
+        "additionalProperties": false,
+        "properties": {
+          "approx": {
+            "title": "Approx",
+            "type": "boolean"
+          },
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cost_below_usd": {
+            "title": "Cost Below Usd",
+            "type": "number"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "entry": {
+            "title": "Entry",
+            "type": "boolean"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "failed_ratio": {
+            "title": "Failed Ratio",
+            "type": "number"
+          },
+          "first_seen": {
+            "title": "First Seen",
+            "type": "number"
+          },
+          "id": {
+            "pattern": "^st_[0-9a-f]{12}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "http_server",
+              "http_client",
+              "db",
+              "redis",
+              "task",
+              "llm",
+              "internal"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "kind_label": {
+            "title": "Kind Label",
+            "type": "string"
+          },
+          "last_failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_seen": {
+            "title": "Last Seen",
+            "type": "number"
+          },
+          "previous_calls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Calls"
+          },
+          "previous_cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Cost Usd"
+          },
+          "previous_failed_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Failed Ratio"
+          },
+          "previous_typical_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Typical Ms"
+          },
+          "time_share": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Time Share",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "typical_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical Ms"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "kind_label",
+          "detail",
+          "entry",
+          "code",
+          "calls",
+          "previous_calls",
+          "failed",
+          "failed_ratio",
+          "previous_failed_ratio",
+          "typical_ms",
+          "previous_typical_ms",
+          "approx",
+          "time_share",
+          "cost_usd",
+          "previous_cost_usd",
+          "cost_below_usd",
+          "last_failure",
+          "first_seen",
+          "last_seen"
+        ],
+        "title": "MapStep",
         "type": "object"
       },
       "Marker": {
@@ -3048,6 +3477,91 @@
           }
         },
         "summary": "Snooze Insight"
+      }
+    },
+    "/api/v1/apps/{app}/map": {
+      "get": {
+        "description": "The steps of the app and the arrows between them (A0: always empty).",
+        "operationId": "app_map_api_v1_apps__app__map_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          },
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d"
+              ],
+              "title": "Range",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 60,
+              "maximum": 150,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppMap"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "App Map"
       }
     },
     "/api/v1/apps/{app}/quality/compare": {
