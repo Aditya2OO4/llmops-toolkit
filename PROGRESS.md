@@ -47,8 +47,8 @@ Every finding is first confirmed by code or a test (not real => no change, noted
 | B0 Housekeeping (no code) | commit review + App Map docs, G3 row, D1-D6, this plan | done (574b1c4, b3712f7) |
 | B1 Release blockers | F-008 (D2), F-001 (D1, wheel-install CI job `package`), F-028; Phase 15 additions (doctor without key, SDK default URL 127.0.0.1, warn once on empty key); docs/why-not-otel.md, CHANGELOG, twine check; README GIF = TODO for owner. **F-009 (license) deferred by the owner (2026-11-11), still a release blocker** | done (owner: CI green 2026-11-11) |
 | B2 Security | F-006 (D4), F-010, F-003, F-016, F-004, F-005 | built, pushed; owner reported `ci` + `ui` green on 634748d (2026-11-12; 634748d = ui jobs survive an apt mirror outage, ubuntu-24.04 pin undone). Open: owner approval of contract wording (EVENT_CONTRACT interaction paragraph, UI_API beacon_key line) |
-| B3 Data loss and correctness | F-002, F-007 (+ dropped-rows and queue-depth metrics from F-020), F-011, F-012, F-013 | built (2026-11-12), not pushed; CI result: ask the owner. New CI check `scripts/ci_b3.py` (NUL batch, resend, PostgreSQL outage) is unproven locally (no Docker). Open: owner approval of the contract wording (X-LLMOps-Batch header, NUL removal, token/retries caps) |
-| B4 The rest | F-014, F-015, F-017, F-021, F-022, F-023, F-025, F-026 | todo |
+| B3 Data loss and correctness | F-002, F-007 (+ dropped-rows and queue-depth metrics from F-020), F-011, F-012, F-013 | built and pushed (d950551); owner reported `ci` + `ui` green 2026-11-12. CI check `scripts/ci_b3.py` (NUL batch, resend, PostgreSQL outage) is unproven locally (no Docker). Open: owner approval of the contract wording (X-LLMOps-Batch header, NUL removal, token/retries caps) |
+| B4 The rest | F-014, F-015, F-017, F-021, F-022, F-023, F-025, F-026 | in progress ("go B4" 2026-11-12) |
 | Backlog (not in this run) | F-018, F-019, F-024, F-027, F-029: reason to be logged at B4 | - |
 
 To confirm first (marked plausible/unverified in the review): F-002, F-004 (log content), F-005 part 3, F-018, F-022, F-024, F-025.

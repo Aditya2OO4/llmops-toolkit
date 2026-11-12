@@ -111,6 +111,8 @@ def to_rows(e: Event) -> list[Row]:
             (
                 "eval_scores",
                 {
+                    "service": e.service,  # not a column: the rollup needs it (db.py drops it)
+                    "env": e.env,
                     "run_id": e.run_id,
                     "case_id": e.case_id,
                     "evaluator": e.evaluator,

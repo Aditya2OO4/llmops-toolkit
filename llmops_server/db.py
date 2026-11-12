@@ -61,6 +61,13 @@ def migrate(url: str, wait_s: float = 60.0) -> None:
     command.upgrade(cfg, "head")
 
 
+def _stored(table: str, row: dict) -> dict:
+    """The columns of the table. An eval score also carries service/env (for the rollup only)."""
+    if table == "eval_scores":
+        return {k: v for k, v in row.items() if k not in ("service", "env")}
+    return row
+
+
 def is_outage(exc: BaseException) -> bool:
     """The database could not be reached (down, restarting, pool exhausted), as opposed to
     refusing the data. An outage keeps the batch and retries; a refusal goes row by row."""
@@ -88,16 +95,8 @@ class DbWriter(BatchWorker):
         if len(batch) == 1:
             return self.discard(batch, exc)
         log.warning("db-writer: batch of %d refused (%s); storing row by row", len(batch), exc)
-        runs = {row["run_id"]: (t, row) for t, row in batch if t == "eval_runs"}
         for item in batch:
-            table, row = item
-            # an eval score needs its run row (service/env for the rollup) in the same call
-            one = (
-                [runs[row["run_id"]], item]
-                if table == "eval_scores" and row["run_id"] in runs
-                else [item]
-            )
-            self._process_with_retry(one, may_split=False)
+            self._process_with_retry([item], may_split=False)
 
     def discard(self, batch: list[Row], exc: Exception) -> None:
         self.dropped(len(batch), "data_error")
@@ -114,10 +113,8 @@ class DbWriter(BatchWorker):
     def process(self, batch: list[Row]) -> None:
         grouped: dict[str, list[dict]] = {}
         seen_runs: set[str] = set()
-        runs: dict[str, dict] = {}
         for table, row in batch:
             if table == "eval_runs":  # one row per run_id per batch
-                runs[row["run_id"]] = row
                 if row["run_id"] in seen_runs:
                     continue
                 seen_runs.add(row["run_id"])
@@ -137,25 +134,23 @@ class DbWriter(BatchWorker):
                 if not rows:
                     continue
                 model = WRITE_TABLES[table]
+                stored = [_stored(table, r) for r in rows]
                 if self._insert is None:
-                    conn.execute(model.insert(), rows)
+                    conn.execute(model.insert(), stored)
                     continue
                 stmt = self._insert(model).on_conflict_do_nothing()  # SDK retries are ignored
                 dedupe = DEDUPE_KEYS.get(table)
                 if dedupe:  # count only rows actually inserted, so rollups equal raw totals
                     stmt = stmt.returning(*(model.c[k] for k in dedupe))
-                    inserted = {tuple(r) for r in conn.execute(stmt, rows)}
+                    inserted = {tuple(r) for r in conn.execute(stmt, stored)}
                     # A retry can land in the same batch as the original: count each key once.
                     first: dict[tuple, dict] = {}
                     for r in rows:
                         first.setdefault(tuple(r[k] for k in dedupe), r)
                     rows = [r for key, r in first.items() if key in inserted]
                 else:
-                    conn.execute(stmt, rows)
+                    conn.execute(stmt, stored)
                 for row in rows:
-                    if table == "eval_scores" and row["run_id"] in runs:
-                        run = runs[row["run_id"]]
-                        row = {**row, "service": run["service"], "env": run["env"]}
                     rollups.add(table, row)
             if rollups is not None and not rollups.empty():
                 rollups.upsert(conn)
