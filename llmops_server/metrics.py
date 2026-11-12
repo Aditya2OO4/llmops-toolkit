@@ -58,6 +58,18 @@ events_ingested_total = Counter(
 events_rejected_total = Counter(
     "llmops_events_rejected_total", "Rejected events.", ["reason"], registry=REGISTRY
 )
+rows_dropped_total = Counter(
+    "llmops_rows_dropped_total",
+    "Accepted rows that were not stored or pushed.",
+    ["worker", "reason"],
+    registry=REGISTRY,
+)
+queue_depth = Gauge(
+    "llmops_queue_depth",
+    "Rows waiting in a background worker queue.",
+    ["worker"],
+    registry=REGISTRY,
+)
 batches_deduplicated_total = Counter(
     "llmops_batches_deduplicated_total",
     "Resent batches accepted without storing them again.",

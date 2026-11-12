@@ -12,6 +12,9 @@ NonNeg = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 TraceId = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
 SpanId = Annotated[str, Field(pattern=r"^[0-9a-f]{16}$")]
 
+# PostgreSQL stores a 4-byte int; a rollup adds many of them. Real calls are far below these caps.
+MAX_TOKENS = 10_000_000
+MAX_RETRIES = 1_000_000
 SPAN_KINDS = Literal["http_server", "http_client", "db", "redis", "task", "llm", "internal"]
 MAX_ATTRS = 32
 MAX_ATTR_STR = 1024
@@ -72,8 +75,8 @@ class LlmEvent(_Base):
     provider: Annotated[str, Field(min_length=1, max_length=100)]
     model: Annotated[str, Field(min_length=1, max_length=100)]
     prompt_version: Annotated[str, Field(max_length=64)] | None = None
-    input_tokens: Annotated[int, Field(ge=0)]
-    output_tokens: Annotated[int, Field(ge=0)]
+    input_tokens: Annotated[int, Field(ge=0, le=MAX_TOKENS)]
+    output_tokens: Annotated[int, Field(ge=0, le=MAX_TOKENS)]
     cost_usd: NonNeg
     latency_ms: NonNeg
     ttft_ms: NonNeg | None = None
@@ -105,7 +108,7 @@ class TaskEvent(_Base):
     task: Annotated[str, Field(min_length=1, max_length=200)]
     state: Literal["started", "success", "failure", "retry"]
     duration_ms: NonNeg | None = None
-    retries: Annotated[int, Field(ge=0)] = 0
+    retries: Annotated[int, Field(ge=0, le=MAX_RETRIES)] = 0
     queue: Annotated[str, Field(max_length=200)] | None = None
     trace_id: TraceId | None = None
 
@@ -181,9 +184,22 @@ class EventRejected(Exception):
         self.detail = detail
 
 
+def strip_nul(value: Any) -> Any:
+    """Drop NUL characters from every string and key: PostgreSQL refuses them in text and JSONB, and
+    one such row would sink the whole batch (review-1 F-002). The rest of the event is kept."""
+    if isinstance(value, str):
+        return value.replace("\x00", "") if "\x00" in value else value
+    if isinstance(value, dict):
+        return {strip_nul(k): strip_nul(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [strip_nul(v) for v in value]
+    return value
+
+
 def parse_event(raw: object) -> Event:
     if not isinstance(raw, dict):
         raise EventRejected("not_object", "event must be a JSON object")
+    raw = strip_nul(raw)
     etype = raw.get("type")
     model = _MODELS.get(etype) if isinstance(etype, str) else None
     if model is None:

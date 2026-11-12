@@ -9,6 +9,7 @@ from pathlib import Path
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import Engine, create_engine, select, text
+from sqlalchemy import exc as sa_exc
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
@@ -60,14 +61,50 @@ def migrate(url: str, wait_s: float = 60.0) -> None:
     command.upgrade(cfg, "head")
 
 
+def is_outage(exc: BaseException) -> bool:
+    """The database could not be reached (down, restarting, pool exhausted), as opposed to
+    refusing the data. An outage keeps the batch and retries; a refusal goes row by row."""
+    if isinstance(exc, (sa_exc.OperationalError, sa_exc.InterfaceError, sa_exc.TimeoutError)):
+        return True
+    return bool(getattr(exc, "connection_invalidated", False))
+
+
 class DbWriter(BatchWorker):
     name = "db-writer"
+    attempts = 1  # a refused batch is not retried as a whole: it is split into single rows
 
     def __init__(self, engine: Engine, max_queue: int = 50_000) -> None:
         super().__init__(max_queue=max_queue, batch_size=500, flush_s=0.5)
         self.engine = engine
         self._insert = {"postgresql": pg_insert, "sqlite": sqlite_insert}.get(engine.dialect.name)
         self._route_cap = RouteCap(self._stored_routes)
+
+    def is_transient(self, exc: Exception) -> bool:
+        return is_outage(exc)
+
+    def give_up(self, batch: list[Row], exc: Exception) -> None:
+        """The database refused something in this batch (F-002): store the rows one at a time so
+        only the bad row is lost. Rows are still retried through an outage."""
+        if len(batch) == 1:
+            return self.discard(batch, exc)
+        log.warning("db-writer: batch of %d refused (%s); storing row by row", len(batch), exc)
+        runs = {row["run_id"]: (t, row) for t, row in batch if t == "eval_runs"}
+        for item in batch:
+            table, row = item
+            # an eval score needs its run row (service/env for the rollup) in the same call
+            one = (
+                [runs[row["run_id"]], item]
+                if table == "eval_scores" and row["run_id"] in runs
+                else [item]
+            )
+            self._process_with_retry(one, may_split=False)
+
+    def discard(self, batch: list[Row], exc: Exception) -> None:
+        self.dropped(len(batch), "data_error")
+        tables = sorted({t for t, _ in batch})
+        log.error(
+            "db-writer: dropped %d row(s) of %s the database refused: %s", len(batch), tables, exc
+        )
 
     def _stored_routes(self, service: str) -> list[str]:
         stmt = select(route_rollups.c.route).where(route_rollups.c.service == service).distinct()

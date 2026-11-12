@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 
+import ci_b3
 import ci_guard
 import ci_notify
 import ci_phase1
@@ -49,6 +50,7 @@ def core() -> None:
     ci_guard.run()
     ci_notify.run()
     ci_ui7.run("core")
+    ci_b3.run()  # last: it stops PostgreSQL for a few seconds
 
 
 def advanced() -> None:
@@ -74,6 +76,7 @@ def advanced() -> None:
     ci_guard.run()
     ci_notify.run()
     ci_ui7.run("advanced")
+    ci_b3.run()  # last: it stops PostgreSQL for a few seconds
 
 
 def main() -> None:

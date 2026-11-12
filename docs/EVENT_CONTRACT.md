@@ -20,6 +20,8 @@ Body: a JSON **array** of events (max 500 events, max 1 MB after decompression).
 | 429 | server overloaded; the SDK backs off, then drops |
 
 Unknown fields are ignored. Unknown `type` is rejected with reason `unknown_type`.
+NUL characters (U+0000) are removed from every string and key before validation (PostgreSQL cannot
+store them); `retries` is 0..1,000,000. A 429 means nothing from that request was stored: resend it.
 All timestamps are epoch **seconds** (float, UTC). All durations in events are **milliseconds**.
 Ids: `trace_id` = 32 lowercase hex chars; `span_id` / `parent_id` = 16 lowercase hex chars.
 
@@ -51,7 +53,7 @@ server derives the `route`, `method` and `status_class` metric labels from them.
 
 ## llm
 `ts`, `trace_id`, `span_id`, `provider` (groq, gemini, openai, ...), `model`,
-`prompt_version` (nullable), `input_tokens` (int >=0), `output_tokens` (int >=0),
+`prompt_version` (nullable), `input_tokens` (int 0..10,000,000), `output_tokens` (int 0..10,000,000),
 `cost_usd` (float >=0), `latency_ms`, `ttft_ms` (nullable), `streaming` (bool),
 `error` (nullable: rate_limit | timeout | bad_json | other).
 

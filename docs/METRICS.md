@@ -24,6 +24,8 @@ The product UI does NOT read these metrics (it reads PostgreSQL rollups, see `do
 | llmops_eval_pass_rate | gauge | evaluator, prompt_version, mode | eval: share of `passed=true`, same window |
 | llmops_events_ingested_total | counter | type (no service/env) | all accepted events |
 | llmops_events_rejected_total | counter | reason (no service/env) | rejected events |
+| llmops_rows_dropped_total | counter | worker (`db-writer`, `loki-push`), reason (`queue_full`, `data_error`, `error`, `shutdown`) | accepted rows that were not stored or pushed (B3 F-002/F-007) |
+| llmops_queue_depth | gauge | worker | rows waiting in a background queue (B3 F-020) |
 | llmops_batches_deduplicated_total | counter | none | resent batches accepted without storing them again (B3 F-011) |
 | llmops_server_up | gauge | none | always 1 |
 

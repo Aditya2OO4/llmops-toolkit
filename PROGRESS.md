@@ -46,8 +46,8 @@ Every finding is first confirmed by code or a test (not real => no change, noted
 |---|---|---|
 | B0 Housekeeping (no code) | commit review + App Map docs, G3 row, D1-D6, this plan | done (574b1c4, b3712f7) |
 | B1 Release blockers | F-008 (D2), F-001 (D1, wheel-install CI job `package`), F-028; Phase 15 additions (doctor without key, SDK default URL 127.0.0.1, warn once on empty key); docs/why-not-otel.md, CHANGELOG, twine check; README GIF = TODO for owner. **F-009 (license) deferred by the owner (2026-11-11), still a release blocker** | done (owner: CI green 2026-11-11) |
-| B2 Security | F-006 (D4), F-010, F-003, F-016, F-004, F-005 | built, pushed; CI result: ask the owner. Open: contract wording (EVENT_CONTRACT interaction paragraph, UI_API beacon_key line) |
-| B3 Data loss and correctness | F-002, F-007 (+ dropped-rows and queue-depth metrics from F-020), F-011, F-012, F-013 | todo |
+| B2 Security | F-006 (D4), F-010, F-003, F-016, F-004, F-005 | built, pushed; owner reported `ci` + `ui` green on 634748d (2026-11-12; 634748d = ui jobs survive an apt mirror outage, ubuntu-24.04 pin undone). Open: owner approval of contract wording (EVENT_CONTRACT interaction paragraph, UI_API beacon_key line) |
+| B3 Data loss and correctness | F-002, F-007 (+ dropped-rows and queue-depth metrics from F-020), F-011, F-012, F-013 | built (2026-11-12), not pushed; CI result: ask the owner. New CI check `scripts/ci_b3.py` (NUL batch, resend, PostgreSQL outage) is unproven locally (no Docker). Open: owner approval of the contract wording (X-LLMOps-Batch header, NUL removal, token/retries caps) |
 | B4 The rest | F-014, F-015, F-017, F-021, F-022, F-023, F-025, F-026 | todo |
 | Backlog (not in this run) | F-018, F-019, F-024, F-027, F-029: reason to be logged at B4 | - |
 
@@ -57,8 +57,13 @@ After B4: list what is still needed before a TestPyPI upload, then stop. Nothing
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
-- **CHECKPOINT 2026-11-11 (release prep) - START HERE NEXT SESSION:** branch `release-prep`, B0 + B1 (CI green) + B2 pushed. First
-  ask the owner for the CI result of the B2 push: `ci` (unit, package, stack core/advanced with ci_guard, cli, prod with 5 new
+- **B3 BUILT 2026-11-12 (START HERE):** commits F-013, F-012, F-011 and one for F-002 + F-007 + F-020 on `release-prep`, not pushed. Ask the owner to push and report `ci` (new step `b3:` checks in stack core/advanced; migration 0007 on PostgreSQL) and `ui`. Then the owner approves the B2 and B3 contract wording (DECISIONS.md, last two OPEN lines). Next is B4 on "go B4".
+  - B3 local proof: new tests `tests/test_b3_*.py` (sdk_config, backfill, dedupe, writer) fail before the fix and pass after; ruff clean. Not run locally: Docker stack, PostgreSQL (NUL / outage), so F-002 on PostgreSQL is first proven by CI.
+  - Files: `llmops_server/worker.py` (outage retry, drop metrics), `db.py` (is_outage, row-by-row give_up), `batch_ids.py`, `ingest.py` (X-LLMOps-Batch), `schemas.py` (strip_nul, caps), `backfill.py` (covered_since), migration `0007_llm_calls_unique.py`, SDK `config.py` / `__init__.py` / `transport.py`.
+- **UPDATE 2026-11-12:** owner reported `ci` and `ui` green on 634748d (HEAD, B2 + CI apt-mirror fix). B2 CI is confirmed. Still open:
+  owner approval of the frozen-contract wording. Next is B3 on "go B3".
+- **CHECKPOINT 2026-11-11 (release prep):** branch `release-prep`, B0 + B1 (CI green) + B2 pushed. (CI result for B2 now confirmed, see
+  update above.) It asked for the CI result of the B2 push: `ci` (unit, package, stack core/advanced with ci_guard, cli, prod with 5 new
   checks: guard.js + beacon through Caddy, visitor id not Caddy's, salt in container, no ingest access log lines) and `ui`
   (Setup copy for a held-back key). Then ask the owner to approve the frozen-contract wording (B2 report). Next is B3 on "go B3".
   F-009 (MIT LICENSE) is deferred by the owner and still blocks the upload (D3 needs the legal name). App Map after B4, next session.

@@ -105,7 +105,8 @@ class Rollups:
         client = attrs.get("client.id")
         if isinstance(client, str) and client:  # Guard: SDKs before G0 do not send it
             ua = str(attrs.get("client.ua_family", "other"))[:24]
-            ckey = (*rkey[:3], client[:24], route, f"{min(status // 100, 9)}xx", ua)
+            klass = f"{max(0, min(status // 100, 9))}xx"  # the column holds 3 characters
+            ckey = (*rkey[:3], client[:24], route, klass, ua)
             target = self._cell("client_rollups", ckey)
             target["requests"] = target.get("requests", 0) + 1
 
