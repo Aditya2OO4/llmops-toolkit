@@ -146,7 +146,18 @@ def outage_check() -> None:
     check("b3: nothing was counted as dropped", not_dropped)
 
 
+def locks_check() -> None:
+    """Background jobs and the migration take PostgreSQL advisory locks (F-017) and release them."""
+
+    def none_left() -> str | None:
+        n = psql_count("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory'")
+        return None if n == 0 else f"{n} advisory lock(s) are still held"
+
+    check("b4: no advisory lock stays held between job rounds", none_left)
+
+
 def run() -> None:
     nul_check()
     resend_check()
+    locks_check()
     outage_check()

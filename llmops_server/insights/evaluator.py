@@ -14,6 +14,7 @@ from collections.abc import Callable
 
 from sqlalchemy import Connection, Engine, select
 
+from llmops_server import locks
 from llmops_server.api_ui import queries as q
 from llmops_server.api_ui.queries import dt
 from llmops_server.insights import store
@@ -94,7 +95,9 @@ class InsightsJob:
     def _loop(self) -> None:
         while not self._stop.is_set():
             try:
-                evaluate(self.engine, self.cfg, self.clock())
+                with locks.advisory_lock(self.engine, locks.INSIGHTS) as got:
+                    if got:  # another server process is evaluating this round
+                        evaluate(self.engine, self.cfg, self.clock())
             except Exception as exc:  # noqa: BLE001 - try again next round
                 log.warning("insights evaluation failed: %s", exc)
             self._stop.wait(self.interval_s)

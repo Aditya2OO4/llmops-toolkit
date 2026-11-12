@@ -19,6 +19,7 @@ from typing import Any
 import httpx
 from sqlalchemy import Connection, Engine
 
+from llmops_server import locks
 from llmops_server.config import ServerSettings
 from llmops_server.insights import store as insights_store
 from llmops_server.notify import channels, render, store
@@ -154,7 +155,9 @@ class NotifyJob:
     def _loop(self) -> None:
         while not self._stop.is_set():
             try:
-                run_once(self.engine, self.cfg, self.clock())
+                with locks.advisory_lock(self.engine, locks.NOTIFY) as got:
+                    if got:  # a second server process would send every alert again
+                        run_once(self.engine, self.cfg, self.clock())
             except Exception as exc:  # noqa: BLE001 - try again next round
                 log.warning("alert round failed: %s", exc)
             self._stop.wait(self.cfg.notify_interval_s)

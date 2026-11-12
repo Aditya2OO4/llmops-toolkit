@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import Engine, delete, exists, select
 
+from llmops_server import locks
 from llmops_server.models import EvalRun, EvalScore, LlmCall, Span, Task
 from llmops_server.models_ui import ROLLUPS, insights, interactions, logs
 
@@ -99,12 +100,17 @@ class RetentionJob:
     def _loop(self) -> None:
         while not self._stop.is_set():
             try:
-                counts = purge(self.engine, self.spans_days, self.days)
-                counts |= purge_ui(
-                    self.engine, self.logs_days, self.rollups_days, guard_days=self.guard_days
-                )
-                if any(counts.values()):
-                    log.info("retention: deleted %s", counts)
+                with locks.advisory_lock(self.engine, locks.RETENTION) as got:
+                    if got:  # another server process is already purging this round
+                        counts = purge(self.engine, self.spans_days, self.days)
+                        counts |= purge_ui(
+                            self.engine,
+                            self.logs_days,
+                            self.rollups_days,
+                            guard_days=self.guard_days,
+                        )
+                        if any(counts.values()):
+                            log.info("retention: deleted %s", counts)
             except Exception as exc:  # noqa: BLE001 - try again next interval
                 log.warning("retention failed: %s", exc)
             self._stop.wait(self.interval_s)

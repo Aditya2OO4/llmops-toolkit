@@ -315,6 +315,13 @@ HTTPS, only the SDK endpoints public), Grafana and the trace page on loopback (S
 no host ports for Postgres/Prometheus/Loki, alert rules (`docker/prometheus/alerts.yml`, also
 loaded by the dev stack) and data retention (`python -m llmops_server.retention --once`).
 
+**Run one server process per database.** Do not start the llmops server with `--workers 4` or as several
+replicas: each process has its own `/metrics` (Prometheus would see a different one on each scrape), its own
+writer queue and its own beacon rate limits (so the limits multiply). PostgreSQL advisory locks make a second
+process mostly harmless (migrations run one at a time, and retention, the Needs attention evaluation and alerts
+run in one process per round, so an alert is not sent twice), but they do not fix the three points above. One
+process handles thousands of events per second; scale your apps, not the llmops server.
+
 
 ## Product UI (phase U0)
 The server serves the UI at `/` and its read API at `/api/v1` (`docs/UI_API.md`); every older route

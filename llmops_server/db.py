@@ -13,6 +13,7 @@ from sqlalchemy import exc as sa_exc
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
+from llmops_server import locks
 from llmops_server.models import TABLES
 from llmops_server.models_ui import interactions, logs, route_rollups
 from llmops_server.rollups import Rollups, RouteCap
@@ -58,7 +59,12 @@ def migrate(url: str, wait_s: float = 60.0) -> None:
                 raise
             log.warning("database not ready (%s); retrying", type(exc).__name__)
             time.sleep(1)
-    command.upgrade(cfg, "head")
+    engine = make_engine(url)
+    try:  # a second process starting at the same time waits here, then finds nothing to do
+        with locks.advisory_lock(engine, locks.MIGRATE, wait=True):
+            command.upgrade(cfg, "head")
+    finally:
+        engine.dispose()
 
 
 def _stored(table: str, row: dict) -> dict:
