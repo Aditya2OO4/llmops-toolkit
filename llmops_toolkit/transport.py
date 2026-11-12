@@ -65,12 +65,14 @@ class Transport:
     def wake(self) -> None:
         self._wake.set()
 
-    def shutdown(self, timeout: float = 5.0) -> None:
-        """Flush what is buffered (best effort, bounded by `timeout`), then stop."""
+    def shutdown(self, timeout: float = 5.0, wait: bool = True) -> None:
+        """Flush what is buffered (best effort, bounded by `timeout`), then stop.
+
+        With `wait=False` the caller does not block: the sender thread finishes on its own."""
         self._deadline = time.monotonic() + timeout
         self._stop.set()
         self._wake.set()
-        if self._thread.is_alive():
+        if wait and self._thread.is_alive():
             self._thread.join(timeout)
 
     # -- worker thread -----------------------------------------------------

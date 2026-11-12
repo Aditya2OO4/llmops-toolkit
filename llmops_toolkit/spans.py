@@ -12,7 +12,10 @@ class Span:
     def __init__(self, name: str, kind: str, attrs: dict[str, Any] | None) -> None:
         self.name = str(name)[:200] or "span"
         self.kind = kind if kind in _runtime.SPAN_KINDS else "internal"
-        self.attrs: dict[str, Any] = dict(attrs or {})
+        try:
+            self.attrs: dict[str, Any] = dict(attrs or {})
+        except Exception:  # noqa: BLE001 - attrs that are not a mapping must not raise in the caller
+            self.attrs = {}
         self.trace_id = ""
         self.span_id = ""
         self.parent_id: str | None = None

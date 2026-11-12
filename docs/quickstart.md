@@ -137,7 +137,8 @@ lo.instrument_celery(celery_app)  # publish span, header propagation, task span 
 - httpx and SQLAlchemy are patched automatically when installed (`LLMOPS_AUTO_INSTRUMENT=false` to
   turn off). They only record inside an active trace. SQL text is only recorded with
   `LLMOPS_CAPTURE_CONTENT=true`; URLs are recorded without query strings.
-- Prefork workers are supported: the SDK restarts its sender thread after `fork()`.
+- Prefork workers are supported: the SDK restarts its sender thread after `fork()`. A child process that ends with `os._exit()` (for example `multiprocessing` workers) skips the flush at exit and can lose up to a second of buffered events.
+- At exit the SDK waits up to 5 seconds (7 with online eval) to send what is buffered; a dead server makes a script's exit that much slower.
 - Install extras: `pip install "llmops-toolkit[celery]"`.
 - Demo: `llmops up --demo` adds Redis and a demo worker; then run the demo API (see above) and open
   `/enqueue/5`. Set `LLMOPS_REDIS_PORT` if 6379 is taken.

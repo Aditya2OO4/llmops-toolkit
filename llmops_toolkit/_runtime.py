@@ -42,7 +42,7 @@ class Runtime:
 def start(settings: Settings, client: Any = None) -> None:
     """(Re)start the runtime. An empty LLMOPS_URL disables sending."""
     global _runtime, _atexit_registered
-    shutdown()
+    shutdown(wait=False)  # a second init() must not block its caller for the old sender's flush
     if not settings.url:
         return
     _runtime = Runtime(settings, client)
@@ -70,11 +70,11 @@ if hasattr(os, "register_at_fork"):  # not available on Windows (no fork there e
     os.register_at_fork(after_in_child=_after_fork_in_child)
 
 
-def shutdown(timeout: float = SHUTDOWN_TIMEOUT_S) -> None:
+def shutdown(timeout: float = SHUTDOWN_TIMEOUT_S, wait: bool = True) -> None:
     global _runtime
     rt, _runtime = _runtime, None
     if rt is not None:
-        rt.transport.shutdown(timeout)
+        rt.transport.shutdown(timeout, wait)
 
 
 def get() -> Runtime | None:
