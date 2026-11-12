@@ -91,7 +91,9 @@ async def ingest(request: Request) -> JSONResponse:
     raw_events = _parse_json_array(_decode(body, request.headers.get("content-encoding")))
     if is_beacon and len(raw_events) > beacon.MAX_BEACON_EVENTS:
         raise HTTPException(413, f"more than {beacon.MAX_BEACON_EVENTS} events")
-    if state.writer.overloaded or state.loki.overloaded:
+    # Only the database queue decides 429. A full Loki queue drops log lines for Loki alone: they
+    # are also in PostgreSQL, and spans and LLM events must not wait for a slow log store (F-018).
+    if state.writer.overloaded:
         raise HTTPException(429, "server overloaded", headers={"Retry-After": "1"})
 
     # A resend of a batch we already stored (the client timed out first): same answer, no rows.

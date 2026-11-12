@@ -30,6 +30,9 @@ def format_line(e: LogEvent) -> str:
 
 class LokiClient(BatchWorker):
     name = "loki-push"
+    attempts = (
+        2  # an HTTP error from Loki is not worth three slow tries: its lines are in PostgreSQL
+    )
 
     def __init__(
         self, url: str, max_queue: int = 20_000, client: httpx.Client | None = None
