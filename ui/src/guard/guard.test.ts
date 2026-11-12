@@ -199,6 +199,34 @@ describe("guard.js", () => {
     expect(sent[0]?.events[0]).toMatchObject({ page: "/users/:id/orders/:id" });
   });
 
+  it("sends a fixed template when the page names one (data-page)", () => {
+    window.history.pushState(null, "", "/users/jane-doe/orders/17");
+    load({ "data-page": "/users/:name/orders/:id" });
+    flush();
+    expect(sent[0]?.events[0]).toMatchObject({ page: "/users/:name/orders/:id" });
+  });
+
+  it("names only the first segments the owner listed and hides the rest (data-pages)", () => {
+    window.history.pushState(null, "", "/users/jane-doe/settings");
+    load({ "data-pages": "users,cart" });
+    flush();
+    expect(sent[0]?.events[0]).toMatchObject({ page: "/users/:id/:id" });
+  });
+
+  it("calls a first segment that is not on the list :other, and keeps the home page as it is", () => {
+    window.history.pushState(null, "", "/private-name/x");
+    load({ "data-pages": "users" });
+    flush();
+    expect(sent[0]?.events[0]).toMatchObject({ page: "/:other/:id" });
+  });
+
+  it("keeps the home page as it is when a list is given", () => {
+    window.history.pushState(null, "", "/");
+    load({ "data-pages": "users" });
+    flush();
+    expect(sent[0]?.events[0]).toMatchObject({ page: "/" });
+  });
+
   it("works when storage is blocked and when beacons are unavailable", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("blocked");

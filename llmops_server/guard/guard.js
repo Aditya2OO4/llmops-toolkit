@@ -1,5 +1,5 @@
-/* llmops guard.js (docs/GUARD.md 1b): optional click-timing beacon. Sends timing numbers and counts only,
- * never keys, form values, mouse trails or page text. Off when Do Not Track / Global Privacy Control is set. */
+/* llmops guard.js (docs/GUARD.md 1b): optional click-timing beacon (numbers only).
+ * Off when Do Not Track / Global Privacy Control is set. */
 (function () {
   var s = document.currentScript, n = navigator, w = window, d = document;
   if (!s || w.__llmopsGuard) return;
@@ -59,8 +59,10 @@
   });
 
   function pick(list, q) { return list.length ? Math.round(list[Math.floor((list.length - 1) * q)]) : null; }
+  var pg = s.getAttribute("data-page"), ok = (s.getAttribute("data-pages") || "").split(",");
   function page() {
-    return (location.pathname || "/").split("/").map(function (p) {
+    return pg ? pg.slice(0, 200) : (location.pathname || "/").split("/").map(function (p, i) {
+      if (ok[0] && i && p) return i > 1 ? ":id" : ok.indexOf(p) < 0 ? ":other" : p;
       return /^\d+$|^[0-9a-f]{8,}$|@/i.test(p) || p.length > 24 ? ":id" : p;
     }).join("/").slice(0, 200) || "/";
   }

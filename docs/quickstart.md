@@ -421,5 +421,6 @@ Reports are taken only for apps that already sent events with the API key, `page
 address or spaces), and reports never add entries to `llmops doctor`. The timing numbers themselves cannot be checked, so a
 browser finding is a hint, never proof.
 It sends only timing numbers (time between clicks, counts, pages per minute, form fill time), nothing anyone types or sees, and nothing at all when Do Not Track or Global Privacy Control is on.
+It keeps the times of the last page visits (numbers) in the tab's `sessionStorage` (key `_lg`, gone when the tab closes); mention that in your consent text if your law counts that as storage. Page addresses with numbers, hex ids, emails or segments over 24 characters are sent as `:id`; other names are sent as they are, so for private names add `data-pages="users,cart"` (only those first segments are named, every later segment becomes `:id`, other first segments become `:other`) or `data-page="/users/:name"` (a fixed name for that page) to the script tag.
 The browser checks (GUARD-006..008) start switched off; set `LLMOPS_GUARD_BROWSER_RULES=true` on the server to turn them on. Set `LLMOPS_GUARD_SALT` on both the server and your app so a visitor's click timing and requests share one id.
 You may need to tell your visitors or ask first, depending on where they live.

@@ -100,6 +100,12 @@ describe("Setup: optional click tracking", () => {
     expect(screen.getByText("Not receiving click timing yet. Open a page that has the line above.")).toBeInTheDocument();
   });
 
+  it("says what the script keeps in the browser and how to hide private page names", async () => {
+    renderAt("/setup", "empty");
+    expect(await screen.findByText(/session storage/)).toBeInTheDocument();
+    expect(screen.getByText(/data-pages/)).toHaveTextContent("data-page=");
+  });
+
   it("tells people behind a proxy or several workers what to set", async () => {
     renderAt("/setup", "empty");
     expect(await screen.findByText(/behind a load balancer or proxy/)).toHaveTextContent("--proxy-headers");

@@ -439,6 +439,8 @@ export const en = {
       snippet: "Click tracking script",
       collected: "What it sends: how many milliseconds pass between clicks, how many clicks and key presses there were, how many pages were opened in the last minute, and how long a form took. That is all.",
       notCollected: "What it never sends: what anyone types, form values, where the mouse moved, or anything on the page. It does nothing for visitors who turned on Do Not Track or Global Privacy Control.",
+      storage: "It keeps the times of the last page visits (numbers only) in the browser tab's session storage; that is gone when the tab closes.",
+      pagesHint: "Page addresses with numbers, long codes or email addresses are shortened to :id. If a page name itself is private (such as /users/jane), add data-pages=\"users,cart\" to the line to name only those first parts, or data-page=\"/users/:name\" to send a fixed name for that page.",
       consent: "Depending on where your visitors live, you may need to tell them or ask first. This product cannot give legal advice.",
       behindProxy: "Is your app behind a load balancer or proxy? Start it with proxy headers on (uvicorn --proxy-headers), and give every copy of your app the same secret in LLMOPS_GUARD_SALT. Without these, many visitors can look like one, and one visitor like several.",
       off: "Not receiving click timing yet. Open a page that has the line above.",

@@ -139,6 +139,8 @@ function ClickTracking({ status }: { status: SetupStatus }) {
         <CodeSnippet code={beaconSnippet(status.server_url, status.beacon_key ?? "")} label={g.snippet} />
         <p>{g.collected}</p>
         <p>{g.notCollected}</p>
+        <p>{g.storage}</p>
+        <p className={styles.note}>{g.pagesHint}</p>
         <p className={styles.note}>{g.consent}</p>
         <p className={styles.note}>{g.behindProxy}</p>
         <p className={styles.live} aria-live="polite">
