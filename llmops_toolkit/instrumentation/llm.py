@@ -8,8 +8,8 @@ return values pass through untouched.
 
 from __future__ import annotations
 
-import asyncio
 import functools
+import inspect
 import json
 import logging
 import time
@@ -212,7 +212,7 @@ def track_llm(
     """Record tokens, cost, latency, TTFT (streams) and errors of every call to the function."""
 
     def decorator(fn: Callable[..., Any]) -> Callable[..., Any]:
-        if asyncio.iscoroutinefunction(fn):
+        if inspect.iscoroutinefunction(fn):
 
             @functools.wraps(fn)
             async def awrapper(*args: Any, **kwargs: Any) -> Any:
