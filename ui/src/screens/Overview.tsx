@@ -26,11 +26,13 @@ export function Overview() {
   return (
     <>
       <ScreenTitle question={en.questions.overview} />
-      <div className={styles.overview} aria-busy={summary.isPending}>
+      <div className={styles.overview} data-stagger aria-busy={summary.isPending}>
         {summary.isPending ? (
           <>
-            <VerdictSkeleton />
-            <PulseSkeleton />
+            <div className={styles.hero} data-level="no_data" aria-hidden="true">
+              <VerdictSkeleton />
+              <PulseSkeleton />
+            </div>
             <VitalsSkeleton />
             <span className="visually-hidden">{en.states.loading}</span>
           </>
@@ -47,12 +49,14 @@ export function Overview() {
 function Answer({ summary, total, keep }: { summary: Summary; total: number; keep: string }) {
   return (
     <>
-      <div aria-live="polite">
-        <Verdict summary={summary} total={total} />
-      </div>
+      <section className={styles.hero} data-level={summary.verdict.level}>
+        <div aria-live="polite">
+          <Verdict summary={summary} total={total} />
+        </div>
+        {summary.verdict.level === "no_data" ? null : <Pulse pulse={summary.pulse} />}
+      </section>
       {summary.verdict.level === "no_data" ? null : (
         <>
-          <Pulse pulse={summary.pulse} />
           <VitalsRow vitals={summary.vitals} range={summary.range} qualityTo={`/apps/${encodeURIComponent(summary.app)}/quality${keep}`} />
           {/* "Nothing needs your attention" would contradict a quiet or failing verdict */}
           {summary.insights.length || summary.verdict.level === "ok" ? (

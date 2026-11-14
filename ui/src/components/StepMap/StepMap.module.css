@@ -1,8 +1,12 @@
+/* the map canvas: a dotted ground, which is what a map is drawn on */
 .scroller {
   overflow-x: auto;
-  padding: var(--s2) 0 var(--s3);
-  border-top: var(--hairline) solid var(--line);
-  border-bottom: var(--hairline) solid var(--line);
+  padding: var(--s5);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-panel);
+  background-color: var(--surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) var(--hairline), transparent var(--hairline));
+  background-size: var(--s5) var(--s5);
 }
 
 .note {
@@ -39,8 +43,16 @@
   padding: var(--s2) var(--s3);
   border: var(--hairline) solid var(--line);
   border-radius: var(--r-control);
-  background: var(--surface);
+  background: var(--sheet);
   font-variant-numeric: tabular-nums;
+  transition:
+    box-shadow var(--motion-ui) var(--ease-out),
+    border-color var(--motion-ui) var(--ease-out);
+}
+
+.box:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+  box-shadow: var(--shadow-lift);
 }
 
 .selected {

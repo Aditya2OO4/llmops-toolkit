@@ -3,3 +3,65 @@
   flex-direction: column;
   gap: var(--s6);
 }
+
+/* The one bold place (DESIGN_SYSTEM Section 1): the verdict and the Pulse on a flat field whose
+   tint is the status. Colour here is data, so it is allowed to be large. */
+.hero {
+  --field: var(--field-neutral);
+  --edge: var(--edge-neutral);
+  --hue: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s7);
+  padding: var(--s7);
+  border: var(--hairline) solid var(--edge);
+  border-radius: var(--r-hero);
+  background-color: var(--field);
+  /* dark theme only (strengths are 0 in light): the status colour pools in the corner and under the card */
+  background-image: radial-gradient(
+    120% 140% at 0% 0%,
+    color-mix(in srgb, var(--hue) var(--wash-strength), transparent),
+    transparent 65%
+  );
+  box-shadow: 0 var(--s7) var(--s8) calc(-1 * var(--s6)) color-mix(in srgb, var(--hue) var(--glow-strength), transparent);
+}
+
+.hero[data-level="ok"] {
+  --field: var(--field-good);
+  --edge: var(--edge-good);
+  --hue: var(--good);
+}
+
+.hero[data-level="attention"],
+.hero[data-level="silent"] {
+  --field: var(--field-warn);
+  --edge: var(--edge-warn);
+  --hue: var(--warn);
+}
+
+.hero[data-level="critical"] {
+  --field: var(--field-bad);
+  --edge: var(--edge-bad);
+  --hue: var(--bad);
+}
+
+@media (max-width: 1099.98px) {
+  .hero {
+    gap: var(--s6);
+    padding: var(--s6);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .hero {
+    gap: var(--s5);
+    padding: var(--s5);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .hero {
+    padding: var(--s5) var(--s4);
+    gap: var(--s5);
+  }
+}

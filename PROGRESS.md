@@ -36,6 +36,7 @@ the version/release order (see "CHECKPOINT" under "Resume here"), and the owner'
 | - | G1 Guard browser beacon | done | CI green on 2a77a67; docs/ui-review/G1.md |
 | - | G2 Guard combined signals + measurement | done | owner reported CI green 2026-11-10 (commit 6cb739a); docs/ui-review/G2.md |
 | - | G3 Guard notifications | built | owner said go G3 2026-11-10; d006b27 red (kombu bug, not G3), fixed in 34128e4; 34128e4 `ui` red (guard-replay timeout), fixed in 8fe2653; owner reported checks green 2026-11-11; CI result to confirm with the owner: ask; docs/ui-review/G3.md |
+| - | V1 UI visual polish (not a numbered phase) | built | owner asked for it 2026-11-14 (two rounds); branch `ui-polish`; local checks green, CI not yet run; see DECISIONS 2026-11-14 |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
@@ -75,6 +76,7 @@ After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
+- **UI VISUAL POLISH 2026-11-14 (branch `ui-polish`, pushed, CI not yet run):** new shell, fonts, hero, motion, dark glow; details in DECISIONS 2026-11-14 and docs/DESIGN_SYSTEM.md. Ask the owner to report `ci` and `ui` (ui: unit, mock e2e, shots, ui-live) and to look at the Pages-style screenshots; fix what CI finds. The local dev server (`npm run dev:mock -- --port 5174`) stops with the session. Open question: merge to main (redeploys the Pages demo) only after the owner approves the look.
 - **CHECKPOINT 2026-11-12 (end of session) - START HERE NEXT SESSION:**
   - **Git:** `main` = `origin/main` = `app-map` = 52a3e01 (A6) at the time of writing; the checkpoint commit may sit on top, local only
     (ask before pushing). Branch `release-prep` is merged and can be deleted. Pushing to `main` runs the `pages` job (demo with mock

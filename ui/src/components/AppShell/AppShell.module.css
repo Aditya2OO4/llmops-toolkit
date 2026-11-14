@@ -1,3 +1,5 @@
+/* Tinted frame, white sheet: the rail and window edge share one tinted ground; the screens sit on a
+   sheet inset beside it (DESIGN_SYSTEM Section 4). */
 .shell {
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr);
@@ -11,35 +13,76 @@
   flex-direction: column;
   gap: var(--s1);
   height: 100vh;
-  padding: var(--s5) var(--s4);
-  border-right: var(--hairline) solid var(--line);
+  padding: var(--s5) var(--s3);
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
   padding: 0 var(--s3) var(--s5);
   font-size: var(--fs-lead);
   line-height: var(--lh-lead);
   font-weight: var(--fw-strong);
+  letter-spacing: var(--tracking-large);
+}
+
+/* three Pulse ticks: the product's one shape, drawn in the accent */
+.mark {
+  flex: none;
+  width: var(--s5);
+  height: var(--s5);
+  color: var(--accent);
+}
+
+/* the one pill that moves between nav items */
+.pill {
+  position: absolute;
+  top: 0;
+  right: var(--s3);
+  left: var(--s3);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  pointer-events: none;
+}
+
+.glide {
+  transition:
+    transform var(--motion-slide) var(--ease-out),
+    height var(--motion-slide) var(--ease-out);
 }
 
 .navLink {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--s3);
   min-height: var(--tap);
   padding: 0 var(--s3);
+  border: var(--hairline) solid transparent;
   border-radius: var(--r-control);
-  color: var(--ink);
+  color: var(--muted);
+  font-weight: var(--fw-medium);
   text-decoration: none;
 }
 
 .navLink:hover {
+  color: var(--ink);
+}
+
+.navLink:not([aria-current="page"]):hover {
   background: var(--hover);
 }
 
 .navLink[aria-current="page"] {
-  background: var(--press);
-  font-weight: var(--fw-medium);
+  color: var(--ink);
+}
+
+.navLink[aria-current="page"] .icon {
+  color: var(--accent);
 }
 
 .icon {
@@ -66,12 +109,17 @@
   flex-direction: column;
   gap: var(--s1);
   margin-top: auto;
-  padding-top: var(--s4);
-  border-top: var(--hairline) solid var(--line);
+  padding-top: var(--s3);
 }
 
+/* the sheet */
 .column {
   min-width: 0;
+  min-height: calc(100vh - 2 * var(--sheet-inset));
+  margin: var(--sheet-inset) var(--sheet-inset) var(--sheet-inset) 0;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-sheet);
+  background: var(--sheet);
 }
 
 .topbar {
@@ -81,11 +129,13 @@
   justify-content: space-between;
   gap: var(--s4);
   max-width: calc(var(--content) + 2 * var(--gutter));
+  margin-inline: auto;
   padding: var(--s5) var(--gutter) 0;
 }
 
 .main {
   max-width: calc(var(--content) + 2 * var(--gutter));
+  margin-inline: auto;
   padding: var(--s7) var(--gutter) var(--s8);
 }
 
@@ -105,6 +155,15 @@
 
   .rail {
     display: none;
+  }
+
+  .pill {
+    display: none;
+  }
+
+  .column {
+    border: 0;
+    background: var(--sheet);
   }
 
   .main {
@@ -142,7 +201,7 @@
   }
 
   .tab[aria-current="page"] {
-    color: var(--ink);
+    color: var(--accent);
     font-weight: var(--fw-medium);
   }
 

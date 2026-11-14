@@ -1,7 +1,6 @@
-@import "@fontsource/atkinson-hyperlegible-next/400.css";
-@import "@fontsource/atkinson-hyperlegible-next/500.css";
-@import "@fontsource/atkinson-hyperlegible-next/600.css";
-@import "@fontsource/atkinson-hyperlegible-mono/400.css";
+@import "@fontsource-variable/hanken-grotesk/wght.css";
+@import "@fontsource-variable/bricolage-grotesque/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
 @import "./tokens.css";
 
 *,
@@ -15,9 +14,25 @@ html {
   text-size-adjust: 100%;
 }
 
+html {
+  color-scheme: light dark;
+  scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--frame);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--fs-body);
@@ -36,7 +51,14 @@ p {
 h1,
 h2,
 h3 {
+  font-family: var(--font-display);
   font-weight: var(--fw-strong);
+  letter-spacing: var(--tracking-large);
+  text-wrap: balance;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 code,
@@ -47,6 +69,7 @@ pre {
 
 a {
   color: var(--accent);
+  text-decoration-thickness: from-font;
   text-underline-offset: 0.2em;
 }
 
@@ -84,4 +107,55 @@ select {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Press feedback on anything clickable: a small, fast give. */
+button:not(:disabled),
+a[class] {
+  transition-property: background-color, color, border-color, transform, box-shadow;
+  transition-duration: var(--motion-ui);
+  transition-timing-function: var(--ease-out);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* The one authored entrance: blocks of a screen rise into place, a beat apart (tokens.css sets the
+   durations to 0 under reduced motion, so the content simply is there). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s3));
+  }
+}
+
+main > *:not([data-stagger]),
+[data-stagger] > * {
+  animation: rise var(--motion-reveal) var(--ease-out) both;
+}
+
+main > *:nth-child(2),
+[data-stagger] > *:nth-child(2) {
+  animation-delay: var(--stagger);
+}
+
+main > *:nth-child(3),
+[data-stagger] > *:nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+
+main > *:nth-child(4),
+[data-stagger] > *:nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+
+main > *:nth-child(5),
+[data-stagger] > *:nth-child(5) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+
+main > *:nth-child(n + 6),
+[data-stagger] > *:nth-child(n + 6) {
+  animation-delay: calc(var(--stagger) * 5);
 }

@@ -1,5 +1,5 @@
 import { MoreHorizontal, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Link,
   matchPath,
@@ -33,6 +33,10 @@ export function AppShell() {
   const open = useInsights(routeApp, env, "open");
   const attention = waiting(open.data?.items).length;
   const [moreOpen, setMoreOpen] = useState(false);
+  // One pill glides to whichever link is current (instead of each link painting its own background).
+  const railRef = useRef<HTMLElement>(null);
+  const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
+  const [glide, setGlide] = useState(false);
   // Quality compares prompt versions, not a time range; Setup and Advanced have no app topbar.
   const timeless = Boolean(matchPath("/apps/:app/quality", pathname));
   useGoShortcuts(app, (suffix) => navigate(`/apps/${encodeURIComponent(app ?? "")}${suffix}${keep()}`));
@@ -50,6 +54,18 @@ export function AppShell() {
     if (navigationType === "REPLACE" || hash) return;
     focusScreenTitle();
   }, [pathname, hash, navigationType]);
+
+  useLayoutEffect(() => {
+    const place = () => {
+      const current = railRef.current?.querySelector<HTMLElement>('a[aria-current="page"]');
+      setPill(current ? { top: current.offsetTop, height: current.offsetHeight } : null);
+    };
+    place();
+    void document.fonts?.ready.then(place);
+    // the first placement jumps; only later moves glide
+    const frame = requestAnimationFrame(() => setGlide(true));
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, attention]);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -95,8 +111,22 @@ export function AppShell() {
       <a className="skip-link" href="#main">
         {en.shell.skip}
       </a>
-      <nav className={styles.rail} aria-label={en.shell.nav}>
-        <p className={styles.brand}>{en.product}</p>
+      <nav className={styles.rail} aria-label={en.shell.nav} ref={railRef}>
+        {pill ? (
+          <span
+            className={`${styles.pill} ${glide ? styles.glide : ""}`}
+            style={{ transform: `translateY(${pill.top}px)`, height: pill.height }}
+            aria-hidden="true"
+          />
+        ) : null}
+        <p className={styles.brand}>
+          <svg className={styles.mark} viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="9" width="4" height="9" rx="1.5" fill="currentColor" opacity="0.45" />
+            <rect x="10" y="3" width="4" height="18" rx="1.5" fill="currentColor" />
+            <rect x="18" y="7" width="4" height="11" rx="1.5" fill="currentColor" opacity="0.7" />
+          </svg>
+          {en.product}
+        </p>
         {NAV.map((item) => link(item))}
         <div className={styles.railFoot}>
           {link(ADVANCED)}

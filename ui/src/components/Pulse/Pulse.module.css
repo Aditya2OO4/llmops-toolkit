@@ -3,16 +3,16 @@
   flex-direction: column;
   gap: var(--s2);
   margin: 0;
-  max-width: var(--content);
 }
 
 /* 60 equal columns; the bar inside each is narrower, so the gaps scale down to 320 px screens */
 .ticks {
+  position: relative;
   display: flex;
   align-items: flex-end;
-  height: var(--s8);
+  height: calc(var(--s8) * 2 + var(--s6));
   padding-bottom: var(--s3); /* room for the failing dots */
-  border-bottom: var(--hairline) solid var(--line);
+  border-bottom: var(--hairline) solid color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
 .column {
@@ -24,11 +24,47 @@
   height: 100%;
 }
 
+/* pointing at a minute lifts it and quietens the rest */
+.ticks[data-near] .column:not([data-active]) .tick {
+  opacity: 0.35;
+}
+
+.column[data-active] .tick {
+  width: 70%;
+}
+
 .tick {
-  width: 40%;
+  transition:
+    opacity var(--motion-ui) var(--ease-out),
+    width var(--motion-ui) var(--ease-out);
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + var(--s2));
+  z-index: 1;
+  padding: var(--s1) var(--s3);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tick {
+  width: 46%;
   min-width: var(--hairline);
-  border-radius: var(--r-tick);
+  border-radius: var(--r-pill);
   background: var(--ink);
+  /* the hour sweeps in from the oldest minute to the newest */
+  transform-origin: bottom;
+  animation: grow var(--motion-reveal) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger) / 6);
 }
 
 .column[data-health="slow"] .tick {
@@ -37,6 +73,7 @@
 
 .column[data-health="failing"] .tick {
   background: var(--bad);
+  box-shadow: 0 0 var(--s4) color-mix(in srgb, var(--bad) var(--glow-strength), transparent);
 }
 
 .dot {
@@ -48,15 +85,35 @@
   background: var(--bad);
 }
 
-/* the newest minute grows in once; tokens.css zeroes the duration under reduced motion */
+/* the newest minute is live: after the sweep it breathes, slowly; still under reduced motion */
 .newest {
-  transform-origin: bottom;
-  animation: grow var(--motion-tick) var(--ease);
+  animation:
+    grow var(--motion-reveal) var(--ease-out) both,
+    live 2400ms ease-in-out 1200ms infinite;
+  animation-delay: calc(var(--i, 0) * var(--stagger) / 6), 1200ms;
 }
 
 @keyframes grow {
   from {
     transform: scaleY(0);
+  }
+}
+
+@keyframes live {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newest {
+    animation: none;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .ticks {
+    height: calc(var(--s8) + var(--s6));
   }
 }
 
@@ -96,8 +153,7 @@
 }
 
 .skeleton {
-  height: calc(var(--s8) + var(--lh-small) + var(--s2));
-  max-width: var(--content);
+  height: calc(var(--s8) * 2 + var(--s6) + var(--lh-small) + var(--s2));
   border-radius: var(--r-control);
   background: var(--press);
 }

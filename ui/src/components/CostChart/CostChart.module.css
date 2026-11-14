@@ -40,11 +40,14 @@
 }
 
 .band {
-  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  fill: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
+/* the one hue goes on the data: bars in the accent, the pointed-at one at full strength */
 .bar {
-  fill: var(--muted);
+  rx: var(--r-tick);
+  fill: color-mix(in srgb, var(--accent) 58%, var(--sheet));
+  transition: fill var(--motion-ui) var(--ease-out);
 }
 
 .active {

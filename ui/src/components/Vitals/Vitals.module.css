@@ -1,8 +1,10 @@
+/* One raised container split by hairlines into four equal columns (DESIGN_SYSTEM Section 4). */
 .row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  max-width: var(--content);
-  border-top: var(--hairline) solid var(--line);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
 }
 
 .vital {
@@ -11,11 +13,10 @@
   align-items: flex-start;
   gap: var(--s1);
   min-width: 0;
-  padding: var(--s5) var(--s5) var(--s5) 0;
+  padding: var(--s5);
 }
 
 .vital + .vital {
-  padding-left: var(--s5);
   border-left: var(--hairline) solid var(--line);
 }
 
@@ -27,10 +28,12 @@
 }
 
 .value {
-  font-size: var(--fs-title);
-  line-height: var(--lh-title);
+  margin-top: var(--s1);
+  font-family: var(--font-display);
+  font-size: var(--fs-vital);
+  line-height: var(--lh-vital);
   font-weight: var(--fw-strong);
-  letter-spacing: var(--tracking-large);
+  letter-spacing: var(--tracking-display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -43,6 +46,7 @@
 .about {
   font-size: var(--fs-body);
   font-weight: var(--fw-regular);
+  line-height: 0; /* keeps the small prefix from stretching the value's line */
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -75,6 +79,19 @@
   display: block;
   border-radius: var(--r-control);
   background: var(--press);
+  animation: breathe 1600ms ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
 }
 
 .boneTitle {
@@ -84,7 +101,7 @@
 
 .boneValue {
   width: 70%;
-  height: var(--lh-title);
+  height: var(--lh-vital);
 }
 
 .boneLine {
@@ -98,7 +115,6 @@
   }
 
   .vital:nth-child(odd) {
-    padding-left: 0;
     border-left: 0;
   }
 
@@ -107,13 +123,12 @@
   }
 }
 
-@media (max-width: 639.98px) {
+@media (max-width: 899.98px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .vital + .vital {
-    padding-left: 0;
     border-left: 0;
     border-top: var(--hairline) solid var(--line);
   }

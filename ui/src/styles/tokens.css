@@ -2,8 +2,10 @@
 
 :root {
   /* color, light */
-  --bg: #f6f7f4;
-  --surface: #ffffff;
+  --frame: #eceee8; /* the tinted chrome around the sheet: rail and window edge */
+  --bg: #eceee8; /* page background = the frame */
+  --sheet: #fbfbf9; /* the sheet the screens sit on */
+  --surface: #ffffff; /* raised panels, controls, popovers on the sheet */
   --ink: #16181a;
   --muted: #5a6168;
   --line: #dce0da;
@@ -22,9 +24,24 @@
   --hover: color-mix(in srgb, var(--ink) 4%, transparent);
   --press: color-mix(in srgb, var(--ink) 8%, transparent);
 
+  /* hero fields: a flat status tint with a quiet edge of the same hue */
+  --field-good: color-mix(in srgb, var(--good) 9%, var(--sheet));
+  --field-warn: color-mix(in srgb, var(--warn) 10%, var(--sheet));
+  --field-bad: color-mix(in srgb, var(--bad) 9%, var(--sheet));
+  --field-neutral: color-mix(in srgb, var(--ink) 4%, var(--sheet));
+  --edge-good: color-mix(in srgb, var(--good) 24%, var(--sheet));
+  --edge-warn: color-mix(in srgb, var(--warn) 26%, var(--sheet));
+  --edge-bad: color-mix(in srgb, var(--bad) 26%, var(--sheet));
+  --edge-neutral: var(--line);
+
+  /* the hero's glow and wash are a dark-theme look: in light they are 0 and the field stays flat */
+  --glow-strength: 0%;
+  --wash-strength: 0%;
+
   /* type */
-  --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --font-text: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --fs-small: 0.8125rem; /* 13px */
   --lh-small: 1.125rem; /* 18px */
   --fs-body: 0.9375rem; /* 15px */
@@ -35,12 +52,15 @@
   --lh-section: 1.875rem; /* 30px */
   --fs-title: 1.75rem; /* 28px */
   --lh-title: 2.125rem; /* 34px */
-  --fs-verdict: 2.75rem; /* 44px */
-  --lh-verdict: 3rem; /* 48px */
+  --fs-verdict: 4.25rem; /* 68px */
+  --lh-verdict: 4.5rem; /* 72px */
+  --fs-vital: 2.75rem; /* 44px */
+  --lh-vital: 3rem; /* 48px */
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-strong: 600;
   --tracking-large: -0.01em;
+  --tracking-display: -0.035em;
   --prose: 68ch;
 
   /* space scale: 4 8 12 16 24 32 48 72 */
@@ -56,16 +76,20 @@
   /* shape */
   --r-control: 8px;
   --r-panel: 14px;
+  --r-sheet: 16px;
+  --r-hero: 20px;
+  --sheet-inset: 8px;
   --r-tick: 2px;
   --r-pill: 999px;
   --hairline: 1px;
   --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.12);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.06); /* a raised panel the pointer is on */
   --focus-width: 2px;
   --focus-offset: 2px;
 
   /* layout */
   --rail: 232px;
-  --content: 960px;
+  --content: 1120px;
   --gutter: 40px;
   --tabbar: 64px;
   --tap: 44px;
@@ -76,51 +100,93 @@
 
   /* motion */
   --motion-fast: 120ms;
+  --motion-ui: 180ms;
   --motion-tick: 200ms;
+  --motion-reveal: 560ms;
+  --motion-slide: 420ms;
+  --stagger: 60ms;
   --ease: ease-out;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* exponential ease-out: fast start, long settle */
+}
+
+/* Narrow windows keep the rail, so the display sizes step down before the phone layout takes over. */
+@media (max-width: 1099.98px) {
+  :root {
+    --fs-verdict: 3.25rem; /* 52px */
+    --lh-verdict: 3.5rem; /* 56px */
+    --fs-vital: 2.5rem; /* 40px */
+    --lh-vital: 2.75rem; /* 44px */
+  }
+}
+
+@media (max-width: 899.98px) {
+  :root {
+    --gutter: 24px;
+    --fs-verdict: 2.5rem; /* 40px */
+    --lh-verdict: 2.75rem; /* 44px */
+    --fs-vital: 2.25rem; /* 36px */
+    --lh-vital: 2.5rem; /* 40px */
+  }
 }
 
 @media (max-width: 639.98px) {
   :root {
     --gutter: 16px;
-    --fs-verdict: 1.75rem; /* 28px */
-    --lh-verdict: 2.125rem; /* 34px */
+    --fs-verdict: 2.5rem; /* 40px */
+    --lh-verdict: 2.75rem; /* 44px */
+    --fs-vital: 2.25rem; /* 36px */
+    --lh-vital: 2.5rem; /* 40px */
+    --sheet-inset: 0px;
+    --r-sheet: 0px;
+    --r-hero: 16px;
   }
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #101213;
-    --surface: #181b1c;
-    --ink: #ecefea;
+    --frame: #060808;
+    --bg: #060808;
+    --sheet: #0c0f10;
+    --surface: #131718;
+    --ink: #f2f5f0;
     --muted: #9aa29f;
-    --line: #2a2f30;
-    --accent: #4fc3ae;
+    --line: #232829;
+    --accent: #5fd6c0;
     --good: #52c48a;
     --warn: #e3b04b;
     --bad: #f0746b;
     --info: #7aa7e8;
-    --on-accent: #101213;
+    --on-accent: #060808;
+    --glow-strength: 55%;
+    --wash-strength: 22%;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #101213;
-  --surface: #181b1c;
-  --ink: #ecefea;
+  --frame: #060808;
+  --bg: #060808;
+  --sheet: #0c0f10;
+  --surface: #131718;
+  --ink: #f2f5f0;
   --muted: #9aa29f;
-  --line: #2a2f30;
-  --accent: #4fc3ae;
+  --line: #232829;
+  --accent: #5fd6c0;
   --good: #52c48a;
   --warn: #e3b04b;
   --bad: #f0746b;
   --info: #7aa7e8;
-  --on-accent: #101213;
+  --on-accent: #060808;
+  --glow-strength: 55%;
+  --wash-strength: 22%;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0ms;
+    --motion-ui: 0ms;
     --motion-tick: 0ms;
+    --motion-reveal: 0ms;
+    --motion-slide: 0ms;
+    --stagger: 0ms;
   }
 }

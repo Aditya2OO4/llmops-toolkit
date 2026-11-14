@@ -13,28 +13,28 @@
   display: inline-flex;
   padding: var(--s1);
   gap: var(--s1);
-  border: var(--hairline) solid var(--line);
-  border-radius: var(--r-control);
-  background: var(--surface);
+  border-radius: calc(var(--r-control) + var(--s1));
+  background: var(--press);
 }
 
 .segment {
   min-height: calc(var(--tap) - var(--s3));
   padding: 0 var(--s3);
-  border: 0;
-  border-radius: calc(var(--r-control) - var(--s1));
+  border: var(--hairline) solid transparent;
+  border-radius: var(--r-control);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
 
 .segment:hover {
-  background: var(--hover);
   color: var(--ink);
 }
 
 .segment[aria-pressed="true"] {
-  background: var(--press);
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
   color: var(--ink);
   font-weight: var(--fw-medium);
 }

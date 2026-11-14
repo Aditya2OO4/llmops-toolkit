@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Summary } from "../../api/models";
 import { en } from "../../copy/en";
+import { CountUp } from "../CountUp/CountUp";
 import { QUALITY_DOCS } from "../../lib/links";
 import { duration, money, percent, pointDiff } from "../../lib/format";
 import styles from "./Vitals.module.css";
@@ -108,7 +109,7 @@ function Vital({ v }: { v: VitalText }): ReactNode {
       <h2 className={styles.title}>{v.title}</h2>
       <p className={`${styles.value} ${v.wordy ? styles.wordy : ""}`}>
         {v.approx ? <span className={styles.about}>{o.about} </span> : null}
-        {v.value}
+        <CountUp text={v.value} />
       </p>
       <p className={styles.caption}>{v.caption}</p>
       {v.compare.map((line) => (

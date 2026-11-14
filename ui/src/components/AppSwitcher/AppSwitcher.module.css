@@ -6,6 +6,7 @@
 }
 
 .field {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--s1);
@@ -21,11 +22,32 @@
 .field select {
   min-height: var(--tap);
   max-width: 100%;
-  padding: 0 var(--s3);
+  padding: 0 var(--s6) 0 var(--s3);
   border: var(--hairline) solid var(--line);
   border-radius: var(--r-control);
   background: var(--surface);
   font-weight: var(--fw-medium);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--motion-ui) var(--ease-out);
+}
+
+.field select:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+}
+
+/* the drawn chevron that replaces the browser's arrow */
+.field:has(select)::after {
+  content: "";
+  position: absolute;
+  right: var(--s4);
+  bottom: calc(var(--tap) / 2 - var(--s2));
+  width: var(--s2);
+  height: var(--s2);
+  border-right: var(--focus-width) solid var(--muted);
+  border-bottom: var(--focus-width) solid var(--muted);
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 
 .value {

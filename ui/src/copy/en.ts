@@ -100,6 +100,12 @@ export const en = {
         (c.slow ? `, ${count(c.slow)} slow` : "") +
         `, ${count(c.failing)} failing, ${count(c.silent)} silent.`,
       legend: { normal: "Normal", slow: "Slow", failing: "Failing", silent: "Gap: no requests" },
+      // shown while the pointer is on one minute of the Pulse
+      tick: (when: string, requests: number, failed: number) =>
+        requests === 0
+          ? `${when}: no requests`
+          : `${when}: ${count(requests)} ${plural(requests, "request", "requests")}` +
+            (failed ? `, ${count(failed)} failed` : ""),
     },
     vitals: "Vital signs",
     about: "about",

@@ -2,47 +2,62 @@
   display: flex;
 }
 
+/* a quiet track with a raised thumb on the chosen option */
 .segmented {
   display: inline-flex;
   padding: var(--s1);
   gap: var(--s1);
-  border: var(--hairline) solid var(--line);
-  border-radius: var(--r-control);
-  background: var(--surface);
+  border-radius: calc(var(--r-control) + var(--s1));
+  background: var(--press);
 }
 
 .segment {
   min-height: calc(var(--tap) - var(--s3));
-  padding: 0 var(--s3);
-  border: 0;
-  border-radius: calc(var(--r-control) - var(--s1));
+  padding: 0 var(--s4);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--r-control);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  transition: background-color var(--motion-fast) var(--ease);
 }
 
 .segment:hover {
-  background: var(--hover);
   color: var(--ink);
 }
 
 .segment[aria-pressed="true"] {
-  background: var(--press);
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
   color: var(--ink);
   font-weight: var(--fw-medium);
 }
 
 .compact {
+  position: relative;
   display: none;
+}
+
+.compact::after {
+  content: "";
+  position: absolute;
+  right: var(--s4);
+  bottom: calc(var(--tap) / 2 - var(--s2));
+  width: var(--s2);
+  height: var(--s2);
+  border-right: var(--focus-width) solid var(--muted);
+  border-bottom: var(--focus-width) solid var(--muted);
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 
 .compact select {
   min-height: var(--tap);
-  padding: 0 var(--s3);
+  padding: 0 var(--s6) 0 var(--s3);
   border: var(--hairline) solid var(--line);
   border-radius: var(--r-control);
   background: var(--surface);
+  appearance: none;
 }
 
 @media (max-width: 639.98px) {

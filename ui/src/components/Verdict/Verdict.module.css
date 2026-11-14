@@ -2,18 +2,22 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--s3);
-  max-width: var(--prose);
+  gap: var(--s4);
 }
 
 .headline {
+  max-width: 14em;
+  overflow-wrap: anywhere; /* a very long app name breaks instead of pushing the page sideways */
+  font-family: var(--font-display);
   font-size: var(--fs-verdict);
   line-height: var(--lh-verdict);
   font-weight: var(--fw-strong);
-  letter-spacing: var(--tracking-large);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
 }
 
 .detail {
+  max-width: var(--prose);
   font-size: var(--fs-lead);
   line-height: var(--lh-lead);
   color: var(--muted);
@@ -32,10 +36,27 @@
   text-decoration: none;
 }
 
+.action:hover {
+  box-shadow: var(--shadow-lift);
+}
+
 .bone {
   display: block;
   border-radius: var(--r-control);
   background: var(--press);
+  animation: breathe 1600ms ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
 }
 
 .boneBadge {
