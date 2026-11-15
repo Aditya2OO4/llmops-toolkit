@@ -20,6 +20,9 @@ export default defineConfig({
     trace: "retain-on-failure",
     timezoneId: "UTC",
     locale: "en-US",
+    // Same as the mocked specs: screens rise in with a fade (global.css), and axe reads the colour of
+    // text that is half faded in. Reduced motion puts every block in place at once.
+    reducedMotion: "reduce",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
