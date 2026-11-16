@@ -28,7 +28,6 @@ from llmops_server.ui_view import epoch
 
 log = logging.getLogger("llmops_server")
 DAY = 86_400.0
-RETRY_AFTER_S = 300.0
 
 
 def in_quiet_hours(s: Settings, now: float) -> bool:

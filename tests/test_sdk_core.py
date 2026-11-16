@@ -145,12 +145,10 @@ async def test_trace_propagates_across_asyncio_tasks():
 
 def test_header_roundtrip():
     with lo.span("r") as r:
-        header = context.format_header()
-    assert header == f"{r.trace_id}-{r.span_id}"
+        header = f"{r.trace_id}-{r.span_id}"
     assert context.parse_header(header) == (r.trace_id, r.span_id)
     assert context.parse_header("garbage") is None
     assert context.parse_header(None) is None
-    assert context.format_header() is None
 
 
 # ---- (d) shutdown flushes ---------------------------------------------------

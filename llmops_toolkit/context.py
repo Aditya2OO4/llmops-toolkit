@@ -37,11 +37,6 @@ def detach(tokens: Tokens) -> None:
     _span_id.reset(tokens[1])
 
 
-def format_header() -> str | None:
-    trace_id, span_id = current()
-    return f"{trace_id}-{span_id}" if trace_id and span_id else None
-
-
 def parse_header(value: str | None) -> tuple[str, str] | None:
     m = _HEADER_RE.match(value.strip().lower()) if value else None
     return (m.group(1), m.group(2)) if m else None
