@@ -80,7 +80,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   entry). `.github/workflows/release.yml` builds UI + wheel on a `v*` tag and attaches it to a GitHub Release; README/quickstart install from that wheel
   URL (`pip install git+https` would ship NO UI: `llmops_server/static` is gitignored). New `docs/why-not-langfuse-phoenix.md` + README section. Verified
   locally: wheel built from a clean clone, `scripts/ci_wheel_check.py` 15/15 OK, `twine check` OK. NOT done (owner): make the repo public (`gh` not logged in),
-  push tag `v0.2.0a1` AFTER merging, README GIF (LICENSE done: MIT, holder "Aditya", F-009 closed), real-app screenshot (item 4 skipped by owner), localhost default check (item 6 skipped).
+  push tag `v0.2.0a1` AFTER merging, README GIF done 2026-11-24 (docs/img/demo.gif, recorded from the Pages demo) (LICENSE done: MIT, holder "Aditya", F-009 closed), real-app screenshot (item 4 skipped by owner), localhost default check (item 6 skipped).
 - **UI VISUAL POLISH 2026-11-14 (branch `ui-polish`, pushed, CI not yet run):** new shell, fonts, hero, motion, dark glow; details in DECISIONS 2026-11-14 and docs/DESIGN_SYSTEM.md. Ask the owner to report `ci` and `ui` (ui: unit, mock e2e, shots, ui-live) and to look at the Pages-style screenshots; fix what CI finds. The local dev server (`npm run dev:mock -- --port 5174`) stops with the session. Open question: merge to main (redeploys the Pages demo) only after the owner approves the look.
 - **CHECKPOINT 2026-11-12 (end of session) - START HERE NEXT SESSION:**
   - **Git:** `main` = `origin/main` = `app-map` = 52a3e01 (A6) at the time of writing; the checkpoint commit may sit on top, local only

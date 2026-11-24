@@ -21,7 +21,7 @@ quality drop, a silent app or a fresh install).
 > **Alpha (0.2.0a1).** It works end to end, but expect rough edges and changes between versions.
 > The server has no login yet: keep it on 127.0.0.1 (the default).
 
-<!-- TODO(owner): add the README GIF here (Phase 15). -->
+![A tour of the demo: Needs attention, Requests, App map, AI usage, Quality](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/demo.gif)
 
 ```bash
 pip install "llmops-toolkit[cli,server] @ https://github.com/Aditya2OO4/llmops-toolkit/releases/download/v0.2.0a1/llmops_toolkit-0.2.0a1-py3-none-any.whl"
