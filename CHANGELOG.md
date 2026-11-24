@@ -3,7 +3,9 @@
 All notable changes to this project are listed here. Versions follow [PEP 440](https://peps.python.org/pep-0440/);
 until 1.0 any release may change behavior.
 
-## 0.2.0 (unreleased, branch `app-map`)
+## 0.2.0a1 (unreleased)
+
+First public alpha. It includes the App map; there was never a 0.1.0 upload.
 
 ### Added
 - **App map** (`/apps/<app>/map`, `g m`): how your app works. The steps your app actually took (endpoints, background jobs, AI calls,
@@ -13,11 +15,7 @@ until 1.0 any release may change behavior.
   and `step.label` for a plain name you choose. `LLMOPS_CODE_LOCATION=off` turns the three code keys off.
 - Event contract v1.2 (reserved span attributes) and `GET /api/v1/apps/{app}/map`; migration 0008.
 
-## 0.1.0a1 (unreleased)
-
-First public alpha.
-
-### Added
+### Added (everything else in this alpha)
 - Python SDK: `init`, `instrument_fastapi`, `instrument_celery`, `track_llm`, `span`. It never raises
   into or blocks your app (bounded queue, background thread, drops on overflow).
 - Ingest server with the product UI: Overview, Needs attention, Requests and the request story,

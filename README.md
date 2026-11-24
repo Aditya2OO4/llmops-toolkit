@@ -18,15 +18,18 @@ quality drop, a silent app or a fresh install).
 
 ## Quick start
 
-> **Alpha (0.1.0a1).** It works end to end, but expect rough edges and changes between versions.
+> **Alpha (0.2.0a1).** It works end to end, but expect rough edges and changes between versions.
 > The server has no login yet: keep it on 127.0.0.1 (the default).
 
 <!-- TODO(owner): add the README GIF here (Phase 15). -->
 
 ```bash
-pip install "llmops-toolkit[cli,server]"
+pip install "llmops-toolkit[cli,server] @ https://github.com/Aditya2OO4/llmops-toolkit/releases/download/v0.2.0a1/llmops_toolkit-0.2.0a1-py3-none-any.whl"
 llmops server             # the server and the screens at http://127.0.0.1:8765/ (no Docker needed)
 ```
+
+(Not on PyPI yet: the wheel on the GitHub Release already contains the screens. Do not use
+`pip install git+https://...`: that build has no UI.)
 
 On first run `llmops server` writes a random API key to `.env` in the current folder and keeps its
 data in a SQLite file there (`llmops-dev.db`). Open http://127.0.0.1:8765/: the Setup screen shows
@@ -54,6 +57,17 @@ LLMOPS_DB_URL=postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops llmops
 Docker Compose, and `llmops demo` fills the screens with a sample app. Both need the checkout
 (`git clone`), because they use its `docker/` and `examples/` folders.
 More in [docs/quickstart.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/quickstart.md).
+
+## Why not Langfuse or Phoenix?
+
+They are more mature and do more; use them if you need prompt management, datasets, other languages or a hosted
+option. This is a learning-driven, lighter, self-hosted tool: plain-word answers first, one process and a SQLite
+file to start, an App map, and an eval gate that fails CI with an exit code. It is not a replacement.
+Details and trade-offs: [docs/why-not-langfuse-phoenix.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/why-not-langfuse-phoenix.md).
+
+## Roadmap
+
+Not built yet: a login for the screens, PyPI upload, more integrations. Ideas live in `DECISIONS.md`.
 
 ## Optional: Grafana for power users
 
