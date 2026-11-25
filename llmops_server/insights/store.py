@@ -27,7 +27,8 @@ C = insights.c
 
 
 def fingerprint(rule_id: str, app: str, env: str, subject: str) -> str:
-    return hashlib.sha1(f"{rule_id}\x1f{app}\x1f{env}\x1f{subject}".encode()).hexdigest()
+    key = f"{rule_id}\x1f{app}\x1f{env}\x1f{subject}".encode()
+    return hashlib.sha1(key, usedforsecurity=False).hexdigest()  # an id, not a secret
 
 
 def _content(f: Finding) -> dict[str, Any]:

@@ -28,8 +28,8 @@ pip install "llmops-toolkit[cli,server] @ https://github.com/Aditya2OO4/llmops-t
 llmops server             # the server and the screens at http://127.0.0.1:8765/ (no Docker needed)
 ```
 
-(Not on PyPI yet: the wheel on the GitHub Release already contains the screens. Do not use
-`pip install git+https://...`: that build has no UI.)
+(Not on PyPI yet. The wheel on the GitHub Release contains the screens. `pip install git+https://...`
+works too: the built screens are committed in `llmops_server/static`, and CI fails if they are out of date.)
 
 On first run `llmops server` writes a random API key to `.env` in the current folder and keeps its
 data in a SQLite file there (`llmops-dev.db`). Open http://127.0.0.1:8765/: the Setup screen shows

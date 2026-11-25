@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+# Least privilege: no job here writes to the repo (release.yml and the pages job ask for more themselves).
+permissions:
+  contents: read
+
 jobs:
   detect:
     # hashFiles() is not allowed in job-level `if`, so detect files in a step.

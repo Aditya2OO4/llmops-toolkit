@@ -8,6 +8,10 @@ on:
   push:
   pull_request:
 
+# Least privilege: the `pages` job below asks for its own extra permissions.
+permissions:
+  contents: read
+
 jobs:
   detect:
     runs-on: ubuntu-latest
@@ -41,6 +45,12 @@ jobs:
       - name: API types are up to date
         run: npm run gen:api && git diff --exit-code -- src/api/types.ts
       - run: npm run build
+      - name: Committed UI build (llmops_server/static) matches the source
+        run: |
+          diff -r dist ../llmops_server/static || {
+            echo "::error::llmops_server/static is stale. Run: cd ui && npm run build && cd .. && rm -rf llmops_server/static && cp -r ui/dist llmops_server/static"
+            exit 1
+          }
       - run: npm run size
 
   ui-e2e:

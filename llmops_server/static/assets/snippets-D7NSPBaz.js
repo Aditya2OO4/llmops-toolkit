@@ -1,0 +1,13 @@
+import{t as d,r,j as s,h as c}from"./index-zP0Ymve2.js";/**
+ * @license lucide-react v0.577.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const u=[["path",{d:"M20 6 9 17l-5-5",key:"1gmf2c"}]],y=d("check",u);/**
+ * @license lucide-react v0.577.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const h=[["rect",{width:"14",height:"14",x:"8",y:"8",rx:"2",ry:"2",key:"17jyea"}],["path",{d:"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",key:"zix9uf"}]],f=d("copy",h),_="_snippet_1k7sb_1",m="_code_1k7sb_13",x="_button_1k7sb_23",b="_icon_1k7sb_45",k="_failed_1k7sb_50",a={snippet:_,code:m,button:x,icon:b,failed:k};function w({code:e,label:o}){const[t,i]=r.useState("idle");r.useEffect(()=>i("idle"),[e]),r.useEffect(()=>{if(t!=="copied")return;const p=window.setTimeout(()=>i("idle"),2e3);return()=>window.clearTimeout(p)},[t]);async function n(){try{await navigator.clipboard.writeText(e),i("copied")}catch{i("failed")}}return s.jsxs("div",{className:a.snippet,children:[s.jsx("pre",{className:a.code,tabIndex:0,"aria-label":o,children:s.jsx("code",{children:e})}),s.jsxs("button",{type:"button",className:a.button,onClick:()=>void n(),"aria-label":c.setup.copyLabel(o),children:[t==="copied"?s.jsx(y,{"aria-hidden":"true",className:a.icon,strokeWidth:1.75}):s.jsx(f,{"aria-hidden":"true",className:a.icon,strokeWidth:1.75}),s.jsx("span",{"aria-hidden":"true",children:t==="copied"?c.setup.copied:c.setup.copy})]}),s.jsx("p",{className:"visually-hidden",role:"status",children:t==="copied"?c.setup.copied:""}),t==="failed"?s.jsx("p",{className:a.failed,role:"alert",children:c.setup.copyFailed}):null]})}function N(e,o,t="my-app"){return`<script src="${e}/guard.js" data-service="${t}" data-env="production" data-key="${o}" defer><\/script>`}const S=['with lo.span("find_documents"):  # wrap the work you want to see',"    ..."].join(`
+`),$=["fastapi","celery","python"],g="pip install llmops-toolkit",v="llmops doctor",l=e=>JSON.stringify(e);function C(e,o,t){const i=['service="my-app"',`url=${l(o)}`];t&&i.push(`api_key=${l(t)}`);const n=["import llmops_toolkit as lo","","lo.init(",...i.map(p=>`    ${p},`),")"];return e==="fastapi"&&n.push("lo.instrument_fastapi(app)  # after app = FastAPI()"),e==="celery"&&n.push("lo.instrument_celery(celery_app)  # after celery_app = Celery(...)"),e==="python"&&n.push("",'with lo.span("my-step"):  # wrap work you want to see',"    ..."),n.join(`
+`)}export{w as C,v as D,$ as F,g as I,S,N as b,C as s};

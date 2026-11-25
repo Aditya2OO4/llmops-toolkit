@@ -33,7 +33,7 @@ class Step:
 
 def step_id(kind: str, key: str) -> str:
     """`st_` + the first 12 hex characters of sha1(kind + newline + key)."""
-    return "st_" + hashlib.sha1(f"{kind}\n{key}".encode()).hexdigest()[:12]
+    return "st_" + hashlib.sha1(f"{kind}\n{key}".encode(), usedforsecurity=False).hexdigest()[:12]
 
 
 def collapse_digits(name: str) -> str:

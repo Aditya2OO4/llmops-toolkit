@@ -97,9 +97,17 @@ def test_errors_are_plain_sentences(api):
     assert ErrorResponse.model_validate(missing.json()).error.code == "not_found"
 
 
-def test_no_ui_build_keeps_old_behaviour(client):
-    assert client.get("/").status_code == 404  # same as before U0 when the UI is not built
-    assert client.get("/healthz").json() == {"status": "ok"}
+def test_no_ui_build_keeps_old_behaviour(tmp_path):
+    settings = ServerSettings(
+        db_url=f"sqlite:///{tmp_path / 'none.db'}",
+        api_key=API_KEY,
+        retention_interval_s=0,
+        ui_dir=str(tmp_path / "no-build"),
+    )
+    app = create_app(settings, loki_transport=httpx.MockTransport(lambda r: httpx.Response(204)))
+    with TestClient(app, client=("127.0.0.1", 50000)) as c:
+        assert c.get("/").status_code == 404  # same as before U0 when the UI is not built
+        assert c.get("/healthz").json() == {"status": "ok"}
 
 
 @pytest.fixture

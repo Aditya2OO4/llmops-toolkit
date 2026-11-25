@@ -7,6 +7,7 @@ as it did. Without a UI build (`index.html` missing) `/` stays a 404, as before.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -19,6 +20,8 @@ from fastapi.responses import FileResponse, Response
 from starlette.exceptions import HTTPException
 
 from llmops_server.api_ui.router import api_error
+
+log = logging.getLogger("llmops_server")
 
 EXCLUDED = (
     "/v1",
@@ -70,6 +73,12 @@ def ui_response(ui_dir: Path, request: Request) -> Response | None:
 
 def install(app: FastAPI, ui_dir: Path) -> None:
     ui_dir = ui_dir.resolve()
+    if not (ui_dir / "index.html").is_file():
+        log.warning(
+            "Product UI not found (%s has no index.html): / will answer 404. Install the release "
+            "wheel from the README, or set LLMOPS_UI_DIR to a built UI (cd ui && npm run build).",
+            ui_dir,
+        )
 
     async def on_http_error(request: Request, exc: HTTPException) -> Response:
         handled = api_error(request, exc)

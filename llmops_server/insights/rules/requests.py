@@ -104,7 +104,7 @@ def new_error(ctx: Ctx) -> list[Finding]:
         out.append(
             Finding(
                 rule_id="ERR-002",
-                subject=hashlib.sha1(key.encode()).hexdigest()[:16],
+                subject=hashlib.sha1(key.encode(), usedforsecurity=False).hexdigest()[:16],
                 severity="look",
                 title=t.new_error(msg, count),
                 why_it_matters="Something started failing that has not failed before.",

@@ -42,6 +42,9 @@ First public alpha. It includes the App map; there was never a 0.1.0 upload.
 - Server: advisory locks around migrations and background jobs; run one server process per database.
 - Retention deletes in chunks and also removes future-dated rows; a slow log store no longer makes ingest answer 429;
   webhooks connect to the address that passed the private-address check; `guard.js` can hide private page names (`data-pages`, `data-page`).
+- The built screens are committed in `llmops_server/static`, so `pip install git+https://...` has the UI too (CI fails if the
+  copy is stale). A server started without a UI build now logs a warning instead of silently answering 404 on `/`.
+- The server warns at start-up when `LLMOPS_API_KEY` is short or copied from an example file.
 
 ### Known issues
 - The UI and its read API have no login. Keep the server on 127.0.0.1 (the default).

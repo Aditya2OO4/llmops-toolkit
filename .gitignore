@@ -22,5 +22,4 @@ ui/dist-live/
 ui/shots/
 ui/playwright-report/
 ui/test-results/
-llmops_server/static/
 !ui/.env.mock

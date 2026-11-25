@@ -22,6 +22,7 @@ from llmops_server.api_ui.guard import router as guard_router
 from llmops_server.api_ui.map import router as map_router
 from llmops_server.api_ui.router import router as api_ui_router
 from llmops_server.appmap.rebuild import rebuild_if_empty as map_if_empty
+from llmops_server.auth import weak_key
 from llmops_server.backfill import backfill_if_empty
 from llmops_server.config import ServerSettings
 from llmops_server.db import DbWriter, make_engine, migrate
@@ -47,6 +48,12 @@ def create_app(
         cfg = app.state.settings
         if not cfg.api_key:
             log.warning("LLMOPS_API_KEY is not set: every ingest request will get 401")
+        elif weak_key(cfg.api_key):
+            log.warning(
+                "LLMOPS_API_KEY is short or looks like a placeholder: anyone who can reach "
+                "/v1/ingest could guess it. `llmops up` makes a random one; or use "
+                'python -c "import secrets; print(secrets.token_urlsafe(24))".'
+            )
         if cfg.allow_remote_ui:
             log.warning(
                 "LLMOPS_ALLOW_REMOTE_UI=true: the screens and the UI API answer any address that "

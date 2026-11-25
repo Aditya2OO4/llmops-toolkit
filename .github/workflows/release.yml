@@ -3,7 +3,8 @@ name: release
 # Push a tag like v0.2.0a1 (it must match the version in pyproject.toml). The job builds the UI into the
 # package, builds the wheel and sdist, runs the clean-venv quick start against the wheel, and attaches
 # both files to a GitHub Release. The README install line points at that wheel, so nobody needs a PyPI
-# account. A plain `pip install git+https://...` would ship no UI (llmops_server/static is built, not committed).
+# account. The built UI is also committed in llmops_server/static (ui.yml checks it is current), so a plain
+# `pip install git+https://...` has the screens too; this job rebuilds it anyway so a wheel is never stale.
 on:
   push:
     tags: ["v*"]
