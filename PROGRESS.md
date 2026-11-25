@@ -76,6 +76,7 @@ After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
+- **2026-11-25 (pushed, CI green on 4644288: `ci` #82, `ui` #52):** built UI is committed in `llmops_server/static` with `BUILD_SOURCE_MANIFEST` (per-file hashes of `ui/` source; `python scripts/ui_static.py build` refreshes it, CI and a unit test check it; builds are NOT byte-identical across machines, so never diff built files). Server warns when the UI build is missing and when `LLMOPS_API_KEY` is weak (that text must not contain `/v1/ingest`: `scripts/ci_prod_check.py` greps logs for it). react-router-dom is 7.18.7. Security audit + live attack run: `docs/ui-review/security-audit-2026-11-25.md`. All branches are merged into main. Owner still decides: F-029 (public author email), going public, tag `v0.2.0a1`, real-URL install test.
 - **LAUNCH PREP 2026-11-24 (uncommitted, ask before pushing):** version is now `0.2.0a1` (option (a) of the version decision; CHANGELOG merged into one
   entry). `.github/workflows/release.yml` builds UI + wheel on a `v*` tag and attaches it to a GitHub Release; README/quickstart install from that wheel
   URL (`pip install git+https` would ship NO UI: `llmops_server/static` is gitignored). New `docs/why-not-langfuse-phoenix.md` + README section. Verified
