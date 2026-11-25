@@ -1,12 +1,14 @@
 """Keep the committed UI build (llmops_server/static) in step with the UI source (ui/).
 
-    python scripts/ui_static.py build   # npm run build, copy ui/dist to static, write the stamp
+    python scripts/ui_static.py build   # npm run build, copy ui/dist to static, write the manifest
     python scripts/ui_static.py check   # exit 1 when ui/ changed since the last build
 
 A build is not byte-identical across machines (Node version, operating system), so the
-check does not compare built files. It compares a hash of the UI *source* (line endings
-normalised) with the one written at build time. Standard library only: CI runs it before
-any Python packages are installed.
+check does not compare built files. It compares the UI *source*: the build writes a manifest
+(one line per source file: hash of its content with line endings normalised, then its path)
+and `check` recomputes it and names the files that differ. Files are matched by path, so the
+operating system's sort order or path style cannot matter. Standard library only: CI runs it
+before any Python packages are installed.
 """
 
 from __future__ import annotations
@@ -20,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 UI = ROOT / "ui"
 STATIC = ROOT / "llmops_server" / "static"
-STAMP = STATIC / "BUILD_SOURCE_SHA256"
+MANIFEST = STATIC / "BUILD_SOURCE_MANIFEST"
 # What the build reads. Tests, e2e specs, screenshots and node_modules do not change it.
 TOP_FILES = ("index.html", "package.json", "package-lock.json", "vite.config.ts", "tsconfig.json")
 TREES = ("src", "public")
@@ -35,16 +37,26 @@ def source_files() -> list[Path]:
     for tree in TREES:
         base = UI / tree
         if base.is_dir():
-            files += [p for p in sorted(base.rglob("*")) if p.is_file() and not _is_test(p)]
+            files += [p for p in base.rglob("*") if p.is_file() and not _is_test(p)]
     return files
 
 
-def source_hash() -> str:
-    digest = hashlib.sha256()
+def manifest() -> dict[str, str]:
+    """{path relative to ui/ with forward slashes: sha256 of the content, CRLF read as LF}."""
+    out: dict[str, str] = {}
     for path in source_files():
-        digest.update(path.relative_to(UI).as_posix().encode() + b"\0")
-        digest.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
-    return digest.hexdigest()
+        content = path.read_bytes().replace(b"\r\n", b"\n")
+        out[path.relative_to(UI).as_posix()] = hashlib.sha256(content).hexdigest()
+    return out
+
+
+def render(entries: dict[str, str]) -> str:
+    return "".join(f"{digest}  {name}\n" for name, digest in sorted(entries.items()))
+
+
+def parse(text: str) -> dict[str, str]:
+    pairs = (line.split("  ", 1) for line in text.splitlines() if line.strip())
+    return {name.strip(): digest for digest, name in pairs}
 
 
 def build() -> int:
@@ -56,25 +68,32 @@ def build() -> int:
         return 1
     shutil.rmtree(STATIC, ignore_errors=True)
     shutil.copytree(UI / "dist", STATIC)
-    stamp = source_hash()
-    STAMP.write_text(stamp + "\n", encoding="utf-8", newline="\n")
-    print(f"llmops_server/static rebuilt from ui/ ({stamp[:12]})")
+    entries = manifest()
+    MANIFEST.write_text(render(entries), encoding="utf-8", newline="\n")
+    print(f"llmops_server/static rebuilt from {len(entries)} files in ui/")
     return 0
 
 
 def check() -> int:
-    if not (STATIC / "index.html").is_file() or not STAMP.is_file():
-        print("llmops_server/static has no build or stamp. Run: python scripts/ui_static.py build")
+    if not (STATIC / "index.html").is_file() or not MANIFEST.is_file():
+        print(
+            "llmops_server/static has no build or manifest. Run: python scripts/ui_static.py build"
+        )
         return 1
-    committed = STAMP.read_text(encoding="utf-8").strip()
-    current = source_hash()
-    if committed != current:
-        print("::error::llmops_server/static is stale: ui/ changed since the last build")
-        print(f"stamp {committed[:12]} but the source hashes to {current[:12]}")
-        print("Run: python scripts/ui_static.py build   (then commit llmops_server/static)")
-        return 1
-    print(f"llmops_server/static matches ui/ ({current[:12]})")
-    return 0
+    built = parse(MANIFEST.read_text(encoding="utf-8"))
+    now = manifest()
+    changed = sorted(n for n in built.keys() & now.keys() if built[n] != now[n])
+    added = sorted(now.keys() - built.keys())
+    removed = sorted(built.keys() - now.keys())
+    if not (changed or added or removed):
+        print(f"llmops_server/static matches ui/ ({len(now)} source files)")
+        return 0
+    print("::error::llmops_server/static is stale: ui/ changed since the last build")
+    for label, names in (("changed", changed), ("added", added), ("removed", removed)):
+        for name in names[:20]:
+            print(f"  {label}: ui/{name}")
+    print("Run: python scripts/ui_static.py build   (then commit llmops_server/static)")
+    return 1
 
 
 if __name__ == "__main__":
