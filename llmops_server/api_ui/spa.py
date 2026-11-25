@@ -50,9 +50,12 @@ def _file(ui_dir: Path, path: str) -> Path | None:
     rel = path.lstrip("/")
     if not rel:
         return None
-    candidate = (ui_dir / rel).resolve()
-    if ui_dir in candidate.parents and candidate.is_file():
-        return candidate
+    try:
+        candidate = (ui_dir / rel).resolve()
+        if ui_dir in candidate.parents and candidate.is_file():
+            return candidate
+    except (ValueError, OSError):  # a NUL byte or a character the file system refuses
+        return None
     return None
 
 

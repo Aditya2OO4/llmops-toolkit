@@ -51,7 +51,7 @@ def create_app(
         elif weak_key(cfg.api_key):
             log.warning(
                 "LLMOPS_API_KEY is short or looks like a placeholder: anyone who can reach "
-                "/v1/ingest could guess it. `llmops up` makes a random one; or use "
+                "the ingest address could guess it. `llmops up` makes a random one; or use "
                 'python -c "import secrets; print(secrets.token_urlsafe(24))".'
             )
         if cfg.allow_remote_ui:

@@ -45,12 +45,9 @@ jobs:
       - name: API types are up to date
         run: npm run gen:api && git diff --exit-code -- src/api/types.ts
       - run: npm run build
-      - name: Committed UI build (llmops_server/static) matches the source
-        run: |
-          diff -r dist ../llmops_server/static || {
-            echo "::error::llmops_server/static is stale. Run: cd ui && npm run build && cd .. && rm -rf llmops_server/static && cp -r ui/dist llmops_server/static"
-            exit 1
-          }
+      - name: Committed UI build (llmops_server/static) was built from this source
+        # Not a file-by-file diff: a build differs between machines. The stamp is a hash of ui/ source.
+        run: python3 ../scripts/ui_static.py check
       - run: npm run size
 
   ui-e2e:

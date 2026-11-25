@@ -24,6 +24,13 @@ def test_present_ui_build_logs_nothing(tmp_path, caplog):
     assert "Product UI not found" not in caplog.text
 
 
+def test_odd_bytes_in_a_path_never_crash_the_file_lookup(tmp_path):
+    (tmp_path / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    root = tmp_path.resolve()
+    for path in ("/%00../main.py", "/index.html\x00.py", "/a\x00b", "/a?b*c", "/<>|"):
+        assert spa._file(root, path) is None
+
+
 def test_committed_ui_build_ships_with_the_package():
     index = spa.DEFAULT_DIR / "index.html"
     assert index.is_file(), "llmops_server/static must be committed (see .github/workflows/ui.yml)"

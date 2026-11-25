@@ -38,6 +38,8 @@ def test_server_warns_about_a_weak_key(tmp_path, caplog):
     with caplog.at_level(logging.WARNING, logger="llmops_server"):
         _start(tmp_path, "dev-key-change-me")
     assert "short or looks like a placeholder" in caplog.text
+    # scripts/ci_prod_check.py fails on any log line that mentions the ingest path
+    assert "/v1/ingest" not in caplog.text
 
 
 def test_server_is_quiet_about_a_strong_key(tmp_path, caplog):

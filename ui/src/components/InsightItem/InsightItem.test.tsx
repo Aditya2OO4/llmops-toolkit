@@ -15,7 +15,7 @@ function fixture(scenario: "degraded" | "cost-spike", pick: (lists: { open: Insi
 
 function show(insight: Insight, onSnooze?: (id: string) => void, snoozing = false) {
   render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <InsightItem insight={insight} app="job-hunter" keep="?range=1h" now={NOW} onSnooze={onSnooze} snoozing={snoozing} />
     </MemoryRouter>,
   );

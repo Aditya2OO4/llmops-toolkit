@@ -106,7 +106,9 @@ def send_email(to: list[str], subject: str, text: str, cfg: ServerSettings) -> s
     if not email_available(cfg):
         return "Email is not set up on this server (LLMOPS_SMTP_HOST and LLMOPS_SMTP_FROM)."
     msg = EmailMessage()
-    msg["From"], msg["To"], msg["Subject"] = cfg.smtp_from, ", ".join(to), subject
+    # Names that come from ingested data may hold a line break; Python refuses such a header.
+    one_line = " ".join(subject.split())
+    msg["From"], msg["To"], msg["Subject"] = cfg.smtp_from, ", ".join(to), one_line
     msg.set_content(text)
     try:
         with smtplib.SMTP(cfg.smtp_host, cfg.smtp_port, timeout=10) as smtp:

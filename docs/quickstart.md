@@ -22,7 +22,12 @@ LLMOPS_DB_URL=postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops llmops
 the screens, `/api/v1`, `/docs` and `/metrics` answer only callers on this machine (others get 403), and the
 full API key is shown on Setup only there. `--host 0.0.0.0` is refused unless `LLMOPS_ALLOW_REMOTE_UI=true`
 (the server then logs a warning): only do that with your own access control in front. Ingest (`/v1/*`),
-`/healthz` and `/guard.js` always answer other machines. The Docker stacks set it (their port is published
+`/healthz` and `/guard.js` always answer other machines. **Reverse proxy on the same machine:** the "this machine"
+check looks at the address the connection comes from. A proxy (nginx, Caddy, a tunnel) running next to the server
+connects from 127.0.0.1, so unless it sends `X-Forwarded-For` (and uvicorn runs with `--proxy-headers`) every
+visitor looks local and can open the screens and see the API key. Forward only `/v1/ingest`, `/v1/services`,
+`/healthz` and `/guard.js`, as `docker/caddy/Caddyfile` does, and answer 404 to everything else.
+The Docker stacks set it (their port is published
 on 127.0.0.1 only, or behind Caddy), so Setup there shows only the key hint: copy the key from `.env`. Without `[cli]` the `llmops` command prints the install line instead of a traceback.
 `llmops up`, `llmops demo` and `llmops backfill` need the repository checkout (they say so otherwise).
 The screens also guard against other websites: a page whose own name points at 127.0.0.1 cannot read the API
