@@ -69,8 +69,8 @@ Then verify (needs the upload): in a clean venv `pip install --index-url https:/
 Owner decisions still open: F-023 default (accepting an incoming trace header stays on), F-025 (Host check: users with their own DNS name must set `LLMOPS_ALLOWED_HOSTS`),
 F-014 salt warning (unconditional), F-029 (tracked internal files stay public or not), G3 (mark done), Phase 15 row.
 B5 (2026-11-12, owner asked for the rest): F-018, F-019, F-024, F-027 fixed and F-029 checked (DECISIONS.md, B5 lines); pushed (c159159); owner reported `ci` + `ui` green 2026-11-12. 637 Python tests pass locally.
-Known and not done: byte budget for the queues; two real server processes were never started (locks proven by unit tests and "none left held" in CI);
-prompt text under `LLMOPS_CAPTURE_CONTENT=true` is not pattern-redacted; Python 3.14 was only ever run in CI.
+Known and not done: byte budget for the SERVER queues (the SDK buffer has one since 2026-11-26); two real server processes were never started (locks proven by unit tests and "none left held" in CI);
+Python 3.14 was only ever run in CI. (Closed 2026-11-26, uncommitted: SDK byte budget and built-in redaction of captured content, see DECISIONS.)
 After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)

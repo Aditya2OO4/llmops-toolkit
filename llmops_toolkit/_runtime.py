@@ -26,7 +26,7 @@ class Runtime:
 
         self.settings = settings
         self.client = client
-        self.buffer = EventBuffer(settings.queue_max)
+        self.buffer = EventBuffer(settings.queue_max, settings.queue_max_bytes)
         self.redactors = redact.compile_patterns(list(settings.redact_patterns))
         self.ignored_loggers = tuple(
             n.strip() for n in settings.log_ignore_loggers.split(",") if n.strip()
@@ -100,6 +100,20 @@ def emit(event: dict[str, Any]) -> None:
 def redact_text(text: str) -> str:
     """Apply the user's LLMOPS_REDACT_PATTERNS (no-op before init or without patterns)."""
     rt = _runtime
+    return redact.apply(rt.redactors, text) if rt is not None and rt.redactors else text
+
+
+def redact_content(text: str, limit: int | None = 4096) -> str:
+    """Redact captured prompt/response/SQL text: built-in patterns (unless turned off) + the user's.
+
+    Cut to `limit` first so the work stays bounded; the attribute is cut to 1 KB afterwards,
+    so nothing that straddles the cut is ever sent.
+    """
+    rt = _runtime
+    if limit is not None:
+        text = text[:limit]
+    if rt is None or rt.settings.redact_builtin:
+        text = redact.apply_builtin(text)
     return redact.apply(rt.redactors, text) if rt is not None and rt.redactors else text
 
 

@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     auto_instrument: bool = True  # patch httpx / SQLAlchemy when installed
     queue_poll_interval: float = Field(default=8.0, gt=0)  # seconds; 8+1 flush+5 scrape <= 15 (FR3)
     queue_max: int = Field(default=10_000, ge=1)  # event buffer cap; oldest dropped when full
+    queue_max_bytes: int = Field(
+        default=32 * 1024 * 1024, ge=0
+    )  # approx. bytes buffered; oldest dropped when full (0 = count limit only)
+    redact_builtin: bool = True  # mask emails, API keys and card numbers in captured content
     propagate_hosts: str = ""  # comma-separated host[:port] that get the trace header (httpx)
     guard_client_id: bool = True  # add client.id / client.ua_family (hashed) to request spans
     accept_trace_header: bool = True  # continue a trace named in an incoming x-llmops-trace header

@@ -128,8 +128,8 @@ class _Call:
         if (
             get_settings().capture_content
         ):  # contract: opt-in only (sanitised to 1 KB, see DECISIONS)
-            attrs["llm.prompt"] = self.prompt or ""
-            attrs["llm.response"] = response or ""
+            attrs["llm.prompt"] = _runtime.redact_content(self.prompt or "")
+            attrs["llm.response"] = _runtime.redact_content(response or "")
         _runtime.emit(
             {
                 "type": "span",
@@ -167,8 +167,8 @@ class _Call:
                 online.Job(
                     self.trace_id,
                     self.span_id,
-                    self.question,
-                    response,
+                    _runtime.redact_content(self.question, None),  # the judge may be a 3rd party
+                    _runtime.redact_content(response, None),
                     self.version,
                     latency_ms / 1000,
                 )

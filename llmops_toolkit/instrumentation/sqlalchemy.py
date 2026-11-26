@@ -50,7 +50,9 @@ def _after(
             "db.operation": _operation(statement),
         }
         if _capture():
-            attrs["db.statement"] = statement[:500]
+            from llmops_toolkit import _runtime
+
+            attrs["db.statement"] = _runtime.redact_content(statement, 500)
         leaf.end(_operation(statement), "ok", attrs)
     except Exception:  # noqa: BLE001
         pass

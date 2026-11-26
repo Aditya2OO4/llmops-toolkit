@@ -108,7 +108,7 @@ lo.init(service="my-app", env="local")  # LLMOPS_URL / LLMOPS_API_KEY from env
 with lo.span("retrieve_docs", attrs={"k": 5}):
     ...  # nested spans share one trace_id
 ```
-Events are buffered (cap `LLMOPS_QUEUE_MAX`, default 10000; oldest dropped), batched every 1 s
+Events are buffered (cap `LLMOPS_QUEUE_MAX`, default 10000, and about `LLMOPS_QUEUE_MAX_BYTES`, default 32 MiB, 0 = count only; oldest dropped), batched every 1 s
 or 200 events, gzipped, retried on 429/5xx, and flushed at interpreter exit. A dead server never
 raises into or blocks your app. Set `LLMOPS_URL=` (empty) to disable sending.
 `LLMOPS_URL` defaults to `http://127.0.0.1:8765`. If `LLMOPS_API_KEY` is empty, `init()` logs one warning
@@ -136,7 +136,7 @@ lo.instrument_fastapi(app)  # one span per request, route TEMPLATE as the label
   `LLMOPS_LOG_IGNORE_LOGGERS=audit,payments.raw` skips those loggers (and their children);
   `LLMOPS_REDACT_PATTERNS='["sk-[A-Za-z0-9]+", "[^ ]+@[^ ]+"]'` (a JSON list of regular expressions) replaces matches with
   `[redacted]` in log messages and in span and log attribute values. URL parts of outgoing calls that look like a token
-  (20+ letters and digits, such as a Telegram bot path) are always masked.
+  (20+ letters and digits, such as a Telegram bot path) are always masked. With `LLMOPS_CAPTURE_CONTENT=true`, captured prompt, reply and SQL text (and the text sent to the online-eval judge) is also masked for emails, bearer tokens, JWTs, common API key shapes and card numbers (`LLMOPS_REDACT_BUILTIN=false` turns this off; your patterns above still apply).
 - Grafana (http://127.0.0.1:3000) has **LLMOps / Overview** and **LLMOps / Backend** with `service`
   and `env` dropdowns. Run the demo: `uvicorn examples.demo_app.app:app` with `LLMOPS_API_KEY` set.
 - Dashboards are generated: edit `scripts/gen_dashboards.py`, run it, commit the JSON.
