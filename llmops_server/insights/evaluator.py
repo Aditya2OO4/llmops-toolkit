@@ -8,7 +8,6 @@ LLMOPS_INSIGHTS_INTERVAL_S seconds (default 60) in a background thread.
 from __future__ import annotations
 
 import logging
-import threading
 import time
 from collections.abc import Callable
 
@@ -21,6 +20,7 @@ from llmops_server.insights import store
 from llmops_server.insights.config import InsightsConfig
 from llmops_server.insights.model import HOUR, Ctx, Finding
 from llmops_server.insights.rules import RULES
+from llmops_server.jobs import PeriodicJob
 from llmops_server.models_ui import insights, minute_rollups
 
 log = logging.getLogger("llmops_server")
@@ -71,8 +71,12 @@ def evaluate(engine: Engine, cfg: InsightsConfig, now: float) -> int:
     return matched
 
 
-class InsightsJob:
+class InsightsJob(PeriodicJob):
     """Background thread: evaluate now, then every `interval_s` seconds. stop() ends it."""
+
+    name = "llmops-insights"
+    lock_key = locks.INSIGHTS
+    failure = "insights evaluation failed: %s"
 
     def __init__(
         self,
@@ -81,23 +85,8 @@ class InsightsJob:
         interval_s: float,
         clock: Callable[[], float] = time.time,
     ) -> None:
-        self.engine, self.cfg, self.interval_s, self.clock = engine, cfg, interval_s, clock
-        self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._loop, name="llmops-insights", daemon=True)
+        super().__init__(engine, interval_s)
+        self.cfg, self.clock = cfg, clock
 
-    def start(self) -> None:
-        if self.interval_s > 0:
-            self._thread.start()
-
-    def stop(self) -> None:
-        self._stop.set()
-
-    def _loop(self) -> None:
-        while not self._stop.is_set():
-            try:
-                with locks.advisory_lock(self.engine, locks.INSIGHTS) as got:
-                    if got:  # another server process is evaluating this round
-                        evaluate(self.engine, self.cfg, self.clock())
-            except Exception as exc:  # noqa: BLE001 - try again next round
-                log.warning("insights evaluation failed: %s", exc)
-            self._stop.wait(self.interval_s)
+    def run_round(self) -> None:
+        evaluate(self.engine, self.cfg, self.clock())

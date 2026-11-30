@@ -6,7 +6,7 @@ first? Where do my time and money go? Did my last change make answers better or 
 
 **Try the demo (made-up data, nothing to install):** https://aditya2oo4.github.io/llmops-toolkit/
 (use its scenario menu to see a healthy app, an outage, a cost spike, a
-quality drop, a silent app or a fresh install).
+quality drop, a silent app, unusual visitors or a fresh install).
 
 | Is my app OK right now? | Did my last change make answers better or worse? |
 |---|---|

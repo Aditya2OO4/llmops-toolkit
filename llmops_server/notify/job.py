@@ -11,7 +11,6 @@ Nothing here can block or change a visitor's request: it only reads findings and
 from __future__ import annotations
 
 import logging
-import threading
 import time
 from collections.abc import Callable
 from typing import Any
@@ -22,6 +21,7 @@ from sqlalchemy import Connection, Engine
 from llmops_server import locks
 from llmops_server.config import ServerSettings
 from llmops_server.insights import store as insights_store
+from llmops_server.jobs import PeriodicJob
 from llmops_server.notify import channels, render, store
 from llmops_server.notify.store import Settings
 from llmops_server.ui_view import epoch
@@ -131,8 +131,12 @@ def run_once(
     return sent
 
 
-class NotifyJob:
+class NotifyJob(PeriodicJob):
     """Background thread: look for something to send every `interval_s` seconds."""
+
+    name = "llmops-notify"
+    lock_key = locks.NOTIFY  # a second server process would send every alert again
+    failure = "alert round failed: %s"
 
     def __init__(
         self,
@@ -140,23 +144,8 @@ class NotifyJob:
         cfg: ServerSettings,
         clock: Callable[[], float] = time.time,
     ) -> None:
-        self.engine, self.cfg, self.clock = engine, cfg, clock
-        self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._loop, name="llmops-notify", daemon=True)
+        super().__init__(engine, cfg.notify_interval_s)
+        self.cfg, self.clock = cfg, clock
 
-    def start(self) -> None:
-        if self.cfg.notify_interval_s > 0:
-            self._thread.start()
-
-    def stop(self) -> None:
-        self._stop.set()
-
-    def _loop(self) -> None:
-        while not self._stop.is_set():
-            try:
-                with locks.advisory_lock(self.engine, locks.NOTIFY) as got:
-                    if got:  # a second server process would send every alert again
-                        run_once(self.engine, self.cfg, self.clock())
-            except Exception as exc:  # noqa: BLE001 - try again next round
-                log.warning("alert round failed: %s", exc)
-            self._stop.wait(self.cfg.notify_interval_s)
+    def run_round(self) -> None:
+        run_once(self.engine, self.cfg, self.clock())

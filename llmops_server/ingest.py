@@ -61,20 +61,6 @@ def _parse_json_array(data: bytes) -> list:
     return payload
 
 
-def _limits(state) -> tuple[beacon.Limiter, beacon.Budget]:
-    if not hasattr(state, "beacon_limiter"):
-        cfg = state.settings
-        state.beacon_limiter = beacon.Limiter(cfg.beacon_max_per_prefix)
-        state.beacon_budget = beacon.Budget(cfg.beacon_max_per_minute, cfg.beacon_max_per_day)
-    return state.beacon_limiter, state.beacon_budget
-
-
-def _batches(state) -> batch_ids.RecentBatches:
-    if not hasattr(state, "recent_batches"):
-        state.recent_batches = batch_ids.RecentBatches()
-    return state.recent_batches
-
-
 @router.post("/v1/ingest", status_code=202)
 async def ingest(request: Request) -> JSONResponse:
     state = request.app.state
@@ -98,14 +84,14 @@ async def ingest(request: Request) -> JSONResponse:
 
     # A resend of a batch we already stored (the client timed out first): same answer, no rows.
     batch_id = None if is_beacon else batch_ids.clean(request.headers.get(batch_ids.HEADER))
-    if batch_id and (answer := _batches(state).get("sdk", batch_id)) is not None:
+    if batch_id and (answer := state.recent_batches.get("sdk", batch_id)) is not None:
         metrics.batches_deduplicated_total.inc()
         return JSONResponse(status_code=202, content=answer)
 
     now = time.time()
     client = beacon.visitor(request, settings.guard_salt) if is_beacon else ""
     if is_beacon:
-        limiter, budget = _limits(state)
+        limiter, budget = state.beacon_limiter, state.beacon_budget
         n = len(raw_events)
         if not budget.allow_minute(n, now) or not limiter.allow(
             beacon.prefix_key(request, settings.guard_salt), n, now
@@ -144,5 +130,5 @@ async def ingest(request: Request) -> JSONResponse:
         "errors": errors,
     }
     if batch_id:  # no await since the check above, so a concurrent resend cannot slip between
-        _batches(state).remember("sdk", batch_id, answer)
+        state.recent_batches.remember("sdk", batch_id, answer)
     return JSONResponse(status_code=202, content=answer)

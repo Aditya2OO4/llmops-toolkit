@@ -21,7 +21,7 @@ the version/release order (see "CHECKPOINT" under "Resume here"), and the owner'
 | 12 Online eval | done | CI green on 3eb9207; owner confirmed |
 | 13 Prove generality | done | CI green on b204efc; owner confirmed (example services, not the real repos) |
 | 14 Prod story | done | CI green on 8d120e1 (prod job); owner approved 2026-10-20 |
-| 15 Polish | todo | |
+| 15 Polish | done | README + GIF + screenshots, `docs/why-not-otel.md`, LICENSE (MIT), CHANGELOG, wheel build + `twine check` + fresh-venv `llmops version` (`scripts/ci_wheel_check.py`, CI job `package`); the PyPI upload itself is not done (owner) |
 | - | U-audit Adoption audit (no code) | done | docs/ui-review/adoption-audit.md; owner said go 2026-10-18 |
 | - | U0 UI foundations | done | CI green on 8d120e1 (ci: unit, stack, cli, prod; ui: ui, ui-e2e, pages); owner approved 2026-10-20 |
 | - | U1 Setup and first run | done | CI green on e8e907c (ui, ui-e2e, ui-live, pages); owner approved 2026-10-20 |
@@ -35,8 +35,8 @@ the version/release order (see "CHECKPOINT" under "Resume here"), and the owner'
 | - | G0 Guard server-side rules | done | CI green on 81c47e9; owner said go G1 2026-10-31; docs/ui-review/G0.md |
 | - | G1 Guard browser beacon | done | CI green on 2a77a67; docs/ui-review/G1.md |
 | - | G2 Guard combined signals + measurement | done | owner reported CI green 2026-11-10 (commit 6cb739a); docs/ui-review/G2.md |
-| - | G3 Guard notifications | built | owner said go G3 2026-11-10; d006b27 red (kombu bug, not G3), fixed in 34128e4; 34128e4 `ui` red (guard-replay timeout), fixed in 8fe2653; owner reported checks green 2026-11-11; CI result to confirm with the owner: ask; docs/ui-review/G3.md |
-| - | V1 UI visual polish (not a numbered phase) | built | owner asked for it 2026-11-14 (two rounds); branch `ui-polish`; local checks green, CI not yet run; see DECISIONS 2026-11-14 |
+| - | G3 Guard notifications | done | owner said go G3 2026-11-10; d006b27 red (kombu bug, not G3), fixed in 34128e4; 34128e4 `ui` red (guard-replay timeout), fixed in 8fe2653; owner reported checks green 2026-11-11; in main since, CI green on 4644288 (`ci` #82, `ui` #52); docs/ui-review/G3.md |
+| - | V1 UI visual polish (not a numbered phase) | done | owner asked for it 2026-11-14 (two rounds); branch `ui-polish` merged into main; CI green on 4644288; see DECISIONS 2026-11-14 |
 
 Next phase is chosen by `docs/UI_PHASES.md` Section 1 (U-phases and any not-yet-built backend phases they require).
 
@@ -55,7 +55,7 @@ Every finding is first confirmed by code or a test (not real => no change, noted
 To confirm first (marked plausible/unverified in the review): F-002, F-004 (log content), F-005 part 3, F-018, F-022, F-024, F-025.
 After B4: list what is still needed before a TestPyPI upload, then stop. Nothing is published in this run.
 
-### Before a TestPyPI upload (written 2026-11-12, after B4 green)
+### Before a TestPyPI upload (written 2026-11-12, after B4 green; 2026-11-30: items 1 (LICENSE, MIT), 3 (merged) and 4 (README GIF) are done, the rest is the owner's)
 Blocking:
 1. **F-009 license**: owner gives the legal name (D3); add `LICENSE` (MIT), the `license` field + classifier, `authors`, and check the sdist includes it.
 2. **Owner approval of the frozen-contract wording** (DECISIONS.md, the OPEN lines of B2 and B3): beacon key / per-prefix wording in EVENT_CONTRACT and UI_API;
@@ -67,22 +67,22 @@ Blocking:
 Then verify (needs the upload): in a clean venv `pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ "llmops-toolkit[server,cli]==0.1.0a1"`,
 `llmops server`, send one event; CI job `package` already does this with the local wheel.
 Owner decisions still open: F-023 default (accepting an incoming trace header stays on), F-025 (Host check: users with their own DNS name must set `LLMOPS_ALLOWED_HOSTS`),
-F-014 salt warning (unconditional), F-029 (tracked internal files stay public or not), G3 (mark done), Phase 15 row.
+F-014 salt warning (unconditional), F-029 (tracked internal files stay public or not).
 B5 (2026-11-12, owner asked for the rest): F-018, F-019, F-024, F-027 fixed and F-029 checked (DECISIONS.md, B5 lines); pushed (c159159); owner reported `ci` + `ui` green 2026-11-12. 637 Python tests pass locally.
 Known and not done: byte budget for the SERVER queues (the SDK buffer has one since 2026-11-26); two real server processes were never started (locks proven by unit tests and "none left held" in CI);
-Python 3.14 was only ever run in CI. (Closed 2026-11-26, uncommitted: SDK byte budget and built-in redaction of captured content, see DECISIONS.)
+Python 3.14 was only ever run in CI. (Closed 2026-11-26, committed in ee60b8d: SDK byte budget and built-in redaction of captured content, see DECISIONS.)
 After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
 - **2026-11-25 (pushed, CI green on 4644288: `ci` #82, `ui` #52):** built UI is committed in `llmops_server/static` with `BUILD_SOURCE_MANIFEST` (per-file hashes of `ui/` source; `python scripts/ui_static.py build` refreshes it, CI and a unit test check it; builds are NOT byte-identical across machines, so never diff built files). Server warns when the UI build is missing and when `LLMOPS_API_KEY` is weak (that text must not contain `/v1/ingest`: `scripts/ci_prod_check.py` greps logs for it). react-router-dom is 7.18.7. Security audit + live attack run: `docs/ui-review/security-audit-2026-11-25.md`. All branches are merged into main. Owner still decides: F-029 (public author email), going public, tag `v0.2.0a1`, real-URL install test.
-- **LAUNCH PREP 2026-11-24 (uncommitted, ask before pushing):** version is now `0.2.0a1` (option (a) of the version decision; CHANGELOG merged into one
+- **LAUNCH PREP 2026-11-24 (committed and pushed, CI green on 4644288):** version is now `0.2.0a1` (option (a) of the version decision; CHANGELOG merged into one
   entry). `.github/workflows/release.yml` builds UI + wheel on a `v*` tag and attaches it to a GitHub Release; README/quickstart install from that wheel
   URL (`pip install git+https` would ship NO UI: `llmops_server/static` is gitignored). New `docs/why-not-langfuse-phoenix.md` + README section. Verified
   locally: wheel built from a clean clone, `scripts/ci_wheel_check.py` 15/15 OK, `twine check` OK. NOT done (owner): make the repo public (`gh` not logged in),
   push tag `v0.2.0a1` AFTER merging, README GIF done 2026-11-24 (docs/img/demo.gif, recorded from the Pages demo) (LICENSE done: MIT, holder "Aditya", F-009 closed), real-app screenshot (item 4 skipped by owner), localhost default check (item 6 skipped).
-- **UI VISUAL POLISH 2026-11-14 (branch `ui-polish`, pushed, CI not yet run):** new shell, fonts, hero, motion, dark glow; details in DECISIONS 2026-11-14 and docs/DESIGN_SYSTEM.md. Ask the owner to report `ci` and `ui` (ui: unit, mock e2e, shots, ui-live) and to look at the Pages-style screenshots; fix what CI finds. The local dev server (`npm run dev:mock -- --port 5174`) stops with the session. Open question: merge to main (redeploys the Pages demo) only after the owner approves the look.
+- **UI VISUAL POLISH 2026-11-14 (merged into main, CI green on 4644288):** new shell, fonts, hero, motion, dark glow; details in DECISIONS 2026-11-14 and docs/DESIGN_SYSTEM.md. The Pages demo is redeployed from main on every push.
 - **CHECKPOINT 2026-11-12 (end of session) - START HERE NEXT SESSION:**
   - **Git:** `main` = `origin/main` = `app-map` = 52a3e01 (A6) at the time of writing; the checkpoint commit may sit on top, local only
     (ask before pushing). Branch `release-prep` is merged and can be deleted. Pushing to `main` runs the `pages` job (demo with mock
@@ -100,7 +100,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
     (people using their own DNS name must set `LLMOPS_ALLOWED_HOSTS`); F-014 salt warning (unconditional); F-029 (commit author email
     `adityasnalla1412@gmail.com` becomes public; tracked internal files stay public or not); mark G3 and Phase 15 rows done.
   - **Not proven / known gaps:** F-024 webhook pinning against a real HTTPS server; two real server processes (advisory locks only unit-tested);
-    prompt text under `LLMOPS_CAPTURE_CONTENT=true` is not pattern-redacted; Python 3.14 only in CI; byte budget for the queues not built;
+    Python 3.14 only in CI; byte budget for the SERVER queues not built (the SDK buffer has one, and captured content is pattern-redacted, since 2026-11-26);
     A7 (explain this step) and renaming steps in the UI not built by decision.
   - **Next session menu:** (1) answer the version decision and give the legal name, then I do the license + version + changelog; (2) check the
     Pages demo; (3) TestPyPI upload and clean-venv install; (4) mark G3/Phase 15 done and tidy PROGRESS; (5) whatever the owner wants next.
@@ -108,7 +108,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
     server may still be running (`npm run dev:mock -- --port 5174`; stops with the session). Heredocs through the Bash tool mangle backslashes
     and quotes: write files with the Write/Edit tools. Python `write_text` on Windows writes CRLF: use `write_bytes` for files that must stay LF
     (e.g. `llmops_server/guard/guard.js`, 5 KB limit counted in LF bytes). Model advice given to the owner: Opus for the hard backend parts.
-- **APP MAP TRACK (branch `app-map`, off release-prep; release-prep is merged into main):** A0 and A1 done (owner: CI green). **A2-A6 BUILT 2026-11-12 in one go, commits 8da6293 and earlier, NOT PUSHED, CI never run.** Ask the owner to push `app-map`, then report `ci` (unit 3.10-3.14; stack core/advanced: `map A1`, `map A2`, `map A3` checks incl. the p95 gate and truncate-and-rebuild on PostgreSQL) and `ui` (unit, mock e2e incl. `map.spec.ts`, shots, ui-live `map.spec.ts`). Review: `docs/ui-review/A.md`. Next: fix what CI finds, then the owner decides when the map ships (0.2.0, after the 0.1.0a1 upload; version on this branch is `0.2.0.dev0`). A7 skipped (D6).
+- **APP MAP TRACK (branch `app-map`, off release-prep; release-prep is merged into main):** A0 and A1 done (owner: CI green). **A2-A6 BUILT 2026-11-12 in one go (8da6293 and earlier); later pushed, merged into main, CI green (see the CHECKPOINT above). Original note:** ask the owner to push `app-map`, then report `ci` (unit 3.10-3.14; stack core/advanced: `map A1`, `map A2`, `map A3` checks incl. the p95 gate and truncate-and-rebuild on PostgreSQL) and `ui` (unit, mock e2e incl. `map.spec.ts`, shots, ui-live `map.spec.ts`). Review: `docs/ui-review/A.md`. Next: fix what CI finds, then the owner decides when the map ships (0.2.0, after the 0.1.0a1 upload; version on this branch is `0.2.0.dev0`). A7 skipped (D6).
   A0 files: `llmops_server/api_ui/models_map.py`, `api_ui/map.py` (empty), `ui/src/mocks/scenarios/maps.ts`, `docs/ui-api-examples/*.json` (`maps`), `tests/test_ui_map_contract.py`. A2 migration is `0008` (see DECISIONS). Brief: `docs/APP_MAP.md` (read sections 6 and 2-3 for the sub-step you build). Model advice given to the owner: Opus for A2, A3, A5; Sonnet is fine for A0, A1, A4, A6.
 - **RELEASE PREP FINISHED 2026-11-12 (CI green on c159159; every finding F-001..F-029 is fixed or answered except F-009, the license).** Next: owner gives the legal name -> LICENSE, then the owner's own steps.
 - **B4 DONE 2026-11-12 (CI green):** release prep batches B0-B4 are finished; read the section "Before a TestPyPI upload" above. Next needs the owner (legal name, contract approvals, GIF, merge). Old note:  F-026, F-014, F-022, F-021, F-023, F-015, F-017, F-025 committed on `release-prep` (not pushed). Ask the owner to push and report `ci` and `ui` (ui: Setup step 4 has a new proxy note). Then: list what is still needed before a TestPyPI upload and STOP (nothing is published in this run). Backlog reasons are in DECISIONS.md (last line).
