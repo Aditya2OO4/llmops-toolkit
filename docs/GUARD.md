@@ -1,6 +1,6 @@
 # Guard: notify-only detection of unusual behavior
 
-Status: G0 and G1 built (G1 rules GUARD-006..008 ship off until G2 measures them); G2-G3 are later phases. Do not build before the owner says "go" for a G phase.
+Status: G0-G3 built (GUARD-006..009 ship off by default; G2 measured them, G3 added email and webhook notifications). Do not build a new G phase before the owner says "go".
 It reuses the insights machinery in `docs/INSIGHTS.md` (same finding shape, fingerprint dedupe, auto-resolve, snooze,
 "How we decided"). Guard adds new rules and one new data source: a tiny optional browser script.
 
@@ -119,7 +119,7 @@ Wording follows `docs/PRODUCT_UX.md` Section 8 (plain words, no "bot score", no 
 - Docs tell app owners they may need a notice or consent under local law (GDPR/DPDP-style rules) for visitors; the
   product does not give legal advice.
 - Secrets found in AI output are masked in storage (first 4 chars + length), never stored in full.
-- Notification channels (email, webhook) are a separate later phase and a separate setting; v1 shows findings in the UI only.
+- Notification channels (email, webhook) are a separate setting (built in G3, off until configured, see `docs/ui-review/G3.md`); the UI always shows findings.
 
 ## 7. Phases (after U7; each needs the owner's "go")
 - **G0 Server-side rules:** GUARD-001..005, `guard.yaml`, client hashing, ignore-client, Attention chip, unit tests per rule

@@ -11,7 +11,7 @@ pip install "llmops-toolkit[cli,server] @ https://github.com/Aditya2OO4/llmops-t
 llmops server    # http://127.0.0.1:8765/ ; writes a random LLMOPS_API_KEY to ./.env on first run
 ```
 The package is not on PyPI yet. The wheel on the GitHub Release (built by `.github/workflows/release.yml` when a
-`v*` tag is pushed) contains the screens; `pip install git+https://...` does not, because the UI build is not committed.
+`v*` tag is pushed) contains the screens; `pip install git+https://...` works too, because the built screens are committed in `llmops_server/static` (CI fails if they are out of date).
 Data goes to `LLMOPS_DB_URL`: by default a SQLite file in the current folder (`llmops-dev.db`), fine for
 trying it out. For an app you keep running use PostgreSQL, for example with one line of Docker:
 ```bash
