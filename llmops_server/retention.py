@@ -16,12 +16,13 @@ from __future__ import annotations
 
 import argparse
 import logging
-import threading
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import Engine, and_, delete, exists, or_, select, tuple_
 
 from llmops_server import locks
+from llmops_server.config import ServerSettings
+from llmops_server.jobs import PeriodicJob
 from llmops_server.models import EvalRun, EvalScore, LlmCall, Span, Task
 from llmops_server.models_map import MAP_TABLES, steps
 from llmops_server.models_ui import ROLLUPS, insights, interactions, logs, notifications
@@ -112,77 +113,65 @@ def purge_ui(
     return counts
 
 
-class RetentionJob:
+def purge_all(
+    engine: Engine,
+    spans_days: float,
+    days: float,
+    logs_days: float = 7,
+    rollups_days: float = 90,
+    guard_days: float = 8.0,
+    map_days: float = 15.0,
+) -> dict[str, int]:
+    """Every purge in one call (core tables, then the product UI tables)."""
+    counts = purge(engine, spans_days, days)
+    counts |= purge_ui(engine, logs_days, rollups_days, guard_days=guard_days, map_days=map_days)
+    return counts
+
+
+def settings_ages(s: ServerSettings) -> dict[str, float]:
+    """The retention settings as `purge_all` arguments."""
+    return {
+        "spans_days": s.retention_spans_days,
+        "days": s.retention_days,
+        "logs_days": s.retention_logs_days,
+        "rollups_days": s.retention_rollups_days,
+        "guard_days": s.guard_retention_days,
+        "map_days": s.retention_map_days,
+    }
+
+
+class RetentionJob(PeriodicJob):
     """Background thread: purge now, then every `interval_s` seconds. stop() ends it."""
 
+    name = "llmops-retention"
+    lock_key = locks.RETENTION
+    failure = "retention failed: %s"
+    retry_s = RETRY_S  # try again soon, not after a whole interval
+
     def __init__(
-        self,
-        engine: Engine,
-        spans_days: float,
-        days: float,
-        interval_s: float,
-        logs_days: float = 7,
-        rollups_days: float = 90,
-        guard_days: float = 8.0,
-        map_days: float = 15.0,
-    ) -> None:
-        self.logs_days, self.rollups_days, self.guard_days = logs_days, rollups_days, guard_days
-        self.map_days = map_days
-        self.engine, self.spans_days, self.days, self.interval_s = (
-            engine,
-            spans_days,
-            days,
-            interval_s,
-        )
-        self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._loop, name="llmops-retention", daemon=True)
+        self, engine: Engine, spans_days: float, days: float, interval_s: float, **rest: float
+    ):
+        super().__init__(engine, interval_s)
+        self.ages = {"spans_days": spans_days, "days": days, **rest}
 
-    def start(self) -> None:
-        if self.interval_s > 0:
-            self._thread.start()
+    @classmethod
+    def from_settings(cls, engine: Engine, s: ServerSettings) -> RetentionJob:
+        return cls(engine, interval_s=s.retention_interval_s, **settings_ages(s))
 
-    def stop(self) -> None:
-        self._stop.set()
-
-    def _loop(self) -> None:
-        while not self._stop.is_set():
-            wait = self.interval_s
-            try:
-                with locks.advisory_lock(self.engine, locks.RETENTION) as got:
-                    if got:  # another server process is already purging this round
-                        counts = purge(self.engine, self.spans_days, self.days)
-                        counts |= purge_ui(
-                            self.engine,
-                            self.logs_days,
-                            self.rollups_days,
-                            guard_days=self.guard_days,
-                            map_days=self.map_days,
-                        )
-                        if any(counts.values()):
-                            log.info("retention: deleted %s", counts)
-            except Exception as exc:  # noqa: BLE001 - try again soon, not after a whole interval
-                log.warning("retention failed: %s", exc)
-                wait = min(self.interval_s, RETRY_S)
-            self._stop.wait(wait)
+    def run_round(self) -> None:
+        counts = purge_all(self.engine, **self.ages)
+        if any(counts.values()):
+            log.info("retention: deleted %s", counts)
 
 
 def main(argv: list[str] | None = None) -> None:
-    from llmops_server.config import ServerSettings
     from llmops_server.db import make_engine
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--once", action="store_true", help="purge once and exit")
     parser.parse_args(argv)
     s = ServerSettings()
-    engine = make_engine(s.db_url)
-    counts = purge(engine, s.retention_spans_days, s.retention_days)
-    counts |= purge_ui(
-        engine,
-        s.retention_logs_days,
-        s.retention_rollups_days,
-        guard_days=s.guard_retention_days,
-        map_days=s.retention_map_days,
-    )
+    counts = purge_all(make_engine(s.db_url), **settings_ages(s))
     print(
         f"retention: spans > {s.retention_spans_days:g}d, other rows > {s.retention_days:g}d; "
         f"deleted {counts}"

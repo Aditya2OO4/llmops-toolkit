@@ -6,6 +6,7 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import cache
 from pathlib import Path
 
 import httpx
@@ -13,7 +14,7 @@ from fastapi import FastAPI, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from llmops_server import beacon, local_only, web_guard
+from llmops_server import batch_ids, beacon, local_only, web_guard
 from llmops_server.api_ui import queries as ui_queries
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
@@ -40,27 +41,40 @@ from llmops_server.ui import router as ui_router
 log = logging.getLogger("llmops_server")
 
 
+def _warn_about_config(cfg: ServerSettings) -> None:
+    if not cfg.api_key:
+        log.warning("LLMOPS_API_KEY is not set: every ingest request will get 401")
+    elif weak_key(cfg.api_key):
+        log.warning(
+            "LLMOPS_API_KEY is short or looks like a placeholder: anyone who can reach "
+            "the ingest address could guess it. `llmops up` makes a random one; or use "
+            'python -c "import secrets; print(secrets.token_urlsafe(24))".'
+        )
+    if cfg.allow_remote_ui:
+        log.warning(
+            "LLMOPS_ALLOW_REMOTE_UI=true: the screens and the UI API answer any address that "
+            "reaches this server, and there is no login. Keep your own access control in front."
+        )
+    if cfg.beacon_key and not beacon.public_key(cfg):
+        log.warning("LLMOPS_BEACON_KEY ignored: shorter than 16 or equal to the API key")
+
+
+@cache
+def _guard_js() -> str:
+    return (Path(__file__).parent / "guard" / "guard.js").read_text(encoding="utf-8")
+
+
 def create_app(
     settings: ServerSettings | None = None, loki_transport: httpx.BaseTransport | None = None
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         cfg = app.state.settings
-        if not cfg.api_key:
-            log.warning("LLMOPS_API_KEY is not set: every ingest request will get 401")
-        elif weak_key(cfg.api_key):
-            log.warning(
-                "LLMOPS_API_KEY is short or looks like a placeholder: anyone who can reach "
-                "the ingest address could guess it. `llmops up` makes a random one; or use "
-                'python -c "import secrets; print(secrets.token_urlsafe(24))".'
-            )
-        if cfg.allow_remote_ui:
-            log.warning(
-                "LLMOPS_ALLOW_REMOTE_UI=true: the screens and the UI API answer any address that "
-                "reaches this server, and there is no login. Keep your own access control in front."
-            )
-        if cfg.beacon_key and not beacon.public_key(cfg):
-            log.warning("LLMOPS_BEACON_KEY ignored: shorter than 16 or equal to the API key")
+        _warn_about_config(cfg)
+
+        def clock() -> float:  # tests move time through app.state.clock
+            return getattr(app.state, "clock", time.time)()
+
         migrate(cfg.db_url)
         engine = make_engine(cfg.db_url)
         try:  # first start after upgrading: fill the UI rollups from existing data
@@ -82,25 +96,11 @@ def create_app(
         app.state.loki = LokiClient(cfg.loki_url, max_queue=cfg.loki_queue_max, client=client)
         app.state.writer.start()
         app.state.loki.start()
-        retention = RetentionJob(
-            engine,
-            cfg.retention_spans_days,
-            cfg.retention_days,
-            cfg.retention_interval_s,
-            cfg.retention_logs_days,
-            cfg.retention_rollups_days,
-            cfg.guard_retention_days,
-            cfg.retention_map_days,
-        )
+        retention = RetentionJob.from_settings(engine, cfg)
         retention.start()
-        insights_job = InsightsJob(
-            engine,
-            app.state.insights_cfg,
-            cfg.insights_interval_s,
-            clock=lambda: getattr(app.state, "clock", time.time)(),
-        )
+        insights_job = InsightsJob(engine, app.state.insights_cfg, cfg.insights_interval_s, clock)
         insights_job.start()
-        notify_job = NotifyJob(engine, cfg, clock=lambda: getattr(app.state, "clock", time.time)())
+        notify_job = NotifyJob(engine, cfg, clock)
         notify_job.start()
         try:
             yield
@@ -121,6 +121,9 @@ def create_app(
     app.state.settings = settings or ServerSettings()
     app.state.known_apps = beacon.KnownApps()
     cfg = app.state.settings
+    app.state.beacon_limiter = beacon.Limiter(cfg.beacon_max_per_prefix)
+    app.state.beacon_budget = beacon.Budget(cfg.beacon_max_per_minute, cfg.beacon_max_per_day)
+    app.state.recent_batches = batch_ids.RecentBatches()
     app.state.insights_cfg = insights_config.load(
         cfg.insights_config,
         cfg.insights_resolve_after_s or None,
@@ -140,7 +143,7 @@ def create_app(
 
     @app.get("/guard.js", include_in_schema=False)
     def guard_js() -> Response:
-        script = (Path(__file__).parent / "guard" / "guard.js").read_text(encoding="utf-8")
+        script = _guard_js()
         headers = {"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"}
         return Response(script, media_type="application/javascript", headers=headers)
 
