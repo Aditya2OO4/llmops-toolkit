@@ -2,19 +2,21 @@
 
 :root {
   /* color, light */
-  --frame: #eceee8; /* the tinted chrome around the sheet: rail and window edge */
-  --bg: #eceee8; /* page background = the frame */
-  --sheet: #fbfbf9; /* the sheet the screens sit on */
-  --surface: #ffffff; /* raised panels, controls, popovers on the sheet */
-  --ink: #16181a;
-  --muted: #5a6168;
-  --line: #dce0da;
-  --accent: #0b6b5d;
-  --good: #1a7548;
-  --warn: #8f5b00;
-  --bad: #b02a2a;
-  --info: #2a5aa0;
-  --on-accent: #ffffff;
+  /* Light is a soft paper, not a lit screen: no pure white anywhere (glare strains eyes in a bright room),
+     ink stays near 14:1 on the sheet (AA needs 4.5:1; very high contrast also causes halation). */
+  --frame: #dcded6; /* the tinted chrome around the sheet: rail and window edge */
+  --bg: #dcded6; /* page background = the frame */
+  --sheet: #eeeee8; /* the sheet the screens sit on */
+  --surface: #f6f6f1; /* raised panels, controls, popovers on the sheet */
+  --ink: #1f2326;
+  --muted: #4f565c;
+  --line: #c8ccc3;
+  --accent: #0a6154;
+  --good: #17683f;
+  --warn: #7f5000;
+  --bad: #a62626;
+  --info: #27549a;
+  --on-accent: #f6f6f1;
 
   /* tints: 8% of a status color over the surface; hover 4% / press 8% ink */
   --tint-good: color-mix(in srgb, var(--good) 8%, var(--surface));
