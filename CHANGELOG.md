@@ -3,9 +3,10 @@
 All notable changes to this project are listed here. Versions follow [PEP 440](https://peps.python.org/pep-0440/);
 until 1.0 any release may change behavior.
 
-## 0.2.0a1 (unreleased)
+## 0.1.0
 
-First public alpha. It includes the App map; there was never a 0.1.0 upload.
+First public release. The project is still alpha (`Development Status :: 3 - Alpha`): it works end to end,
+but expect rough edges and changes between versions. Nothing was uploaded before this version.
 
 ### Added
 - **Byte budget for the SDK buffer** (`LLMOPS_QUEUE_MAX_BYTES`, default 32 MiB): a few huge events can no longer fill memory before the 10,000-event cap; the oldest are dropped.

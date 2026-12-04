@@ -1,17 +1,18 @@
 # Quickstart
 
-Status: 0.2.0a1 (alpha): the release wheel + `llmops server` works without the checkout or Docker.
+Status: 0.1.0 (alpha): `pip install` + `llmops server` works without the checkout or Docker.
 
 Built on PostgreSQL (traces, LLM calls, logs, evals) and the llmops server, which serves the UI.
 Prometheus (metrics), Loki (logs) and Grafana (dashboards) are optional: `llmops up --advanced`.
 
 ## From pip, no Docker (`llmops server`)
 ```bash
-pip install "llmops-toolkit[cli,server] @ https://github.com/Aditya2OO4/llmops-toolkit/releases/download/v0.2.0a1/llmops_toolkit-0.2.0a1-py3-none-any.whl"
+pip install "llmops-toolkit[cli,server]"    # the server, the screens and the llmops command
 llmops server    # http://127.0.0.1:8765/ ; writes a random LLMOPS_API_KEY to ./.env on first run
 ```
-The package is not on PyPI yet. The wheel on the GitHub Release (built by `.github/workflows/release.yml` when a
-`v*` tag is pushed) contains the screens; `pip install git+https://...` works too, because the built screens are committed in `llmops_server/static` (CI fails if they are out of date).
+Your app itself needs only `pip install llmops-toolkit` (the SDK, three small dependencies). The package on PyPI
+contains the screens; `pip install git+https://github.com/Aditya2OO4/llmops-toolkit` works too, because the built
+screens are committed in `llmops_server/static` (CI fails if they are out of date).
 Data goes to `LLMOPS_DB_URL`: by default a SQLite file in the current folder (`llmops-dev.db`), fine for
 trying it out. For an app you keep running use PostgreSQL, for example with one line of Docker:
 ```bash

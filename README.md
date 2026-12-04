@@ -18,18 +18,18 @@ quality drop, a silent app, unusual visitors or a fresh install).
 
 ## Quick start
 
-> **Alpha (0.2.0a1).** It works end to end, but expect rough edges and changes between versions.
+> **Alpha (0.1.0).** It works end to end, but expect rough edges and changes between versions.
 > The server has no login yet: keep it on 127.0.0.1 (the default).
 
 ![A tour of the demo: Needs attention, Requests, App map, AI usage, Quality](docs/img/demo.gif)
 
 ```bash
-pip install "llmops-toolkit[cli,server] @ https://github.com/Aditya2OO4/llmops-toolkit/releases/download/v0.2.0a1/llmops_toolkit-0.2.0a1-py3-none-any.whl"
+pip install "llmops-toolkit[cli,server]"   # the server, the screens and the llmops command
 llmops server             # the server and the screens at http://127.0.0.1:8765/ (no Docker needed)
 ```
 
-(Not on PyPI yet. The wheel on the GitHub Release contains the screens. `pip install git+https://...`
-works too: the built screens are committed in `llmops_server/static`, and CI fails if they are out of date.)
+Your app itself needs only `pip install llmops-toolkit` (the SDK). `pip install git+https://github.com/Aditya2OO4/llmops-toolkit`
+works too: the built screens are committed in `llmops_server/static`, and CI fails if they are out of date.
 
 On first run `llmops server` writes a random API key to `.env` in the current folder and keeps its
 data in a SQLite file there (`llmops-dev.db`). Open http://127.0.0.1:8765/: the Setup screen shows
