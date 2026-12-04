@@ -1,8 +1,7 @@
 # PROGRESS
 
-Current state (CHECKPOINT 2026-11-12): release prep (review-1, B0-B5) and the App map (A0-A6) are BUILT, merged to `main` and
-CI green (owner reported `ci` + `ui` green on 52a3e01). Nothing is published. Open: the license (needs the owner's legal name),
-the version/release order (see "CHECKPOINT" under "Resume here"), and the owner's approvals listed there.
+Current state (2026-12-05): everything is merged to `main` (0686176). Branch `release-finish` prepares the
+first public release, version 0.1.0 (alpha); see "RELEASE-FINISH" under "Resume here". Nothing is published.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -76,6 +75,19 @@ After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
+- **RELEASE-FINISH 2026-12-05 - START HERE:** branch `release-finish` off origin/main 0686176 (PRs #1-#3 merged: PeriodicJob
+  cleanup and the soft light theme). Local only, NOT pushed, no upstream set. Owner's plan, one batch per "go R<n>": R1 privacy and
+  repo hygiene (DONE, reported, waiting for "go R2"); R2 known gaps (server writer/Loki byte budget, CI check with two real server
+  processes, F-024 against a real local HTTPS server, Python 3.14, cheap R1 fixes; then the backlog below, each gap closed or
+  accepted with a reason); R3 release runbook (OPEN lines of DECISIONS.md with a recommendation each, `docs/RELEASE.md`).
+  The agent never uploads, pushes, tags or changes visibility; the owner does.
+  - **R1 commits:** version 0.1.0 everywhere + `tests/test_release_version.py` (fails on the old state); README status line with the
+    known gaps and "How this was built". Build check: `llmops_toolkit-0.1.0.tar.gz` / `llmops_toolkit-0.1.0-py3-none-any.whl`,
+    `twine check` PASSED, sdist = tracked files + setuptools metadata only (no `.env`).
+  - **R1 findings for R2e (cheap fixes):** README images are relative (`docs/img/*`) and will not show on PyPI; `project.license` as a
+    TOML table is deprecated (setuptools drops it 2027-02-18: use `license = "MIT"` + `license-files`, drop the license classifier);
+    owner decisions pending on what tracked internal files to remove or ignore (R1 report, DECISIONS 2026-12-05).
+  - **Not touched:** the 0.1.0a1 / 0.2.0a1 / 0.2.0.dev0 mentions in DECISIONS.md and older PROGRESS entries are history.
 - **2026-11-25 (pushed, CI green on 4644288: `ci` #82, `ui` #52):** built UI is committed in `llmops_server/static` with `BUILD_SOURCE_MANIFEST` (per-file hashes of `ui/` source; `python scripts/ui_static.py build` refreshes it, CI and a unit test check it; builds are NOT byte-identical across machines, so never diff built files). Server warns when the UI build is missing and when `LLMOPS_API_KEY` is weak (that text must not contain `/v1/ingest`: `scripts/ci_prod_check.py` greps logs for it). react-router-dom is 7.18.7. Security audit + live attack run: `docs/ui-review/security-audit-2026-11-25.md`. All branches are merged into main. Owner still decides: F-029 (public author email), going public, tag `v0.2.0a1`, real-URL install test.
 - **LAUNCH PREP 2026-11-24 (committed and pushed, CI green on 4644288):** version is now `0.2.0a1` (option (a) of the version decision; CHANGELOG merged into one
   entry). `.github/workflows/release.yml` builds UI + wheel on a `v*` tag and attaches it to a GitHub Release; README/quickstart install from that wheel
