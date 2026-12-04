@@ -18,8 +18,10 @@ quality drop, a silent app, unusual visitors or a fresh install).
 
 ## Quick start
 
-> **Alpha (0.1.0).** It works end to end, but expect rough edges and changes between versions.
-> The server has no login yet: keep it on 127.0.0.1 (the default).
+> **Status: alpha (0.1.0).** It works end to end and every change passes CI, but expect rough edges and
+> changes between versions. Known gaps: the screens have no login yet, so keep the server on 127.0.0.1
+> (the default); it has been tested at small volumes by one maintainer, not under production load; the
+> PostgreSQL stack checks run on Python 3.12 (3.10 to 3.14 run the unit tests); the screens are English only.
 
 ![A tour of the demo: Needs attention, Requests, App map, AI usage, Quality](docs/img/demo.gif)
 
@@ -67,7 +69,7 @@ Details and trade-offs: [docs/why-not-langfuse-phoenix.md](https://github.com/Ad
 
 ## Roadmap
 
-Not built yet: a login for the screens, PyPI upload, more integrations. Ideas live in `DECISIONS.md`.
+Not built yet: a login for the screens, more integrations. Ideas live in `DECISIONS.md`.
 
 ## Optional: Grafana for power users
 
@@ -79,11 +81,25 @@ The product screens need only the server and its database. The advanced tools re
 (`/metrics` for Prometheus, logs pushed to Loki); the Advanced screen shows whether they run and
 links to Grafana when it does.
 
-## How it is built
+## How it works
 
 Own Python SDK and ingest server (no OpenTelemetry, [why](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/why-not-otel.md)), PostgreSQL
 (or SQLite to try it out) for requests, AI calls, logs and eval scores, and a React UI served by the server. Optional: Prometheus, Loki and Grafana. The SDK
 never raises into or blocks your app: a bounded queue, a background thread, drop on overflow.
+
+## How this was built
+
+- **Design first, by the owner:** the architecture, the frozen contracts (event format, metric names, UI API)
+  and the phase plan with an automated "done when" check per phase were written before any code
+  ([ARCHITECTURE.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/ARCHITECTURE.md),
+  [docs/PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/PHASES.md)).
+- **Code written with Claude Code, behind CI gates:** one phase at a time; a phase counted as done only when GitHub
+  Actions was green (unit tests on Python 3.10 to 3.14, PostgreSQL stack checks, a clean-venv install of the wheel,
+  browser tests and screenshots of the UI) and the owner approved it. Decisions are logged in `DECISIONS.md`.
+- **Reviewed, findings fixed:** a release review and a security audit with a live attack run
+  ([docs/ui-review/FABLE-REVIEW-1.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/ui-review/FABLE-REVIEW-1.md),
+  [security audit](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/ui-review/security-audit-2026-11-25.md));
+  each finding was fixed with a test that failed before the fix, or answered in `DECISIONS.md`.
 
 Changes per version: [CHANGELOG.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/CHANGELOG.md).
 
