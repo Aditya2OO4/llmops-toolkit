@@ -58,6 +58,31 @@ Docker Compose, and `llmops demo` fills the screens with a sample app. Both need
 (`git clone`), because they use its `docker/` and `examples/` folders.
 More in [docs/quickstart.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/quickstart.md).
 
+## How data flows
+
+```mermaid
+flowchart LR
+  A["Your app + SDK"] -->|events| S["llmops server"]
+  S --> D[("SQLite or PostgreSQL")]
+  S --> U["Screens in your browser"]
+  S -.->|"metrics"| P["Prometheus (optional)"]
+  S -.->|"logs"| L["Loki (optional)"]
+  P -.-> G["Grafana (optional)"]
+  L -.-> G
+```
+
+The SDK sends from a background thread with a bounded queue, so it never blocks your app. If the queue overflows, events are dropped.
+
+## Troubleshooting
+
+**Setup screen not turning green?**
+
+1. Run `llmops doctor` to check the key, the server and that events arrive.
+2. Check that your app has `LLMOPS_API_KEY` set to the key from the Setup screen or `.env`.
+3. If the server isn't at `http://127.0.0.1:8765`, set `LLMOPS_URL`.
+
+**Earlier data missing?** With the default SQLite setup, data lives in `llmops-dev.db` in the folder where you started the server. Check that you started it from the same folder.
+
 ## Why not Langfuse or Phoenix?
 
 They are more mature and do more; use them if you need prompt management, datasets, other languages or a hosted
