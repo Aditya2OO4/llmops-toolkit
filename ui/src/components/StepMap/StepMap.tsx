@@ -95,6 +95,7 @@ export function StepMap({ steps, edges, show, selected, onSelect }: Props) {
                 type="button"
                 id={`step-${s.id}`}
                 className={styles.name}
+                title={s.title}
                 aria-expanded={open}
                 aria-controls={`panel-${s.id}`}
                 aria-describedby={`caption-${s.id}`}
