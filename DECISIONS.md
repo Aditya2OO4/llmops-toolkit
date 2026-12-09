@@ -325,3 +325,7 @@ Format: `date - phase - decision - reason`
   as written. D3 F-023 defaults stay on; D4 F-025 Host check stays; D5 F-014 salt warning stays unconditional; D6 built-in
   masking stays on by default; D7 F-029: history and internal files stay as they are, future commits in this repo use the
   GitHub no-reply address (local git config); D8 `--prerelease` stays removed.
+- 2026-12-09 - real-app run - Found while recording the README GIF on a real FastAPI + Groq app (raw httpx client,
+  `@track_llm` on a method that takes the request dict): online eval never scored anything, because `_question` only
+  looked at `messages=` or a list argument. It now also reads `messages` from a dict argument (a whole request body), and
+  warns once when a sampled call has no user message. Tests in tests/test_online.py (both fail without the fix).

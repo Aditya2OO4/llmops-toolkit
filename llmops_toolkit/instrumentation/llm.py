@@ -35,6 +35,10 @@ def _question(args: tuple, kwargs: dict) -> str:
     messages = kwargs.get("messages")
     if messages is None:
         messages = next((a for a in args if isinstance(a, list)), None)
+    if messages is None:  # a whole request body, e.g. a raw httpx client posting json=payload
+        bodies = (*args, *kwargs.values())
+        body = next((a for a in bodies if isinstance(a, dict) and "messages" in a), None)
+        messages = body["messages"] if body else None
     if isinstance(messages, list):
         for m in reversed(messages):
             if isinstance(m, dict) and m.get("role", "user") == "user":
@@ -189,6 +193,13 @@ def _begin(
         call = _Call(provider, model, version, prompt, loc.attrs() if loc else None)
         if online.should_sample():
             call.sample, call.question = True, _question(args, kwargs)
+            if not call.question:
+                _warn_once(
+                    "no-question",
+                    "llmops: online eval found no user message in this call's arguments "
+                    "(pass messages=..., a list of messages, or a request dict with 'messages'); "
+                    "evaluators that need the question skip it",
+                )
         call.attach()
         return call
     except Exception:  # noqa: BLE001

@@ -8,6 +8,11 @@ until 1.0 any release may change behavior.
 First public release. The project is still alpha (`Development Status :: 3 - Alpha`): it works end to end,
 but expect rough edges and changes between versions. Nothing was uploaded before this version.
 
+### Fixed
+- **Online eval with raw HTTP clients**: when a tracked function receives the whole OpenAI-style request body
+  (for example `json=payload` with `messages` inside), the question is now found, so the judge scores the call
+  instead of skipping it silently; when no user message can be found the SDK now warns once.
+
 ### Added
 - **Byte budget for the SDK buffer** (`LLMOPS_QUEUE_MAX_BYTES`, default 32 MiB): a few huge events can no longer fill memory before the 10,000-event cap; the oldest are dropped.
 - **Byte budget for the server queues** (`LLMOPS_WRITER_QUEUE_MAX_BYTES`, default 128 MiB; `LLMOPS_LOKI_QUEUE_MAX_BYTES`,

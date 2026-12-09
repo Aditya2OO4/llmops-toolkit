@@ -185,3 +185,40 @@ def test_worker_defers_at_most_max_defer(online_sdk, monkeypatch):
     online.in_flight.enter()  # never finishes: constant load
     ask([{"role": "user", "content": "q"}])
     assert scored.wait(2)  # scored anyway after the max wait
+
+
+def test_question_found_in_a_whole_request_body(online_sdk, monkeypatch):
+    """A raw httpx client passes the OpenAI-style body (json=payload) whole, as a method arg."""
+    client, configure = online_sdk
+    configure(online_eval_sample=1.0)
+    seen = []
+    monkeypatch.setitem(registry._REGISTRY, "relevance", lambda ctx: seen.append(ctx.question))
+
+    class Client:
+        @lo.track_llm("groq", "fake-model")
+        def complete(self, payload):
+            return openai_response()
+
+    msgs = [{"role": "system", "content": "be brief"}, {"role": "user", "content": "q?"}]
+    body = {"model": "fake-model", "messages": msgs}
+    Client().complete(body)
+    events(client, "eval")
+    assert seen == ["q?"]
+
+
+def test_no_question_warns_once(online_sdk, monkeypatch, caplog):
+    from llmops_toolkit.instrumentation import llm
+
+    llm._warned.discard("no-question")
+    client, configure = online_sdk
+    configure(online_eval_sample=1.0)
+    monkeypatch.setitem(registry._REGISTRY, "relevance", lambda ctx: None)
+
+    @lo.track_llm("fake", "fake-model")
+    def opaque(n: int):
+        return openai_response()
+
+    opaque(1)
+    opaque(2)
+    events(client, "eval")
+    assert sum("no user message" in r.getMessage() for r in caplog.records) == 1
