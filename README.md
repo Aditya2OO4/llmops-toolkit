@@ -21,7 +21,8 @@ quality drop, a silent app, unusual visitors or a fresh install).
 > **Status: alpha (0.1.0).** It works end to end and every change passes CI, but expect rough edges and
 > changes between versions. Known gaps: the screens have no login yet, so keep the server on 127.0.0.1
 > (the default); it has been tested at small volumes by one maintainer, not under production load; the
-> PostgreSQL stack checks run on Python 3.12 (3.10 to 3.14 run the unit tests); the screens are English only.
+> PostgreSQL stack checks run on Python 3.12 (3.10 to 3.14 run the unit tests, and 3.14 also runs two real
+> server processes on PostgreSQL); the screens are English only.
 
 ![A tour of the demo: Needs attention, Requests, App map, AI usage, Quality](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/demo.gif)
 

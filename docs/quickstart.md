@@ -342,7 +342,8 @@ loaded by the dev stack) and data retention (`python -m llmops_server.retention 
 replicas: each process has its own `/metrics` (Prometheus would see a different one on each scrape), its own
 writer queue and its own beacon rate limits (so the limits multiply). PostgreSQL advisory locks make a second
 process mostly harmless (migrations run one at a time, and retention, the Needs attention evaluation and alerts
-run in one process per round, so an alert is not sent twice), but they do not fix the three points above. One
+run in one process per round, so an alert is not sent twice; CI starts two real processes on one database to
+check this), but they do not fix the three points above. One
 process handles thousands of events per second; scale your apps, not the llmops server.
 
 

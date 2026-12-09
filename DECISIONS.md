@@ -308,3 +308,7 @@ Format: `date - phase - decision - reason`
   it to repeat what CI already runs adds nothing). Was: unit suite on 3.14 only. Now also real server processes:
   the `two-servers` job runs on 3.12 and 3.14 (uvicorn, psycopg, migrations, background jobs). Stack images and the
   wheel check stay on 3.12 (the Docker image pins its Python; the README does not promise more).
+- 2026-12-09 - release-finish R2e - backlog: every R2 gap is closed (server byte budget R2a, two real processes R2b,
+  F-024 real TLS R2c) or accepted with a reason (3.14 CI only R2d; no login on the screens, keep 127.0.0.1; tested at
+  small volumes by one maintainer; A7 and step renaming not built by decision; English only). The R1 cheap fixes were
+  done in b0b58fe. README status line and quickstart "one server process" note now mention the two-process check.
