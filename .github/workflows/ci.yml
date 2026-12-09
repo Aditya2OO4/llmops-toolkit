@@ -87,10 +87,15 @@ jobs:
 
   two-servers:
     # R2 (review-1 F-017): two real server processes on one empty PostgreSQL (migration lock,
-    # batch dedupe across processes, job locks, no lock left held).
+    # batch dedupe across processes, job locks, no lock left held). 3.14 too: the only place real
+    # server processes run on 3.14 (the stack images and the wheel check use 3.12).
     needs: [unit]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
     services:
       postgres:
         image: postgres:16.4
@@ -104,7 +109,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install
         run: pip install -e ".[server]"

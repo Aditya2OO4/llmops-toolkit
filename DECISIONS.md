@@ -304,3 +304,7 @@ Format: `date - phase - decision - reason`
   0.28 reads) and pins the webhook name to it. Proven: delivered with SNI and Host = the original name; refused when
   the certificate is for another name, for the IP alone, or from an untrusted CA. Mutation check: without
   `sni_hostname` 2 of 4 fail (delivery, and an IP-only certificate was accepted). Closes the B5 "not exercised" note.
+- 2026-12-09 - release-finish R2d - Python 3.14: accepted as CI-only (not installed on the dev machine; installing
+  it to repeat what CI already runs adds nothing). Was: unit suite on 3.14 only. Now also real server processes:
+  the `two-servers` job runs on 3.12 and 3.14 (uvicorn, psycopg, migrations, background jobs). Stack images and the
+  wheel check stay on 3.12 (the Docker image pins its Python; the README does not promise more).
