@@ -85,6 +85,34 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  two-servers:
+    # R2 (review-1 F-017): two real server processes on one empty PostgreSQL (migration lock,
+    # batch dedupe across processes, job locks, no lock left held).
+    needs: [unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16.4
+        env:
+          POSTGRES_USER: llmops
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: llmops
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U llmops" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[server]"
+      - name: Two server processes on one database
+        env:
+          LLMOPS_DB_URL: postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops
+        run: python scripts/ci_two_servers.py
+
   stack:
     # Skipped (green) until Phase 1 creates the compose file.
     # U7: core = postgres + server (+ demo app); advanced = + Prometheus, Loki, Grafana (every check).

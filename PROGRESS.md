@@ -68,7 +68,7 @@ Then verify (needs the upload): in a clean venv `pip install --index-url https:/
 Owner decisions still open: F-023 default (accepting an incoming trace header stays on), F-025 (Host check: users with their own DNS name must set `LLMOPS_ALLOWED_HOSTS`),
 F-014 salt warning (unconditional), F-029 (tracked internal files stay public or not).
 B5 (2026-11-12, owner asked for the rest): F-018, F-019, F-024, F-027 fixed and F-029 checked (DECISIONS.md, B5 lines); pushed (c159159); owner reported `ci` + `ui` green 2026-11-12. 637 Python tests pass locally.
-Known and not done: byte budget for the SERVER queues (the SDK buffer has one since 2026-11-26); two real server processes were never started (locks proven by unit tests and "none left held" in CI);
+Known and not done: byte budget for the SERVER queues (the SDK buffer has one since 2026-11-26); two real server processes: closed 2026-12-09 by the `two-servers` CI job (R2b);
 Python 3.14 was only ever run in CI. (Closed 2026-11-26, committed in ee60b8d: SDK byte budget and built-in redaction of captured content, see DECISIONS.)
 After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 
@@ -77,7 +77,8 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 ## Resume here (read only this section, the status table above and the file map)
 - **RELEASE-FINISH 2026-12-05 - START HERE:** branch `release-finish` off origin/main 0686176 (PRs #1-#3 merged: PeriodicJob
   cleanup and the soft light theme). Local only, NOT pushed, no upstream set. Owner's plan, one batch per "go R<n>": R1 privacy and
-  repo hygiene (DONE, reported, waiting for "go R2"); R2 known gaps (server writer/Loki byte budget, CI check with two real server
+  repo hygiene (DONE, pushed); R2 IN PROGRESS 2026-12-09: R2a server byte budget (ff9795f) and R2b two-server CI job
+  (`scripts/ci_two_servers.py`, 9/9 OK locally) committed, NOT pushed; next R2c F-024 real HTTPS, R2d Python 3.14, R2e backlog; R2 known gaps (server writer/Loki byte budget, CI check with two real server
   processes, F-024 against a real local HTTPS server, Python 3.14, cheap R1 fixes; then the backlog below, each gap closed or
   accepted with a reason); R3 release runbook (OPEN lines of DECISIONS.md with a recommendation each, `docs/RELEASE.md`).
   The agent never uploads, pushes, tags or changes visibility; the owner does.

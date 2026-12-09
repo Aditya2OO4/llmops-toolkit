@@ -292,3 +292,10 @@ Format: `date - phase - decision - reason`
   METRICS.md is frozen: no new reason value and no new gauge. `overloaded` (429) is true at 90% of rows OR
   bytes. The batch the thread is working on keeps counting until it is done, so a batch held through a
   database outage cannot let the queue grow past the budget. Additive; no contract change.
+- 2026-12-09 - release-finish R2b - F-017 two real processes: new CI job `two-servers` runs
+  `scripts/ci_two_servers.py`: two `python -m llmops_server.serve` processes started back to back on one EMPTY
+  PostgreSQL (16.4 service). Checks: both start and the schema is migrated once; 100 events split across both are
+  all stored; one llm batch sent to both is stored once; with the retention lock held by the script, an expired
+  span survives ~5 retention rounds in each process and is deleted once the lock is freed; no failure in either
+  log; no advisory lock held after both stop. Run locally against postgres:16.4 in Docker: 9/9 OK. Still per
+  process (documented, not fixed): /metrics, writer queue, beacon limits.
