@@ -80,6 +80,7 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
+  flex-shrink: 0;
   cursor: pointer;
 }
 

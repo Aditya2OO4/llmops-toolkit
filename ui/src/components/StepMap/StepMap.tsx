@@ -7,7 +7,7 @@ import { caption, weight, type Show } from "./show";
 import styles from "./StepMap.module.css";
 
 const BOX_W = 176;
-const BOX_H = 76;
+const BOX_H = 92; // room for a step name on two lines (padding 16 + 2 x 22 + caption 18 + bar + gaps)
 const GAP_X = 56;
 const GAP_Y = 16;
 const PAD = 8;
