@@ -78,7 +78,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 - **RELEASE-FINISH 2026-12-05 - START HERE:** branch `release-finish` off origin/main 0686176 (PRs #1-#3 merged: PeriodicJob
   cleanup and the soft light theme). Local only, NOT pushed, no upstream set. Owner's plan, one batch per "go R<n>": R1 privacy and
   repo hygiene (DONE, pushed); R2 IN PROGRESS 2026-12-09: R2a server byte budget (ff9795f) and R2b two-server CI job
-  (`scripts/ci_two_servers.py`, 9/9 OK locally) committed, NOT pushed; next R2c F-024 real HTTPS, R2d Python 3.14, R2e backlog; R2 known gaps (server writer/Loki byte budget, CI check with two real server
+  (`scripts/ci_two_servers.py`, 9/9 OK locally) committed, NOT pushed; R2c F-024 real TLS test (`tests/test_r2_webhook_tls.py`) committed; next R2d Python 3.14, R2e backlog; R2 known gaps (server writer/Loki byte budget, CI check with two real server
   processes, F-024 against a real local HTTPS server, Python 3.14, cheap R1 fixes; then the backlog below, each gap closed or
   accepted with a reason); R3 release runbook (OPEN lines of DECISIONS.md with a recommendation each, `docs/RELEASE.md`).
   The agent never uploads, pushes, tags or changes visibility; the owner does.
@@ -112,7 +112,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
     (`X-LLMOps-Batch`, NUL removal, token/retries caps, "429 means nothing stored"); F-023 trace-header default (kept ON); F-025 Host check
     (people using their own DNS name must set `LLMOPS_ALLOWED_HOSTS`); F-014 salt warning (unconditional); F-029
     (the commit author email becomes public; tracked internal files stay public or not); mark G3 and Phase 15 rows done.
-  - **Not proven / known gaps:** F-024 webhook pinning against a real HTTPS server; two real server processes (advisory locks only unit-tested);
+  - **Not proven / known gaps:** (F-024 real TLS and two real server processes closed 2026-12-09, R2b/R2c);
     Python 3.14 only in CI; byte budget for the SERVER queues not built (the SDK buffer has one, and captured content is pattern-redacted, since 2026-11-26);
     A7 (explain this step) and renaming steps in the UI not built by decision.
   - **Next session menu:** (1) answer the version decision and give the legal name, then I do the license + version + changelog; (2) check the

@@ -299,3 +299,8 @@ Format: `date - phase - decision - reason`
   span survives ~5 retention rounds in each process and is deleted once the lock is freed; no failure in either
   log; no advisory lock held after both stop. Run locally against postgres:16.4 in Docker: 9/9 OK. Still per
   process (documented, not fixed): /metrics, writer queue, beacon limits.
+- 2026-12-09 - release-finish R2c - F-024 against real TLS: `tests/test_r2_webhook_tls.py` starts an HTTPS server on
+  127.0.0.1 with a certificate from a test CA (`trustme`, new dev dependency; trusted via SSL_CERT_FILE, which httpx
+  0.28 reads) and pins the webhook name to it. Proven: delivered with SNI and Host = the original name; refused when
+  the certificate is for another name, for the IP alone, or from an untrusted CA. Mutation check: without
+  `sni_hostname` 2 of 4 fail (delivery, and an IP-only certificate was accepted). Closes the B5 "not exercised" note.
