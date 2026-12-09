@@ -7,7 +7,7 @@ from sqlalchemy import Connection, and_, case, func, or_, select
 from llmops_server.api_ui.queries import dt
 from llmops_server.models import EvalRun, EvalScore, LlmCall, Span
 from llmops_server.models_ui import logs, minute_rollups, route_rollups
-from llmops_server.ui_view import epoch
+from llmops_server.ui_view import epoch, time_inside
 
 Windows = list[tuple[float, float]]
 M, R = minute_rollups.c, route_rollups.c
@@ -90,14 +90,23 @@ def slowest_requests(conn: Connection, app: str, env: str, start: float, end: fl
 
 
 def llm_time(conn: Connection, trace_ids: list[str]) -> float:
-    """Milliseconds spent in AI steps inside these requests."""
+    """Milliseconds spent in AI steps while these requests were open (overlaps counted once;
+    a judge that runs after the response does not count)."""
     if not trace_ids:
         return 0.0
     c = Span.__table__.c
-    stmt = select(func.coalesce(func.sum(c.duration_ms), 0)).where(
-        c.trace_id.in_(trace_ids), c.kind == "llm"
+    stmt = select(c.trace_id, c.kind, c.start_ts, c.duration_ms).where(
+        c.trace_id.in_(trace_ids), c.kind.in_(("http_server", "llm"))
     )
-    return float(conn.execute(stmt).scalar_one())
+    roots: dict[str, tuple[float, float]] = {}
+    llm: dict[str, list[tuple[float, float]]] = {}
+    for tid, kind, start, dur in conn.execute(stmt):
+        a = epoch(start) * 1000
+        if kind == "http_server":
+            roots[tid] = (a, a + float(dur))
+        else:
+            llm.setdefault(tid, []).append((a, a + float(dur)))
+    return sum(time_inside(*roots[t], llm.get(t, [])) for t in roots)
 
 
 def error_messages(conn: Connection, app: str, env: str, since: float, recent: float):

@@ -25,7 +25,7 @@ from llmops_server.api_ui.step_names import STEP_NAMES
 from llmops_server.appmap.steps import step_for_span
 from llmops_server.models import LlmCall, Span
 from llmops_server.trace_data import load_trace, trace_logs
-from llmops_server.ui_view import epoch, waterfall
+from llmops_server.ui_view import epoch, time_inside, waterfall
 
 Tab = Literal["failed", "slowest", "recent"]
 S = Span.__table__.c
@@ -141,17 +141,8 @@ def _ai_ms_inside(rows: list[dict], root: dict) -> float:
     """AI time while the request was open: LLM spans clipped to the request and merged where they
     overlap. Online-eval judge calls join the trace after the response, so they do not count."""
     lo, hi = root["offset_ms"], root["offset_ms"] + root["duration_ms"]
-    parts = sorted(
-        (max(r["offset_ms"], lo), min(r["offset_ms"] + r["duration_ms"], hi))
-        for r in rows
-        if r["kind"] == "llm"
-    )
-    total, end = 0.0, lo
-    for a, z in parts:
-        a = max(a, end)
-        if z > a:
-            total, end = total + z - a, z
-    return total
+    llm = [(r["offset_ms"], r["offset_ms"] + r["duration_ms"]) for r in rows if r["kind"] == "llm"]
+    return time_inside(lo, hi, llm)
 
 
 def story(conn: Connection, trace_id: str) -> RequestStory | None:

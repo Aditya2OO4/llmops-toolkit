@@ -133,6 +133,16 @@ def test_slow002_fires_when_the_ai_is_most_of_the_wait(client):
     assert f.title == "The slowest requests spend 80% of their time waiting for the AI"
 
 
+def test_slow002_counts_only_ai_time_inside_the_request(client):
+    """An online-eval judge joins the trace after the response; it is not waiting time."""
+    events = _with_slow_ai(20, 4000)
+    slow = events[-2]
+    judge = {**ai_step(slow, 3000), "start_ts": slow["start_ts"] + 6}  # the request ended at +5 s
+    send(client, [*events, judge])
+    (f,) = run_rule(client, "SLOW-002")
+    assert f.numbers["ai_share"] == 0.8
+
+
 def test_slow002_quiet_when_the_ai_is_a_small_part(client):
     send(client, _with_slow_ai(20, 1000))
     assert run_rule(client, "SLOW-002") == []
