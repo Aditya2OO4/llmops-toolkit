@@ -122,3 +122,15 @@ def test_requests_tabs(client):
 def test_requests_validation(client, bad):
     body = client.get(f"/api/v1/apps/shop/requests?{bad}")
     assert body.status_code == 400 and body.json()["error"]["code"] == "bad_request"
+
+
+def test_story_ai_time_counts_only_time_inside_the_request(client):
+    """An online-eval judge joins the trace after the response; overlapping calls count once."""
+    client.app.state.clock = lambda: NOW
+    tid, events = story_events()
+    root = events[0]
+    late_judge = {**ai_step(root, 1500), "start_ts": T + 3.4}  # the request ended at T + 2.4
+    overlap = {**ai_step(root, 1000), "start_ts": T + 0.5}  # inside the 2.1 s call
+    send(client, [*events, late_judge, overlap])
+    s = RequestStory.model_validate(client.get(f"/api/v1/requests/{tid}").json())
+    assert s.headline.ai_ms == 2100 and s.headline.ai_share == pytest.approx(0.875)
