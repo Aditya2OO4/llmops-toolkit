@@ -35,6 +35,10 @@ jobs:
         run: |
           cd ui && npm ci && npm run build && cd ..
           rm -rf llmops_server/static && cp -r ui/dist llmops_server/static
+      - name: README images as full links for PyPI
+        # The repo README uses relative paths (they show on GitHub, also while private); PyPI shows the
+        # README without the repo, so the package gets links to the files at this tag.
+        run: sed -i -E 's#\]\((docs/img/[^)]+)\)#](https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/)#g' README.md
       - name: Build and check
         run: pip install build twine httpx && python -m build && twine check dist/*
       - name: Clean-venv install runs the README quick start

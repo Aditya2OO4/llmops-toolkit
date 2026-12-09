@@ -334,3 +334,7 @@ Format: `date - phase - decision - reason`
   rate limit apart from the 120b most apps use). prices.json adds groq/openai/gpt-oss-120b 0.15/0.60 and gpt-oss-20b
   0.075/0.30 USD per 1M (Groq's models table, 2026-12; Groq's per-model pages show higher numbers: verify). The old Llama
   price entries stay for older apps; quickstart, .env.example and `llmops init` examples use the served models.
+- 2026-12-09 - README images - Back to relative `docs/img/` paths: the raw.githubusercontent.com links from R1 404
+  while the repo is private, so the README showed no images or GIF (owner request). PyPI still gets working images:
+  release.yml rewrites `](docs/img/...)` to raw links at the tag before `python -m build`; tests/test_release_version.py
+  checks both. A local `python -m build` (TestPyPI dry run) keeps relative paths, so images do not show there.

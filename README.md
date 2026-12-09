@@ -10,11 +10,11 @@ quality drop, a silent app, unusual visitors or a fresh install).
 
 | Is my app OK right now? | Did my last change make answers better or worse? |
 |---|---|
-| ![Overview](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/overview.png) | ![Quality](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/quality.png) |
+| ![Overview](docs/img/overview.png) | ![Quality](docs/img/quality.png) |
 | **What should I fix first?** | **Where do my time and money go?** |
-| ![Needs attention](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/attention.png) | ![AI usage](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/ai-usage.png) |
+| ![Needs attention](docs/img/attention.png) | ![AI usage](docs/img/ai-usage.png) |
 | **How does my app work?** | |
-| ![App map](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/map.png) | |
+| ![App map](docs/img/map.png) | |
 
 ## Quick start
 
@@ -24,7 +24,7 @@ quality drop, a silent app, unusual visitors or a fresh install).
 > PostgreSQL stack checks run on Python 3.12 (3.10 to 3.14 run the unit tests, and 3.14 also runs two real
 > server processes on PostgreSQL); the screens are English only.
 
-![A tour of a real FastAPI + Groq app (real requests and AI calls): Needs attention, Requests, a request story, App map, AI usage, Quality](https://raw.githubusercontent.com/Aditya2OO4/llmops-toolkit/main/docs/img/demo.gif)
+![A tour of a real FastAPI + Groq app (real requests and AI calls): Needs attention, Requests, a request story, App map, AI usage, Quality](docs/img/demo.gif)
 
 ```bash
 pip install "llmops-toolkit[cli,server]"   # the server, the screens and the llmops command

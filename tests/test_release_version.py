@@ -61,11 +61,16 @@ def test_license_is_an_spdx_expression():
     assert (ROOT / "LICENSE").exists()
 
 
-def test_readme_images_show_on_pypi():
-    # PyPI renders the README without the repo, so relative image paths break there.
+def test_readme_images_show_on_github_and_pypi():
+    # Relative paths show on GitHub (also while the repo is private); raw.githubusercontent.com
+    # links 404 until it is public. PyPI renders the README without the repo, so release.yml
+    # rewrites docs/img/ paths to full links at the tag before building.
     images = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", _read("README.md"))
     assert images
     for src in images:
-        assert src.startswith("https://"), src
-        rel = src.split("/main/", 1)[1]
-        assert (ROOT / rel).exists(), src
+        assert src.startswith("docs/img/"), src
+        assert (ROOT / src).exists(), src
+    release = _read(".github/workflows/release.yml")
+    rewrite = next(line for line in release.splitlines() if "docs/img/" in line and "sed" in line)
+    assert "raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}" in rewrite
+    assert release.index(rewrite) < release.index("python -m build")
