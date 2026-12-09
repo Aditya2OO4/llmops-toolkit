@@ -66,7 +66,7 @@ address, so the server saw a non-loopback caller. About 90 scripted checks plus 
 - A line break in a name inside an alert email subject is flattened instead of failing the email.
 
 ## Open, for the owner
-- **Commit author email is public** once the repo is public: all 109 commits carry `adityasnalla1412@gmail.com` (F-029).
+- **Commit author email is public** once the repo is public: all 109 commits carry the commit author email (F-029).
   Removing it means rewriting history and force-pushing; a "keep my email private" setting only affects new commits.
 - **Dev-only npm findings** (2 critical, `vitest` / `tinypool`; 11 moderate): test tooling, never shipped. They matter only
   if someone runs the tests against untrusted code. Upgrade vitest when convenient.

@@ -109,8 +109,8 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
     sdist check); the owner's TestPyPI account and token (nothing in the repo publishes); README GIF (TODO at README.md line 22).
   - **Owner approvals still open (DECISIONS.md, OPEN lines):** frozen-contract wording from B2 (beacon key, per-prefix limits) and B3
     (`X-LLMOps-Batch`, NUL removal, token/retries caps, "429 means nothing stored"); F-023 trace-header default (kept ON); F-025 Host check
-    (people using their own DNS name must set `LLMOPS_ALLOWED_HOSTS`); F-014 salt warning (unconditional); F-029 (commit author email
-    `adityasnalla1412@gmail.com` becomes public; tracked internal files stay public or not); mark G3 and Phase 15 rows done.
+    (people using their own DNS name must set `LLMOPS_ALLOWED_HOSTS`); F-014 salt warning (unconditional); F-029
+    (the commit author email becomes public; tracked internal files stay public or not); mark G3 and Phase 15 rows done.
   - **Not proven / known gaps:** F-024 webhook pinning against a real HTTPS server; two real server processes (advisory locks only unit-tested);
     Python 3.14 only in CI; byte budget for the SERVER queues not built (the SDK buffer has one, and captured content is pattern-redacted, since 2026-11-26);
     A7 (explain this step) and renaming steps in the UI not built by decision.
@@ -168,7 +168,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   still missing), `docs/why-not-otel.md`, PyPI packaging, license, changelog. Acceptance (CI): `python -m build` succeeds,
   `twine check` passes, a fresh venv install runs `llmops version`. Amendment: the published Docker image includes the UI
   build. Proposed by U7 (owner to decide): a Lighthouse job on the real build (measured by hand: 94-96 perf, 100 a11y).
-- **Phase 15 additions (owner approved 2026-10-22, found connecting the ai-interview app):** (1) `llmops doctor` with no
+- **Phase 15 additions (owner approved 2026-10-22, found connecting the owner's own app):** (1) `llmops doctor` with no
   key prints `LocalProtocolError` (empty `Bearer ` header, `llmops_cli/doctor.py`); say "LLMOPS_API_KEY not set" and skip the
   check. (2) SDK default URL `http://localhost:8765` (`llmops_toolkit/config.py`) fails on Windows (IPv6 first); use
   127.0.0.1. (3) SDK warns only "could not deliver"; at `init()` warn once that LLMOPS_API_KEY is empty (never raise).

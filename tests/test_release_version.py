@@ -49,3 +49,23 @@ def test_install_lines_need_no_pin_or_pre_flag():
         assert "pip install" in text
         assert "--pre" not in text, rel
         assert "llmops-toolkit==" not in text and "releases/download" not in text, rel
+
+
+def test_license_is_an_spdx_expression():
+    # The TOML-table form is deprecated (setuptools drops it 2027-02-18); PEP 639 forbids the
+    # license classifier next to an expression.
+    text = _read("pyproject.toml")
+    assert re.search(r'^license = "MIT"$', text, re.M)
+    assert re.search(r'^license-files = \["LICENSE"\]$', text, re.M)
+    assert "License ::" not in text
+    assert (ROOT / "LICENSE").exists()
+
+
+def test_readme_images_show_on_pypi():
+    # PyPI renders the README without the repo, so relative image paths break there.
+    images = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", _read("README.md"))
+    assert images
+    for src in images:
+        assert src.startswith("https://"), src
+        rel = src.split("/main/", 1)[1]
+        assert (ROOT / rel).exists(), src
