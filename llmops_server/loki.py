@@ -35,9 +35,13 @@ class LokiClient(BatchWorker):
     )
 
     def __init__(
-        self, url: str, max_queue: int = 20_000, client: httpx.Client | None = None
+        self,
+        url: str,
+        max_queue: int = 20_000,
+        client: httpx.Client | None = None,
+        max_bytes: int = 0,
     ) -> None:
-        super().__init__(max_queue=max_queue, batch_size=500, flush_s=1.0)
+        super().__init__(max_queue=max_queue, batch_size=500, flush_s=1.0, max_bytes=max_bytes)
         self.url = url.rstrip("/")
         self.enabled = bool(self.url)
         self._client = client or httpx.Client(timeout=10)

@@ -16,6 +16,17 @@ def epoch(value: Any) -> float:
     return float(value)
 
 
+def time_inside(lo: float, hi: float, parts: list[tuple[float, float]]) -> float:
+    """How much of [lo, hi] the (start, end) parts cover, overlaps counted once. Used for "time
+    waiting for the AI": a judge that scores the reply joins the trace after the response."""
+    total, end = 0.0, lo
+    for a, z in sorted((max(a, lo), min(z, hi)) for a, z in parts):
+        a = max(a, end)
+        if z > a:
+            total, end = total + z - a, z
+    return total
+
+
 def waterfall(spans: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], float, float]:
     """Order spans depth-first (children by start time) and compute bar offsets in percent.
 

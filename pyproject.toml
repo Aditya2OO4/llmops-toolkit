@@ -1,20 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "llmops-toolkit"
-version = "0.2.0a1"
+version = "0.1.0"
 description = "One-command monitoring and evaluation for LLM-powered Python backends."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Aditya"}]
 keywords = ["llm", "monitoring", "observability", "evaluation", "fastapi", "celery"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Framework :: FastAPI",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
@@ -47,7 +47,7 @@ server = [
 eval = ["pyyaml>=6.0"]
 # packaging: kombu 5.7.0 imports it in its Redis transport without declaring it (2026-11)
 celery = ["celery>=5.3", "redis>=5.0", "sqlalchemy>=2.0", "packaging>=23.0"]
-dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.5", "celery>=5.3", "redis>=5.0"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.5", "celery>=5.3", "redis>=5.0", "trustme>=1.1"]
 
 [project.urls]
 Homepage = "https://github.com/Aditya2OO4/llmops-toolkit"

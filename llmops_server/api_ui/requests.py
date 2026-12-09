@@ -25,7 +25,7 @@ from llmops_server.api_ui.step_names import STEP_NAMES
 from llmops_server.appmap.steps import step_for_span
 from llmops_server.models import LlmCall, Span
 from llmops_server.trace_data import load_trace, trace_logs
-from llmops_server.ui_view import epoch, waterfall
+from llmops_server.ui_view import epoch, time_inside, waterfall
 
 Tab = Literal["failed", "slowest", "recent"]
 S = Span.__table__.c
@@ -137,6 +137,14 @@ def _jsonable(span: dict[str, Any]) -> dict[str, Any]:
     return out | {"status": span["status"], "attrs": span.get("attrs") or {}}
 
 
+def _ai_ms_inside(rows: list[dict], root: dict) -> float:
+    """AI time while the request was open: LLM spans clipped to the request and merged where they
+    overlap. Online-eval judge calls join the trace after the response, so they do not count."""
+    lo, hi = root["offset_ms"], root["offset_ms"] + root["duration_ms"]
+    llm = [(r["offset_ms"], r["offset_ms"] + r["duration_ms"]) for r in rows if r["kind"] == "llm"]
+    return time_inside(lo, hi, llm)
+
+
 def story(conn: Connection, trace_id: str) -> RequestStory | None:
     spans, calls = load_trace(conn, trace_id)
     if not spans and not calls:
@@ -160,6 +168,11 @@ def story(conn: Connection, trace_id: str) -> RequestStory | None:
     by_span = {c["span_id"]: c for c in calls}
     llm_ms = sum(r["duration_ms"] for r in rows if r["kind"] == "llm")
     ai_ms = llm_ms or sum(c["latency_ms"] for c in calls)
+    request_ms = total_ms
+    if http is not None:  # the request's own length: a judge may extend the trace after it
+        request_ms = max(float(root["duration_ms"]), 0.001)
+        if llm_ms:
+            ai_ms = _ai_ms_inside(rows, root)
     slowest = max(calls, key=lambda c: c["latency_ms"], default=None)
     failed = (http is not None and (http.status or 0) >= 500) or (
         root is not None and root["status"] == "error"
@@ -198,7 +211,7 @@ def story(conn: Connection, trace_id: str) -> RequestStory | None:
         http=http,
         headline=StoryHeadline(
             ai_ms=round(ai_ms, 3),
-            ai_share=round(min(ai_ms / total_ms, 1.0), 4) if total_ms else 0.0,
+            ai_share=round(min(ai_ms / request_ms, 1.0), 4) if request_ms else 0.0,
             model=slowest["model"] if slowest else None,
             provider=slowest["provider"] if slowest else None,
         ),

@@ -21,7 +21,9 @@ const at = (ms: number) => `${(ms / 1000).toLocaleString("en-US", { minimumFract
 /** The headline: how long, and how much of it was the AI (P1). */
 export function storyText(s: Story): string[] {
   const t = en.story;
-  const first = s.outcome === "failed" ? t.failedAfter(duration(s.total_ms), s.http?.status ?? null) : t.took(duration(s.total_ms));
+  // The request's own length: an online-eval judge can add spans to the trace after the response.
+  const took = s.http && s.steps[0] ? s.steps[0].duration_ms : s.total_ms;
+  const first = s.outcome === "failed" ? t.failedAfter(duration(took), s.http?.status ?? null) : t.took(duration(took));
   const h = s.headline;
   const model = [h.provider, h.model].filter(Boolean).join(", ");
   const second = h.ai_ms > 0 && model ? t.waited(duration(h.ai_ms), percent(h.ai_share), model) : t.noAi;

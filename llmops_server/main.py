@@ -92,8 +92,15 @@ def create_app(
             log.warning("could not read known apps (%s)", type(exc).__name__)
         client = httpx.Client(transport=loki_transport, timeout=10) if loki_transport else None
         app.state.engine = engine
-        app.state.writer = DbWriter(engine, max_queue=cfg.writer_queue_max)
-        app.state.loki = LokiClient(cfg.loki_url, max_queue=cfg.loki_queue_max, client=client)
+        app.state.writer = DbWriter(
+            engine, max_queue=cfg.writer_queue_max, max_bytes=cfg.writer_queue_max_bytes
+        )
+        app.state.loki = LokiClient(
+            cfg.loki_url,
+            max_queue=cfg.loki_queue_max,
+            client=client,
+            max_bytes=cfg.loki_queue_max_bytes,
+        )
         app.state.writer.start()
         app.state.loki.start()
         retention = RetentionJob.from_settings(engine, cfg)

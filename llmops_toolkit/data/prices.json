@@ -1,9 +1,11 @@
 {
   "_note": "USD per 1M tokens. A snapshot for convenience: provider prices change, so verify and override with LLMOPS_PRICING_FILE (same format). Unknown models cost 0 and log one warning.",
-  "updated": "2026-10",
+  "updated": "2026-12",
   "models": {
     "fake/fake-model": {"input": 1.0, "output": 2.0},
     "fake/fake-judge": {"input": 1.0, "output": 2.0},
+    "groq/openai/gpt-oss-120b": {"input": 0.15, "output": 0.6},
+    "groq/openai/gpt-oss-20b": {"input": 0.075, "output": 0.3},
     "groq/llama-3.3-70b-versatile": {"input": 0.59, "output": 0.79},
     "groq/llama-3.1-8b-instant": {"input": 0.05, "output": 0.08},
     "openai/gpt-4o": {"input": 2.5, "output": 10.0},

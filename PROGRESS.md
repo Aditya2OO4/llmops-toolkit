@@ -1,8 +1,7 @@
 # PROGRESS
 
-Current state (CHECKPOINT 2026-11-12): release prep (review-1, B0-B5) and the App map (A0-A6) are BUILT, merged to `main` and
-CI green (owner reported `ci` + `ui` green on 52a3e01). Nothing is published. Open: the license (needs the owner's legal name),
-the version/release order (see "CHECKPOINT" under "Resume here"), and the owner's approvals listed there.
+Current state (2026-12-05): everything is merged to `main` (0686176). Branch `release-finish` prepares the
+first public release, version 0.1.0 (alpha); see "RELEASE-FINISH" under "Resume here". Nothing is published.
 
 | Phase | Status | CI evidence / notes |
 |---|---|---|
@@ -69,13 +68,28 @@ Then verify (needs the upload): in a clean venv `pip install --index-url https:/
 Owner decisions still open: F-023 default (accepting an incoming trace header stays on), F-025 (Host check: users with their own DNS name must set `LLMOPS_ALLOWED_HOSTS`),
 F-014 salt warning (unconditional), F-029 (tracked internal files stay public or not).
 B5 (2026-11-12, owner asked for the rest): F-018, F-019, F-024, F-027 fixed and F-029 checked (DECISIONS.md, B5 lines); pushed (c159159); owner reported `ci` + `ui` green 2026-11-12. 637 Python tests pass locally.
-Known and not done: byte budget for the SERVER queues (the SDK buffer has one since 2026-11-26); two real server processes were never started (locks proven by unit tests and "none left held" in CI);
+Known and not done: byte budget for the SERVER queues (the SDK buffer has one since 2026-11-26); two real server processes: closed 2026-12-09 by the `two-servers` CI job (R2b);
 Python 3.14 was only ever run in CI. (Closed 2026-11-26, committed in ee60b8d: SDK byte budget and built-in redaction of captured content, see DECISIONS.)
 After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
+- **RELEASE-FINISH 2026-12-05 - START HERE:** branch `release-finish` off origin/main 0686176 (PRs #1-#3 merged: PeriodicJob
+  cleanup and the soft light theme). Local only, NOT pushed, no upstream set. Owner's plan, one batch per "go R<n>": R1 privacy and
+  repo hygiene (DONE, pushed); R2 IN PROGRESS 2026-12-09: R2a server byte budget (ff9795f) and R2b two-server CI job
+  (`scripts/ci_two_servers.py`, 9/9 OK locally) committed, NOT pushed; R2c F-024 real TLS test (`tests/test_r2_webhook_tls.py`) committed; R2d 3.14 = CI only, two-servers job now also on 3.14; R2e docs synced, R2 DONE; R3 DONE (`docs/RELEASE.md`: runbook + decisions D1-D8, `--prerelease` dropped).
+  Pushed 693354f; D1-D8 agreed 2026-12-09 and applied. NEXT = the owner: CI green, then follow RELEASE.md; R2 known gaps (server writer/Loki byte budget, CI check with two real server
+  processes, F-024 against a real local HTTPS server, Python 3.14, cheap R1 fixes; then the backlog below, each gap closed or
+  accepted with a reason); R3 release runbook (OPEN lines of DECISIONS.md with a recommendation each, `docs/RELEASE.md`).
+  The agent never uploads, pushes, tags or changes visibility; the owner does.
+  - **R1 commits:** version 0.1.0 everywhere + `tests/test_release_version.py` (fails on the old state); README status line with the
+    known gaps and "How this was built". Build check: `llmops_toolkit-0.1.0.tar.gz` / `llmops_toolkit-0.1.0-py3-none-any.whl`,
+    `twine check` PASSED, sdist = tracked files + setuptools metadata only (no `.env`).
+  - **R1 findings for R2e (cheap fixes):** README images are relative (`docs/img/*`) and will not show on PyPI; `project.license` as a
+    TOML table is deprecated (setuptools drops it 2027-02-18: use `license = "MIT"` + `license-files`, drop the license classifier);
+    owner decisions pending on what tracked internal files to remove or ignore (R1 report, DECISIONS 2026-12-05).
+  - **Not touched:** the 0.1.0a1 / 0.2.0a1 / 0.2.0.dev0 mentions in DECISIONS.md and older PROGRESS entries are history.
 - **2026-11-25 (pushed, CI green on 4644288: `ci` #82, `ui` #52):** built UI is committed in `llmops_server/static` with `BUILD_SOURCE_MANIFEST` (per-file hashes of `ui/` source; `python scripts/ui_static.py build` refreshes it, CI and a unit test check it; builds are NOT byte-identical across machines, so never diff built files). Server warns when the UI build is missing and when `LLMOPS_API_KEY` is weak (that text must not contain `/v1/ingest`: `scripts/ci_prod_check.py` greps logs for it). react-router-dom is 7.18.7. Security audit + live attack run: `docs/ui-review/security-audit-2026-11-25.md`. All branches are merged into main. Owner still decides: F-029 (public author email), going public, tag `v0.2.0a1`, real-URL install test.
 - **LAUNCH PREP 2026-11-24 (committed and pushed, CI green on 4644288):** version is now `0.2.0a1` (option (a) of the version decision; CHANGELOG merged into one
   entry). `.github/workflows/release.yml` builds UI + wheel on a `v*` tag and attaches it to a GitHub Release; README/quickstart install from that wheel
@@ -97,10 +111,10 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
     sdist check); the owner's TestPyPI account and token (nothing in the repo publishes); README GIF (TODO at README.md line 22).
   - **Owner approvals still open (DECISIONS.md, OPEN lines):** frozen-contract wording from B2 (beacon key, per-prefix limits) and B3
     (`X-LLMOps-Batch`, NUL removal, token/retries caps, "429 means nothing stored"); F-023 trace-header default (kept ON); F-025 Host check
-    (people using their own DNS name must set `LLMOPS_ALLOWED_HOSTS`); F-014 salt warning (unconditional); F-029 (commit author email
-    `adityasnalla1412@gmail.com` becomes public; tracked internal files stay public or not); mark G3 and Phase 15 rows done.
-  - **Not proven / known gaps:** F-024 webhook pinning against a real HTTPS server; two real server processes (advisory locks only unit-tested);
-    Python 3.14 only in CI; byte budget for the SERVER queues not built (the SDK buffer has one, and captured content is pattern-redacted, since 2026-11-26);
+    (people using their own DNS name must set `LLMOPS_ALLOWED_HOSTS`); F-014 salt warning (unconditional); F-029
+    (the commit author email becomes public; tracked internal files stay public or not); mark G3 and Phase 15 rows done.
+  - **Not proven / known gaps:** (F-024 real TLS and two real server processes closed 2026-12-09, R2b/R2c);
+    Python 3.14 CI only (unit + two-servers, accepted R2d); byte budgets for the SDK buffer (2026-11-26) and the server queues (R2a, 2026-12-09) are built;
     A7 (explain this step) and renaming steps in the UI not built by decision.
   - **Next session menu:** (1) answer the version decision and give the legal name, then I do the license + version + changelog; (2) check the
     Pages demo; (3) TestPyPI upload and clean-venv install; (4) mark G3/Phase 15 done and tidy PROGRESS; (5) whatever the owner wants next.
@@ -156,7 +170,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   still missing), `docs/why-not-otel.md`, PyPI packaging, license, changelog. Acceptance (CI): `python -m build` succeeds,
   `twine check` passes, a fresh venv install runs `llmops version`. Amendment: the published Docker image includes the UI
   build. Proposed by U7 (owner to decide): a Lighthouse job on the real build (measured by hand: 94-96 perf, 100 a11y).
-- **Phase 15 additions (owner approved 2026-10-22, found connecting the ai-interview app):** (1) `llmops doctor` with no
+- **Phase 15 additions (owner approved 2026-10-22, found connecting the owner's own app):** (1) `llmops doctor` with no
   key prints `LocalProtocolError` (empty `Bearer ` header, `llmops_cli/doctor.py`); say "LLMOPS_API_KEY not set" and skip the
   check. (2) SDK default URL `http://localhost:8765` (`llmops_toolkit/config.py`) fails on Windows (IPv6 first); use
   127.0.0.1. (3) SDK warns only "could not deliver"; at `init()` warn once that LLMOPS_API_KEY is empty (never raise).

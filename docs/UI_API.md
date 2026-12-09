@@ -172,4 +172,4 @@ a bad `range` or `limit` answers 400 `bad_request`.
   `tests/test_ui_map_contract.py`. A0 serves `state: "empty"` for every app; A2/A3 fill it.
 
 ## Setup status additions (G1)
-`GET /api/v1/setup/status` also returns `beacon_key` (public key for `guard.js`; null when the server has no API key) and `interactions_total` (click-timing reports received).
+`GET /api/v1/setup/status` also returns `beacon_key` (public key for `guard.js`; null when the beacon is off: no API key, or `LLMOPS_BEACON_KEY` unset, too short or equal to the API key) and `interactions_total` (click-timing reports received).

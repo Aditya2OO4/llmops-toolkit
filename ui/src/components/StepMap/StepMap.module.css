@@ -72,7 +72,15 @@
   font: inherit;
   font-weight: var(--fw-medium);
   text-align: left;
-  overflow-wrap: anywhere;
+  /* Long route names (POST /interviews/{interview_id}/answer) fill each line and stop at two,
+     so the caption below never runs into the next box; the full name is in the title. */
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  flex-shrink: 0;
   cursor: pointer;
 }
 

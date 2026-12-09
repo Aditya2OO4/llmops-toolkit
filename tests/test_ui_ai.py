@@ -47,6 +47,7 @@ def test_ai_usage_breakdowns_equal_the_raw_calls(client):
     top = ai.expensive[0]
     assert (top.trace_id, top.what, top.calls) == (want["trace"], "POST /apply", 2)
     assert top.cost_usd == pytest.approx(0.012) and len(ai.expensive) == 5
+    assert top.model == "fake-judge"  # the model that cost the most, not max() by name
     assert ai.expensive[1].what is None  # an AI call without an incoming request
 
 

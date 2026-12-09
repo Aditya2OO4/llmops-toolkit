@@ -1,9 +1,9 @@
 name: release
 
-# Push a tag like v0.2.0a1 (it must match the version in pyproject.toml). The job builds the UI into the
+# Push the tag v0.1.0 (it must match the version in pyproject.toml). The job builds the UI into the
 # package, builds the wheel and sdist, runs the clean-venv quick start against the wheel, and attaches
-# both files to a GitHub Release. The README install line points at that wheel, so nobody needs a PyPI
-# account. The built UI is also committed in llmops_server/static (ui.yml checks it is current), so a plain
+# both files to a GitHub Release. It does NOT upload to PyPI: the owner does that by hand (docs/RELEASE.md).
+# The built UI is also committed in llmops_server/static (ui.yml checks it is current), so a plain
 # `pip install git+https://...` has the screens too; this job rebuilds it anyway so a wheel is never stale.
 on:
   push:
@@ -42,4 +42,4 @@ jobs:
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" dist/* --prerelease --title "${GITHUB_REF_NAME}" --generate-notes
+        run: gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --generate-notes

@@ -1,17 +1,18 @@
 # Quickstart
 
-Status: 0.2.0a1 (alpha): the release wheel + `llmops server` works without the checkout or Docker.
+Status: 0.1.0 (alpha): `pip install` + `llmops server` works without the checkout or Docker.
 
 Built on PostgreSQL (traces, LLM calls, logs, evals) and the llmops server, which serves the UI.
 Prometheus (metrics), Loki (logs) and Grafana (dashboards) are optional: `llmops up --advanced`.
 
 ## From pip, no Docker (`llmops server`)
 ```bash
-pip install "llmops-toolkit[cli,server] @ https://github.com/Aditya2OO4/llmops-toolkit/releases/download/v0.2.0a1/llmops_toolkit-0.2.0a1-py3-none-any.whl"
+pip install "llmops-toolkit[cli,server]"    # the server, the screens and the llmops command
 llmops server    # http://127.0.0.1:8765/ ; writes a random LLMOPS_API_KEY to ./.env on first run
 ```
-The package is not on PyPI yet. The wheel on the GitHub Release (built by `.github/workflows/release.yml` when a
-`v*` tag is pushed) contains the screens; `pip install git+https://...` works too, because the built screens are committed in `llmops_server/static` (CI fails if they are out of date).
+Your app itself needs only `pip install llmops-toolkit` (the SDK, three small dependencies). The package on PyPI
+contains the screens; `pip install git+https://github.com/Aditya2OO4/llmops-toolkit` works too, because the built
+screens are committed in `llmops_server/static` (CI fails if they are out of date).
 Data goes to `LLMOPS_DB_URL`: by default a SQLite file in the current folder (`llmops-dev.db`), fine for
 trying it out. For an app you keep running use PostgreSQL, for example with one line of Docker:
 ```bash
@@ -115,6 +116,10 @@ raises into or blocks your app. Set `LLMOPS_URL=` (empty) to disable sending.
 (the server refuses every event without it) and `llmops doctor` says "LLMOPS_API_KEY not set".
 On Windows, `$env:LLMOPS_API_KEY = "..."` applies to the current PowerShell window only.
 Try it: `LLMOPS_API_KEY=... python examples/demo_app/sdk_demo.py`.
+The server queues what it accepted before storing it: about `LLMOPS_WRITER_QUEUE_MAX_BYTES` (default
+128 MiB, and `LLMOPS_WRITER_QUEUE_MAX` rows, default 50000) for the database and `LLMOPS_LOKI_QUEUE_MAX_BYTES`
+(default 64 MiB) for Loki; 0 = count only. At 90% of the database queue it answers 429 and the SDK holds
+its events and sends them again.
 
 ## Instrument a FastAPI app (Phase 4)
 ```python
@@ -169,9 +174,9 @@ lo.instrument_celery(celery_app)  # publish span, header propagation, task span 
 
 ## Track LLM calls (Phase 6)
 ```python
-@lo.track_llm(provider="groq", model="llama-3.3-70b-versatile", prompt_version="v3")
+@lo.track_llm(provider="groq", model="openai/gpt-oss-120b", prompt_version="v3")
 def answer(messages):
-    return client.chat.completions.create(model="llama-3.3-70b-versatile", messages=messages)
+    return client.chat.completions.create(model="openai/gpt-oss-120b", messages=messages)
 ```
 - Works on sync and async functions, and on streams (a returned stream or a generator):
   the call is recorded when the stream ends, is closed, or fails. TTFT = time to the first content chunk.
@@ -242,7 +247,7 @@ Judge scores are stored normalised (`value = (score - 1) / 4`) with the 1-5 scor
 is any OpenAI-compatible endpoint:
 
 ```bash
-export GROQ_API_KEY=...                    # default judge: Groq, llama-3.3-70b-versatile
+export GROQ_API_KEY=...                    # default judge: Groq, openai/gpt-oss-20b
 # or: LLMOPS_JUDGE_PROVIDER=openai LLMOPS_JUDGE_BASE_URL=https://api.openai.com/v1 #     LLMOPS_JUDGE_MODEL=gpt-4o-mini LLMOPS_JUDGE_API_KEY=...
 ```
 Every judge score records the judge provider/model, rubric version and rubric prompt hash: in the
@@ -337,7 +342,8 @@ loaded by the dev stack) and data retention (`python -m llmops_server.retention 
 replicas: each process has its own `/metrics` (Prometheus would see a different one on each scrape), its own
 writer queue and its own beacon rate limits (so the limits multiply). PostgreSQL advisory locks make a second
 process mostly harmless (migrations run one at a time, and retention, the Needs attention evaluation and alerts
-run in one process per round, so an alert is not sent twice), but they do not fix the three points above. One
+run in one process per round, so an alert is not sent twice; CI starts two real processes on one database to
+check this), but they do not fix the three points above. One
 process handles thousands of events per second; scale your apps, not the llmops server.
 
 

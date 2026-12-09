@@ -41,6 +41,11 @@ describe("request story logic", () => {
     expect(storyText(failed)).toEqual(["This request failed after 0.3 s with error 500.", "It did not use the AI model."]);
   });
 
+  it("says the request's own length when a judge ran after the response", () => {
+    // Online eval adds judge spans to the trace after the response, so total_ms is longer than the request.
+    expect(storyText({ ...known, total_ms: known.total_ms + 2500 })[0]).toBe("This request took 2.4 s.");
+  });
+
   it("puts logs at the moment they happened, between the steps, and ends with the response", () => {
     const lines = timeline(known).map((l) => ("step" in l ? l.step.label : "log" in l ? `log ${l.log.message}` : "end"));
     expect(lines).toEqual([

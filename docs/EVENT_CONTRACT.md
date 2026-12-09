@@ -114,9 +114,11 @@ Timing numbers and counts only: never key contents, form values, mouse paths or 
 is ignored for browsers.
 
 A browser cannot keep a secret, so `guard.js` posts to `/v1/ingest?key=<beacon key>` (`Content-Type: text/plain`, via
-`navigator.sendBeacon`). The beacon key is derived from the API key (shown on Setup), is accepted **only** here, **only** for
-`interaction` events (any other type is rejected with `not_allowed`), at most 10 events and 16 KB per request, and 60 events per
-visitor per minute (429). `Authorization: Bearer` with the API key still accepts every type.
+`navigator.sendBeacon`). The beacon key is its own setting `LLMOPS_BEACON_KEY` (random, not derived from the API key; shown on
+Setup), is accepted **only** here, **only** for `interaction` events (any other type is rejected with `not_allowed`), at most
+10 events and 16 KB per request, and 60 events per IP prefix per minute (429; there are also limits for all beacon traffic
+together and per service per day). It is accepted only for apps that already sent events with the API key; `ts` is clamped to
+server time +/- 5 minutes and `page` must be a plain path. `Authorization: Bearer` with the API key still accepts every type.
 
 ## Versioning
 A breaking change means a new path `/v2/ingest`, with `/v1` kept working for at

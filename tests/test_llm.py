@@ -195,14 +195,15 @@ def test_missing_usage_warns_once_and_records_zero(sdk, caplog):
 async def test_async_call(sdk):
     @lo.track_llm("fake", "fake-model", "v1")
     async def ask():
-        await asyncio.sleep(0.01)
+        await asyncio.sleep(0.05)
         return openai_response(4, 6)
 
     with lo.span("root"):
         await ask()
     (ev,), _ = collect(sdk)
     assert (ev["input_tokens"], ev["output_tokens"], ev["streaming"]) == (4, 6, False)
-    assert ev["latency_ms"] >= 10
+    # The Windows event loop clock ticks every ~15.6 ms, so the sleep can end up to one tick early.
+    assert ev["latency_ms"] >= 30
 
 
 async def test_async_error(sdk):

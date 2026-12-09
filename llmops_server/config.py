@@ -26,7 +26,9 @@ class ServerSettings(BaseSettings):
     beacon_max_per_day: int = Field(default=200_000, ge=1)  # stored beacon rows per service per day
     beacon_allowed_origins: str = ""  # comma-separated page origins; empty = any (F-003)
     writer_queue_max: int = 50_000
+    writer_queue_max_bytes: int = Field(default=128 * 1024 * 1024, ge=0)  # about; 0 = count only
     loki_queue_max: int = 20_000
+    loki_queue_max_bytes: int = Field(default=64 * 1024 * 1024, ge=0)  # about; 0 = count only
     retention_spans_days: float = Field(default=7, gt=0)  # spans older than this are deleted
     retention_days: float = Field(default=90, gt=0)  # llm_calls, tasks, eval rows
     retention_interval_s: float = Field(default=86_400, ge=0)  # 0 disables the in-server job

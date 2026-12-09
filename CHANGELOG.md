@@ -3,12 +3,23 @@
 All notable changes to this project are listed here. Versions follow [PEP 440](https://peps.python.org/pep-0440/);
 until 1.0 any release may change behavior.
 
-## 0.2.0a1 (unreleased)
+## 0.1.0
 
-First public alpha. It includes the App map; there was never a 0.1.0 upload.
+First public release. The project is still alpha (`Development Status :: 3 - Alpha`): it works end to end,
+but expect rough edges and changes between versions. Nothing was uploaded before this version.
+
+### Fixed
+- **Online eval with raw HTTP clients**: when a tracked function receives the whole OpenAI-style request body
+  (for example `json=payload` with `messages` inside), the question is now found, so the judge scores the call
+  instead of skipping it silently; when no user message can be found the SDK now warns once.
+- **Default judge model** is now `openai/gpt-oss-20b` on Groq (`LLMOPS_JUDGE_MODEL` to change it): Groq no longer
+  serves `llama-3.3-70b-versatile`, so the old default answered 404 and no score was stored. Prices for Groq's
+  `openai/gpt-oss-120b` and `openai/gpt-oss-20b` added to the price snapshot.
 
 ### Added
 - **Byte budget for the SDK buffer** (`LLMOPS_QUEUE_MAX_BYTES`, default 32 MiB): a few huge events can no longer fill memory before the 10,000-event cap; the oldest are dropped.
+- **Byte budget for the server queues** (`LLMOPS_WRITER_QUEUE_MAX_BYTES`, default 128 MiB; `LLMOPS_LOKI_QUEUE_MAX_BYTES`,
+  default 64 MiB): large rows can no longer fill the server's memory before the row caps; at 90% ingest answers 429.
 - **Built-in redaction of captured content**: with `LLMOPS_CAPTURE_CONTENT=true`, emails, bearer tokens, JWTs, API keys and card numbers in prompt, reply and SQL text, and in what the online-eval judge receives, are replaced by `[redacted]` (`LLMOPS_REDACT_BUILTIN=false` turns it off).
 - **App map** (`/apps/<app>/map`, `g m`): how your app works. The steps your app actually took (endpoints, background jobs, AI calls,
   database lookups, calls to other apps), what started what, where time and money go, what is failing, and where each step lives in
