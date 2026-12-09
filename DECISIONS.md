@@ -312,3 +312,9 @@ Format: `date - phase - decision - reason`
   F-024 real TLS R2c) or accepted with a reason (3.14 CI only R2d; no login on the screens, keep 127.0.0.1; tested at
   small volumes by one maintainer; A7 and step renaming not built by decision; English only). The R1 cheap fixes were
   done in b0b58fe. README status line and quickstart "one server process" note now mention the two-process check.
+- 2026-12-09 - release-finish R3 - `docs/RELEASE.md`: the owner's runbook (CI green, merge, optional TestPyPI dry run,
+  public, tag `v0.1.0`, upload the files the release job built, yank-and-bump if wrong) and the open decisions
+  D1-D8 with a recommendation each (approve the B2/B3 contract wording; keep F-023, F-025, F-014 and default-on
+  masking; F-029: keep the history and the internal files, use the no-reply email from now on). D8 applied:
+  `release.yml` no longer passes `--prerelease` (0.1.0 is final; the R1 open question). The OPEN lines above stay
+  open until the owner answers.
