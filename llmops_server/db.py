@@ -89,8 +89,8 @@ class DbWriter(BatchWorker):
     name = "db-writer"
     attempts = 1  # a refused batch is not retried as a whole: it is split into single rows
 
-    def __init__(self, engine: Engine, max_queue: int = 50_000) -> None:
-        super().__init__(max_queue=max_queue, batch_size=500, flush_s=0.5)
+    def __init__(self, engine: Engine, max_queue: int = 50_000, max_bytes: int = 0) -> None:
+        super().__init__(max_queue=max_queue, batch_size=500, flush_s=0.5, max_bytes=max_bytes)
         self.engine = engine
         self._insert = {"postgresql": pg_insert, "sqlite": sqlite_insert}.get(engine.dialect.name)
         self._route_cap = RouteCap(self._stored_routes)

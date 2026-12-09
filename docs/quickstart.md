@@ -116,6 +116,10 @@ raises into or blocks your app. Set `LLMOPS_URL=` (empty) to disable sending.
 (the server refuses every event without it) and `llmops doctor` says "LLMOPS_API_KEY not set".
 On Windows, `$env:LLMOPS_API_KEY = "..."` applies to the current PowerShell window only.
 Try it: `LLMOPS_API_KEY=... python examples/demo_app/sdk_demo.py`.
+The server queues what it accepted before storing it: about `LLMOPS_WRITER_QUEUE_MAX_BYTES` (default
+128 MiB, and `LLMOPS_WRITER_QUEUE_MAX` rows, default 50000) for the database and `LLMOPS_LOKI_QUEUE_MAX_BYTES`
+(default 64 MiB) for Loki; 0 = count only. At 90% of the database queue it answers 429 and the SDK holds
+its events and sends them again.
 
 ## Instrument a FastAPI app (Phase 4)
 ```python
