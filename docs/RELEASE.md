@@ -13,7 +13,7 @@ Order matters: PyPI never lets you replace a file once it is uploaded, and the R
    - `ci`: `unit` (3.10 to 3.14), `package`, `two-servers` (3.12 and 3.14), `stack` (core, advanced), `cli`, `prod`
      are all green;
    - `ui`: all jobs green (the built UI in `llmops_server/static` matches a fresh build).
-2. **Answer the open decisions** in section 6 (each has a recommendation; "agree" is enough).
+2. **The open decisions** in section 6 are answered (2026-12-09).
 3. **Merge `release-finish` into `main`** with a pull request and wait for `ci` and `ui` to go green on `main`.
    The `pages` job redeploys the demo from `main`; open https://aditya2oo4.github.io/llmops-toolkit/ once.
 
@@ -82,7 +82,7 @@ and update `tests/test_release_version.py`, which pins the first release.
 
 ## 6. Open decisions (with a recommendation each)
 
-Each one is an OPEN line in DECISIONS.md. Nothing below changes how the wire format works.
+**Answered 2026-12-09: the owner agreed to all eight** (DECISIONS.md). Nothing below changes how the wire format works.
 
 | # | Decision | Recommendation |
 |---|----------|----------------|

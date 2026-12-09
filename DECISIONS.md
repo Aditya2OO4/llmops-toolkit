@@ -318,3 +318,10 @@ Format: `date - phase - decision - reason`
   masking; F-029: keep the history and the internal files, use the no-reply email from now on). D8 applied:
   `release.yml` no longer passes `--prerelease` (0.1.0 is final; the R1 open question). The OPEN lines above stay
   open until the owner answers.
+- 2026-12-09 - release-finish - Owner agreed to all of docs/RELEASE.md section 6 (D1-D8). Closes the OPEN lines above:
+  D1 (B2) the beacon wording in EVENT_CONTRACT.md and UI_API.md now matches the code (own LLMOPS_BEACON_KEY, 60 events per
+  IP prefix per minute plus global and per-service limits, known apps only, ts clamped +/- 5 min, page a plain path,
+  beacon_key null when the beacon is off); wording only, wire format unchanged, no version bump. D2 (B3) wording approved
+  as written. D3 F-023 defaults stay on; D4 F-025 Host check stays; D5 F-014 salt warning stays unconditional; D6 built-in
+  masking stays on by default; D7 F-029: history and internal files stay as they are, future commits in this repo use the
+  GitHub no-reply address (local git config); D8 `--prerelease` stays removed.

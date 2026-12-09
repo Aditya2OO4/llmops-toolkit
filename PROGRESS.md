@@ -79,7 +79,7 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   cleanup and the soft light theme). Local only, NOT pushed, no upstream set. Owner's plan, one batch per "go R<n>": R1 privacy and
   repo hygiene (DONE, pushed); R2 IN PROGRESS 2026-12-09: R2a server byte budget (ff9795f) and R2b two-server CI job
   (`scripts/ci_two_servers.py`, 9/9 OK locally) committed, NOT pushed; R2c F-024 real TLS test (`tests/test_r2_webhook_tls.py`) committed; R2d 3.14 = CI only, two-servers job now also on 3.14; R2e docs synced, R2 DONE; R3 DONE (`docs/RELEASE.md`: runbook + decisions D1-D8, `--prerelease` dropped).
-  NEXT = the owner: push, CI green, answer D1-D8 (RELEASE.md section 6), then follow RELEASE.md; R2 known gaps (server writer/Loki byte budget, CI check with two real server
+  Pushed 693354f; D1-D8 agreed 2026-12-09 and applied. NEXT = the owner: CI green, then follow RELEASE.md; R2 known gaps (server writer/Loki byte budget, CI check with two real server
   processes, F-024 against a real local HTTPS server, Python 3.14, cheap R1 fixes; then the backlog below, each gap closed or
   accepted with a reason); R3 release runbook (OPEN lines of DECISIONS.md with a recommendation each, `docs/RELEASE.md`).
   The agent never uploads, pushes, tags or changes visibility; the owner does.
