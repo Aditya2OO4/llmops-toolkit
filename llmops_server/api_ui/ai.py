@@ -71,19 +71,28 @@ def _expensive(
     c = LlmCall.__table__.c
     cost = func.sum(c.cost_usd)
     stmt = (
-        select(c.trace_id, func.min(c.ts), func.count(), cost, func.max(c.model))
+        select(c.trace_id, func.min(c.ts), func.count(), cost)
         .where(c.service == app, c.env == env, c.ts >= dt(start), c.ts < dt(end), c.cost_usd > 0)
         .group_by(c.trace_id)
         .order_by(cost.desc(), c.trace_id)
         .limit(5)
     )
     rows = list(conn.execute(stmt))
+    traces = [r[0] for r in rows]
+    # The model that cost the most in each request (not max(model): that is alphabetical).
+    by_model = conn.execute(
+        select(c.trace_id, c.model, func.sum(c.cost_usd))
+        .where(c.trace_id.in_(traces), c.service == app, c.env == env, c.cost_usd > 0)
+        .group_by(c.trace_id, c.model)
+    ).all()
+    top: dict[str, tuple[float, str]] = {}
+    for t, m, usd in by_model:
+        if t not in top or (float(usd or 0), m) > top[t]:
+            top[t] = (float(usd or 0), m)
     s = Span.__table__.c
     names = dict(
         conn.execute(
-            select(s.trace_id, s.name).where(
-                s.trace_id.in_([r[0] for r in rows]), s.kind == "http_server"
-            )
+            select(s.trace_id, s.name).where(s.trace_id.in_(traces), s.kind == "http_server")
         ).all()
     )
     return [
@@ -93,9 +102,9 @@ def _expensive(
             what=names.get(t),
             calls=int(n),
             cost_usd=round(float(usd), 6),
-            model=m,
+            model=top[t][1],
         )
-        for t, ts, n, usd, m in rows
+        for t, ts, n, usd in rows
     ]
 
 
