@@ -29,7 +29,7 @@ class JudgeSettings(BaseSettings):
 
     provider: str = "groq"
     base_url: str = "https://api.groq.com/openai/v1"
-    model: str = "llama-3.3-70b-versatile"
+    model: str = "openai/gpt-oss-20b"  # Groq stopped serving the Llama models in 2026
     api_key: str = ""  # empty -> <PROVIDER>_API_KEY (e.g. GROQ_API_KEY)
     timeout_s: float = Field(default=30.0, gt=0)
     max_retries: int = Field(default=2, ge=0, le=5)  # on 429 / 5xx / connection errors

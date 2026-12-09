@@ -329,3 +329,8 @@ Format: `date - phase - decision - reason`
   `@track_llm` on a method that takes the request dict): online eval never scored anything, because `_question` only
   looked at `messages=` or a list argument. It now also reads `messages` from a dict argument (a whole request body), and
   warns once when a sampled call has no user message. Tests in tests/test_online.py (both fail without the fix).
+- 2026-12-09 - real-app run - Groq's model list (checked with the owner's key) has no Llama models any more; the default
+  judge `llama-3.3-70b-versatile` answered 404 on every call. Default is now `openai/gpt-oss-20b` (served, cheap, its own
+  rate limit apart from the 120b most apps use). prices.json adds groq/openai/gpt-oss-120b 0.15/0.60 and gpt-oss-20b
+  0.075/0.30 USD per 1M (Groq's models table, 2026-12; Groq's per-model pages show higher numbers: verify). The old Llama
+  price entries stay for older apps; quickstart, .env.example and `llmops init` examples use the served models.

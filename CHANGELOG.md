@@ -12,6 +12,9 @@ but expect rough edges and changes between versions. Nothing was uploaded before
 - **Online eval with raw HTTP clients**: when a tracked function receives the whole OpenAI-style request body
   (for example `json=payload` with `messages` inside), the question is now found, so the judge scores the call
   instead of skipping it silently; when no user message can be found the SDK now warns once.
+- **Default judge model** is now `openai/gpt-oss-20b` on Groq (`LLMOPS_JUDGE_MODEL` to change it): Groq no longer
+  serves `llama-3.3-70b-versatile`, so the old default answered 404 and no score was stored. Prices for Groq's
+  `openai/gpt-oss-120b` and `openai/gpt-oss-20b` added to the price snapshot.
 
 ### Added
 - **Byte budget for the SDK buffer** (`LLMOPS_QUEUE_MAX_BYTES`, default 32 MiB): a few huge events can no longer fill memory before the 10,000-event cap; the oldest are dropped.

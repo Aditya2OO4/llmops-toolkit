@@ -20,7 +20,7 @@ DEP_FILES = ("requirements*.txt", "pyproject.toml", "setup.cfg", "setup.py", "Pi
 # package -> (import regex, provider for track_llm, example model)
 LLM_SDKS = {
     "openai": (r"^\s*(from|import)\s+openai\b", "openai", "gpt-4o-mini"),
-    "groq": (r"^\s*(from|import)\s+groq\b", "groq", "llama-3.3-70b-versatile"),
+    "groq": (r"^\s*(from|import)\s+groq\b", "groq", "openai/gpt-oss-120b"),
     "anthropic": (r"^\s*(from|import)\s+anthropic\b", "anthropic", "claude-3-5-haiku"),
     "gemini": (r"^\s*(from|import)\s+google\.(generativeai|genai)\b", "gemini", "gemini-2.0-flash"),
 }

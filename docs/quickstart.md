@@ -174,9 +174,9 @@ lo.instrument_celery(celery_app)  # publish span, header propagation, task span 
 
 ## Track LLM calls (Phase 6)
 ```python
-@lo.track_llm(provider="groq", model="llama-3.3-70b-versatile", prompt_version="v3")
+@lo.track_llm(provider="groq", model="openai/gpt-oss-120b", prompt_version="v3")
 def answer(messages):
-    return client.chat.completions.create(model="llama-3.3-70b-versatile", messages=messages)
+    return client.chat.completions.create(model="openai/gpt-oss-120b", messages=messages)
 ```
 - Works on sync and async functions, and on streams (a returned stream or a generator):
   the call is recorded when the stream ends, is closed, or fails. TTFT = time to the first content chunk.
@@ -247,7 +247,7 @@ Judge scores are stored normalised (`value = (score - 1) / 4`) with the 1-5 scor
 is any OpenAI-compatible endpoint:
 
 ```bash
-export GROQ_API_KEY=...                    # default judge: Groq, llama-3.3-70b-versatile
+export GROQ_API_KEY=...                    # default judge: Groq, openai/gpt-oss-20b
 # or: LLMOPS_JUDGE_PROVIDER=openai LLMOPS_JUDGE_BASE_URL=https://api.openai.com/v1 #     LLMOPS_JUDGE_MODEL=gpt-4o-mini LLMOPS_JUDGE_API_KEY=...
 ```
 Every judge score records the judge provider/model, rubric version and rubric prompt hash: in the
