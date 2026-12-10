@@ -348,3 +348,7 @@ Format: `date - phase - decision - reason`
   cursor through Overview, Needs attention, Requests, a request story, App map, AI usage and Quality, and Chrome's
   screencast gave lossless frames with real timings (Playwright's own video is lossy and made a 21 MB GIF). The
   recording kit stays outside git. docs/img is not in the sdist, so the PyPI download does not grow.
+- 2026-12-10 - CI prod job - `ci` #103 (README GIF commit, no code change) failed in `prod`: Caddy could not bind
+  0.0.0.0:443 on the GitHub runner ("address already in use"; the same job passed on 56059a9). The CI job now publishes
+  Caddy on host ports 8080/8443 (LLMOPS_HTTP_PORT / LLMOPS_HTTPS_PORT, already supported by the compose file and
+  scripts/ci_prod_check.py). Users keep 80/443; the check still requires Caddy to serve 80 and 443 in the container.

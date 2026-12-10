@@ -31,6 +31,13 @@ def test_release_readme_rewrite_keeps_the_image_path():
     assert out == "![A](https://raw.githubusercontent.com/o/r/v1/docs/img/a.png)"
 
 
+def test_prod_job_keeps_off_privileged_host_ports():
+    # ci run #103: the runner already had 0.0.0.0:443 taken, so Caddy could not start.
+    ci = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    env = ci["jobs"]["prod"]["env"]
+    assert int(env["LLMOPS_HTTP_PORT"]) > 1024 and int(env["LLMOPS_HTTPS_PORT"]) > 1024
+
+
 def test_pages_deploy_retries_once():
     # deploy-pages sometimes lists no artifact right after the upload (ui runs #66 and #71).
     steps = yaml.safe_load((ROOT / ".github" / "workflows" / "ui.yml").read_text(encoding="utf-8"))

@@ -205,6 +205,11 @@ jobs:
     needs: [detect, unit]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Host ports for Caddy: run #103 failed because something on the runner already held 0.0.0.0:443.
+    # Users keep 80/443 (the compose default); the check still requires Caddy to serve 80 and 443 inside.
+    env:
+      LLMOPS_HTTP_PORT: "8080"
+      LLMOPS_HTTPS_PORT: "8443"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
