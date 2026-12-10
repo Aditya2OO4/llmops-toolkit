@@ -3,6 +3,11 @@
 All notable changes to this project are listed here. Versions follow [PEP 440](https://peps.python.org/pep-0440/);
 until 1.0 any release may change behavior.
 
+## Unreleased
+
+### Changed
+- README: badges for the PyPI version, downloads per month, Python versions and license.
+
 ## 0.1.0
 
 First public release. The project is still alpha (`Development Status :: 3 - Alpha`): it works end to end,

@@ -1,6 +1,6 @@
 name: release
 
-# Push the tag v0.1.0 (it must match the version in pyproject.toml). The job builds the UI into the
+# Push the tag vX.Y.Z (it must match the version in pyproject.toml). The job builds the UI into the
 # package, builds the wheel and sdist, runs the clean-venv quick start against the wheel, and attaches
 # both files to a GitHub Release. It does NOT upload to PyPI: the owner does that by hand (docs/RELEASE.md).
 # The built UI is also committed in llmops_server/static (ui.yml checks it is current), so a plain

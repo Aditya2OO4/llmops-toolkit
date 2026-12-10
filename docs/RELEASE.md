@@ -1,29 +1,29 @@
-# Releasing llmops-toolkit 0.1.0
+# Releasing llmops-toolkit
 
-The owner runs every step that publishes something: merging, making the repo public, pushing the tag and
-uploading to PyPI. Nothing in the repo uploads to PyPI on its own. `release.yml` only builds, checks and attaches
-the files to a GitHub Release when a `v*` tag is pushed.
+0.1.0 was released on 2026-12-10 with these steps. For the next release, `X.Y.Z` below is its version.
 
-Order matters: PyPI never lets you replace a file once it is uploaded, and the README images on PyPI load from
-`raw.githubusercontent.com/.../main/`, so they show only after the repo is public and `main` has them.
+The owner runs every step that publishes something: pushing the tag and uploading to PyPI. Nothing in the repo
+uploads to PyPI on its own. `release.yml` only builds, checks and attaches the files to a GitHub Release when a
+`v*` tag is pushed.
+
+Order matters: PyPI never lets you replace a file once it is uploaded. The README images on PyPI load from
+`raw.githubusercontent.com/.../vX.Y.Z/` (release.yml writes those links), so they show only while the repo is public.
 
 ## 1. Before you tag
 
-1. **CI is green on the release branch.** Open GitHub, then Actions, and look at the last push to `release-finish`:
-   - `ci`: `unit` (3.10 to 3.14), `package`, `two-servers` (3.12 and 3.14), `stack` (core, advanced), `cli`, `prod`
-     are all green;
-   - `ui`: all jobs green (the built UI in `llmops_server/static` matches a fresh build).
-2. **The open decisions** in section 6 are answered (2026-12-09).
-3. **Merge `release-finish` into `main`** with a pull request and wait for `ci` and `ui` to go green on `main`.
-   The `pages` job redeploys the demo from `main`; open https://aditya2oo4.github.io/llmops-toolkit/ once.
+1. **The release commit on `main`:** in `pyproject.toml` change `X.Y.Z.dev0` to `X.Y.Z`; in `CHANGELOG.md` rename
+   `## Unreleased` to `## X.Y.Z`; in `README.md` and `docs/quickstart.md` change the old version to `X.Y.Z`.
+   `tests/test_release_version.py` fails if one of these is missed.
+2. **CI is green on that commit:** `ci` (`unit` 3.10 to 3.14, `package`, `two-servers`, `stack`, `cli`, `prod`)
+   and `ui` (all jobs, including the built UI in `llmops_server/static` matching a fresh build).
 
 ## 2. Optional: a dry run on TestPyPI
 
-Use this the first time, to see the README page and the install line work before the real upload.
+It was done for 0.1.0. Use it again when the packaging changes, to see the page and the install line work.
 
 ```bash
 python -m pip install build twine
-python -m build                      # dist/llmops_toolkit-0.1.0.tar.gz and ...-py3-none-any.whl
+python -m build                      # dist/llmops_toolkit-X.Y.Z.tar.gz and ...-py3-none-any.whl
 twine check dist/*
 twine upload --repository testpypi dist/*   # asks for a TestPyPI API token
 ```
@@ -32,8 +32,8 @@ Then, in a new empty folder with a new virtual environment:
 
 ```bash
 python -m venv v && . v/bin/activate        # Windows: v\Scripts\activate
-pip install --no-deps --index-url https://test.pypi.org/simple/ llmops-toolkit==0.1.0
-pip install "llmops-toolkit[cli,server]==0.1.0"   # the dependencies from the real PyPI
+pip install --no-deps --index-url https://test.pypi.org/simple/ llmops-toolkit==X.Y.Z
+pip install "llmops-toolkit[cli,server]==X.Y.Z"   # the dependencies from the real PyPI
 llmops server                                 # open http://127.0.0.1:8765, the Setup screen shows
 ```
 
@@ -43,22 +43,21 @@ picks them up.
 
 TestPyPI keeps the version for good: a second TestPyPI dry run needs a new version number.
 
-## 3. Make the repository public
+## 3. The repository is public
 
-Read decision D7 first: the commit author email in the history becomes public with the repo.
-GitHub, then Settings, then General, then Danger Zone, then "Change visibility". Check that the README images
-show on the GitHub page.
+Done on 2026-12-10 (decision D7: the commit author email in the history is public). Keep it public: the PyPI
+page's images and links point at it.
 
 ## 4. Tag the release
 
 ```bash
 git switch main && git pull
-git tag v0.1.0
-git push origin v0.1.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 `release.yml` checks that the tag matches the version in `pyproject.toml`, builds the UI and the packages,
-runs `twine check` and the clean-venv quick start against the wheel, and creates the GitHub Release `v0.1.0`
+runs `twine check` and the clean-venv quick start against the wheel, and creates the GitHub Release `vX.Y.Z`
 with both files attached. Wait for it to go green.
 
 ## 5. Upload to PyPI
@@ -82,8 +81,8 @@ pip install llmops-toolkit                   # the SDK alone, as an app would
 If something is wrong after the upload: a file cannot be replaced. "Yank" the release on PyPI (it stays
 installable for pinned users only), fix it, and release the next version number.
 
-After the release: set the next version in `pyproject.toml` and add an empty CHANGELOG section for it on `main`,
-and update `tests/test_release_version.py`, which pins the first release.
+After the release, on `main`: set `pyproject.toml` to the next `.dev0` version (e.g. `X.Y.(Z+1).dev0`) and add
+`## Unreleased` at the top of `CHANGELOG.md`. Done for 0.1.0 on 2026-12-10.
 
 ## 6. Open decisions (with a recommendation each)
 

@@ -1,4 +1,8 @@
-"""The release version is one final version, the same wherever users or the release job read it."""
+"""Versions: `main` carries the next .dev version; users read the latest release everywhere.
+
+Between releases pyproject.toml says e.g. 0.1.1.dev0 and CHANGELOG.md starts with "## Unreleased". The
+release commit drops .dev0 and renames that heading to the version (docs/RELEASE.md section 1).
+"""
 
 import re
 from pathlib import Path
@@ -8,13 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 VERSION = re.search(
     r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M
 ).group(1)
-# Files that name the version a user installs or the tag the owner pushes.
-USER_FACING = [
-    "README.md",
-    "docs/quickstart.md",
-    ".github/workflows/release.yml",
-    "docs/RELEASE.md",
-]
+# Files that tell users which version to install.
+USER_FACING = ["README.md", "docs/quickstart.md"]
+# Files for the owner's release steps: they use X.Y.Z placeholders or name past releases.
+RELEASE_FILES = [".github/workflows/release.yml", "docs/RELEASE.md"]
 # Three-part versions only; the lookarounds keep IP addresses such as 127.0.0.1 out.
 PEP440 = re.compile(r"(?<![\d.])\d+\.\d+\.\d+(?:(?:a|b|rc)\d+|\.dev\d+)?(?![\w.]*\d)")
 
@@ -24,22 +25,41 @@ def _read(rel: str) -> str:
     return path.read_text(encoding="utf-8") if path.exists() else ""
 
 
-def test_first_public_release_is_a_final_version():
-    # Owner decision 2026-12-05: the first public release is 0.1.0, not a pre-release.
-    assert VERSION == "0.1.0"
-    assert re.fullmatch(r"\d+\.\d+\.\d+", VERSION)
+def _key(v: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in v.split(".")[:3])
 
 
-def test_changelog_heads_with_the_version():
-    first = next(line for line in _read("CHANGELOG.md").splitlines() if line.startswith("## "))
-    assert first.split()[1] == VERSION
+HEADINGS = [ln.split()[1] for ln in _read("CHANGELOG.md").splitlines() if ln.startswith("## ")]
+RELEASED = [h for h in HEADINGS if re.fullmatch(r"\d+\.\d+\.\d+", h)]
+LATEST = RELEASED[0]
 
 
-def test_user_facing_files_name_no_other_version():
+def test_version_is_final_or_dev_of_the_next_release():
+    # Owner decision 2026-12-05: releases are final versions (no a/b/rc); .dev only on main between them.
+    m = re.fullmatch(r"(\d+\.\d+\.\d+)(\.dev\d+)?", VERSION)
+    assert m, VERSION
+    if m.group(2):
+        assert HEADINGS[0] == "Unreleased"
+        assert _key(m.group(1)) > _key(LATEST), f"{VERSION} is not after {LATEST}"
+    else:
+        assert HEADINGS[0] == VERSION, "the release commit renames '## Unreleased' to the version"
+
+
+def test_changelog_releases_are_newest_first():
+    assert [_key(v) for v in RELEASED] == sorted((_key(v) for v in RELEASED), reverse=True)
+
+
+def test_user_facing_files_name_only_the_latest_release():
     for rel in USER_FACING:
         text = _read(rel)
         # Docker image tags such as postgres:16.4 are two-part and do not match.
-        others = {m.group(0) for m in PEP440.finditer(text)} - {VERSION}
+        others = {m.group(0) for m in PEP440.finditer(text)} - {LATEST}
+        assert others == set(), f"{rel} names {sorted(others)}"
+
+
+def test_release_files_name_only_released_versions():
+    for rel in RELEASE_FILES:
+        others = {m.group(0) for m in PEP440.finditer(_read(rel))} - set(RELEASED)
         assert others == set(), f"{rel} names {sorted(others)}"
 
 
