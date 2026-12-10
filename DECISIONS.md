@@ -362,3 +362,9 @@ Format: `date - phase - decision - reason`
   tests/test_release_version.py no longer pins 0.1.0: a .dev version needs "Unreleased" first and a base newer than
   the latest released heading; a final version must head the CHANGELOG (the release commit); README and quickstart
   name only the latest release; release.yml and RELEASE.md use X.Y.Z or past releases. RELEASE.md is now generic.
+- 2026-12-10 - Trusted Publishing - PyPI showed "No provenance" for 0.1.0 (uploaded by hand with a token; it cannot
+  be added afterwards). The owner registered the GitHub publisher on pypi.org (release.yml, environment `pypi`).
+  release.yml has a `publish` job after `release`: it downloads the checked dist/ artifact and runs
+  pypa/gh-action-pypi-publish with only `id-token: write`, so no token is stored and uploads carry attestations.
+  The owner still decides: the tag starts it and the `pypi` environment's required reviewer approves each upload.
+  First real run is the next release.

@@ -38,6 +38,22 @@ def test_prod_job_keeps_off_privileged_host_ports():
     assert int(env["LLMOPS_HTTP_PORT"]) > 1024 and int(env["LLMOPS_HTTPS_PORT"]) > 1024
 
 
+def test_release_publishes_to_pypi_with_trusted_publishing():
+    # The publisher registered on pypi.org names this workflow file and the `pypi` environment.
+    path = ROOT / ".github" / "workflows" / "release.yml"
+    wf = yaml.safe_load(path.read_text(encoding="utf-8"))
+    pub = wf["jobs"]["publish"]
+    assert pub["needs"] == "release"
+    assert pub["environment"]["name"] == "pypi"  # its required reviewer approves each upload
+    assert pub["permissions"] == {"id-token": "write"}
+    uses = [str(s.get("uses", "")) for s in pub["steps"]]
+    assert any(u.startswith("pypa/gh-action-pypi-publish@") for u in uses)
+    assert "password" not in str(pub)  # no token: Trusted Publishing only
+    # The files PyPI gets are the ones the release job built and checked.
+    upload = [s for s in wf["jobs"]["release"]["steps"] if "upload-artifact" in str(s.get("uses"))]
+    assert upload and upload[0]["with"]["name"] == "dist"
+
+
 def test_pages_deploy_retries_once():
     # deploy-pages sometimes lists no artifact right after the upload (ui runs #66 and #71).
     steps = yaml.safe_load((ROOT / ".github" / "workflows" / "ui.yml").read_text(encoding="utf-8"))

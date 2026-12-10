@@ -2,9 +2,10 @@
 
 0.1.0 was released on 2026-12-10 with these steps. For the next release, `X.Y.Z` below is its version.
 
-The owner runs every step that publishes something: pushing the tag and uploading to PyPI. Nothing in the repo
-uploads to PyPI on its own. `release.yml` only builds, checks and attaches the files to a GitHub Release when a
-`v*` tag is pushed.
+The owner decides every step that publishes something: pushing the tag and approving the PyPI upload. When a `v*`
+tag is pushed, `release.yml` builds, checks and attaches the files to a GitHub Release, then waits for the owner to
+approve the `pypi` environment before it uploads those same files with Trusted Publishing (since 2026-12-10;
+0.1.0 itself was uploaded by hand, so PyPI shows no provenance for it).
 
 Order matters: PyPI never lets you replace a file once it is uploaded. The README images on PyPI load from
 `raw.githubusercontent.com/.../vX.Y.Z/` (release.yml writes those links), so they show only while the repo is public.
@@ -60,15 +61,21 @@ git push origin vX.Y.Z
 runs `twine check` and the clean-venv quick start against the wheel, and creates the GitHub Release `vX.Y.Z`
 with both files attached. Wait for it to go green.
 
-## 5. Upload to PyPI
+## 5. Upload to PyPI: approve it
 
-Upload the two files the release job built and tested (download them from the GitHub Release into an empty
-`dist/` folder), so PyPI gets exactly what CI checked:
+After the `release` job is green, the `publish` job waits with "Review deployments". Open the run (Actions, then
+`release`), click **Review deployments**, tick `pypi`, **Approve and deploy**. It uploads the files the release job
+built and checked, with provenance attestations; PyPI's "Security" tab then shows where they came from.
 
-```bash
-twine check dist/*
-twine upload dist/*        # asks for a PyPI API token (scope it to this project after the first upload)
-```
+One-time setup (done 2026-12-10 unless noted):
+- pypi.org, project `llmops-toolkit`, Settings, Publishing: GitHub publisher `Aditya2OO4/llmops-toolkit`,
+  workflow `release.yml`, environment `pypi`.
+- GitHub, Settings, Environments, `pypi`: **Required reviewers** = the owner; **Deployment branches and tags** =
+  tags matching `v*`. Without the reviewer rule the upload starts without asking.
+- Delete the PyPI API token used for 0.1.0 (pypi.org, Account settings, API tokens): nothing needs it now.
+
+Fallback if Trusted Publishing is down: download the two files from the GitHub Release into an empty `dist/` and
+run `twine check dist/*` then `twine upload dist/*` with a project-scoped API token.
 
 Then check it the way a user would, in a new virtual environment:
 
