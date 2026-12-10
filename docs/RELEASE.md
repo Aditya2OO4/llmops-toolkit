@@ -32,9 +32,14 @@ Then, in a new empty folder with a new virtual environment:
 
 ```bash
 python -m venv v && . v/bin/activate        # Windows: v\Scripts\activate
-pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ "llmops-toolkit[cli,server]==0.1.0"
+pip install --no-deps --index-url https://test.pypi.org/simple/ llmops-toolkit==0.1.0
+pip install "llmops-toolkit[cli,server]==0.1.0"   # the dependencies from the real PyPI
 llmops server                                 # open http://127.0.0.1:8765, the Setup screen shows
 ```
+
+Two steps on purpose: TestPyPI holds broken placeholder uploads under some dependency names (on 2026-12-10 a
+`fastapi` there failed with "No such file: DESCRIPTION.txt"), and a single install with `--extra-index-url`
+picks them up.
 
 TestPyPI keeps the version for good: a second TestPyPI dry run needs a new version number.
 

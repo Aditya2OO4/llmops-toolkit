@@ -352,3 +352,9 @@ Format: `date - phase - decision - reason`
   0.0.0.0:443 on the GitHub runner ("address already in use"; the same job passed on 56059a9). The CI job now publishes
   Caddy on host ports 8080/8443 (LLMOPS_HTTP_PORT / LLMOPS_HTTPS_PORT, already supported by the compose file and
   scripts/ci_prod_check.py). Users keep 80/443; the check still requires Caddy to serve 80 and 443 in the container.
+- 2026-12-10 - TestPyPI dry run - The owner uploaded 0.1.0 (wheel + sdist built from a clean clone of c13784b,
+  twine check and scripts/ci_wheel_check.py 15/15 before upload) to https://test.pypi.org/project/llmops-toolkit/0.1.0/.
+  The served wheel matches the tested one (same SHA-256); the page renders (images only after public + tag, as
+  expected). The one-line install from RELEASE.md failed on a broken TestPyPI `fastapi` placeholder; the two-step
+  install (package with --no-deps from TestPyPI, dependencies from PyPI) worked and `llmops server` served the Setup
+  screen. RELEASE.md section 2 now shows the two steps.
