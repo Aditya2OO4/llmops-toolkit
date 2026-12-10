@@ -343,3 +343,8 @@ Format: `date - phase - decision - reason`
   job failed on runs #66 and #71 with "No artifacts named github-pages" one second after a successful upload (run #70
   deployed with the same file): deploy-pages now gets one retry after 30 s. tests/test_workflows.py loads every
   workflow (no control bytes), runs the README rewrite and checks the retry.
+- 2026-12-10 - README video - docs/img/demo.gif is now a real screen recording (55 s, 1000 px, 10 fps, 6.3 MB), not
+  a screenshot slideshow: the interview-coach FastAPI + Groq app sent real requests, a Playwright script moved a drawn
+  cursor through Overview, Needs attention, Requests, a request story, App map, AI usage and Quality, and Chrome's
+  screencast gave lossless frames with real timings (Playwright's own video is lossy and made a 21 MB GIF). The
+  recording kit stays outside git. docs/img is not in the sdist, so the PyPI download does not grow.

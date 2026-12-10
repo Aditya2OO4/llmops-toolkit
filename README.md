@@ -24,7 +24,7 @@ quality drop, a silent app, unusual visitors or a fresh install).
 > PostgreSQL stack checks run on Python 3.12 (3.10 to 3.14 run the unit tests, and 3.14 also runs two real
 > server processes on PostgreSQL); the screens are English only.
 
-![A tour of a real FastAPI + Groq app (real requests and AI calls): Needs attention, Requests, a request story, App map, AI usage, Quality](docs/img/demo.gif)
+![A screen recording of a real FastAPI + Groq app (real requests and AI calls): Overview, Needs attention, Requests, a request story, App map, AI usage, Quality](docs/img/demo.gif)
 
 ```bash
 pip install "llmops-toolkit[cli,server]"   # the server, the screens and the llmops command
