@@ -115,21 +115,33 @@ never raises into or blocks your app: a bounded queue, a background thread, drop
 
 ## How this was built
 
-- **Design first, by the owner:** the architecture, the frozen contracts (event format, metric names, UI API)
-  and the phase plan with an automated "done when" check per phase were written before any code
-  ([ARCHITECTURE.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/ARCHITECTURE.md),
-  [docs/PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/PHASES.md)).
-- **Code written with Claude Code, behind CI gates:** one phase at a time; a phase counted as done only when GitHub
-  Actions was green (unit tests on Python 3.10 to 3.14, PostgreSQL stack checks, a clean-venv install of the wheel,
-  browser tests and screenshots of the UI) and the owner approved it. Decisions are logged in `DECISIONS.md`.
-- **Reviewed, findings fixed:** a release review and a security audit with a live attack run
+I designed and built llmops-toolkit to learn what it takes to run AI-backed apps well, and used Claude Code as
+my coding assistant along the way. The design, the decisions and the final say on every change were mine.
+
+- **Designed before any code:** I wrote the architecture, the frozen contracts (event format, metric names, UI
+  API), the product principles for the screens and a phase plan in which every phase has an automated "done when"
+  check ([ARCHITECTURE.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/ARCHITECTURE.md),
+  [docs/PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/PHASES.md)). Every trade-off is
+  recorded in [DECISIONS.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/DECISIONS.md).
+- **Built phase by phase, behind CI gates:** I drove each phase and Claude Code wrote much of the code to that plan.
+  A phase was done only when GitHub Actions was green (unit tests on Python 3.10 to 3.14, PostgreSQL stack checks,
+  a clean-venv install of the wheel, browser tests and screenshots of the UI) and I had reviewed and accepted it.
+- **Tested on a real app:** I connected it to my own FastAPI + Groq app; the recording above is that app's real
+  traffic, and the bugs it turned up were fixed before this release.
+- **Reviewed and hardened:** a release review and a security audit with a live attack run
   ([docs/ui-review/FABLE-REVIEW-1.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/ui-review/FABLE-REVIEW-1.md),
   [security audit](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/ui-review/security-audit-2026-11-25.md));
-  each finding was fixed with a test that failed before the fix, or answered in `DECISIONS.md`.
+  each finding was fixed with a test that failed before the fix, or answered in DECISIONS.md.
 
 Changes per version: [CHANGELOG.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/CHANGELOG.md).
 
-## For humans and AI agents
-- Start here: `CLAUDE.md` -> `ARCHITECTURE.md` -> `docs/`; current state in `PROGRESS.md`
-- Contracts (frozen): `docs/EVENT_CONTRACT.md`, `docs/METRICS.md`, `docs/UI_API.md`
-- Build plan with automated acceptance checks: `docs/PHASES.md`, `docs/UI_PHASES.md`, `docs/CI_GATES.md`
+## More about the project
+
+- **Architecture and design:** [ARCHITECTURE.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/ARCHITECTURE.md)
+- **Contracts (frozen):** [event format](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/EVENT_CONTRACT.md),
+  [metric names](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/METRICS.md),
+  [UI API](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/UI_API.md)
+- **Build plan and CI gates:** [docs/PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/PHASES.md),
+  [docs/UI_PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/UI_PHASES.md),
+  [docs/CI_GATES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/CI_GATES.md)
+- **Current state:** [PROGRESS.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/PROGRESS.md)
