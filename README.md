@@ -1,5 +1,10 @@
 # llmops-toolkit
 
+[![PyPI](https://img.shields.io/pypi/v/llmops-toolkit)](https://pypi.org/project/llmops-toolkit/)
+[![Downloads](https://img.shields.io/pypi/dm/llmops-toolkit)](https://pypistats.org/packages/llmops-toolkit)
+[![Python](https://img.shields.io/pypi/pyversions/llmops-toolkit)](https://pypi.org/project/llmops-toolkit/)
+[![License: MIT](https://img.shields.io/pypi/l/llmops-toolkit)](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/LICENSE)
+
 Monitoring and quality checks for Python apps that call AI models, in plain words.
 Two commands give you a screen that answers four questions: **Is my app OK? What should I fix
 first? Where do my time and money go? Did my last change make answers better or worse?**
