@@ -179,7 +179,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -195,5 +195,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ui/dist
+      # deploy-pages lists the run's artifacts a second after the upload; that listing sometimes lags
+      # ("No artifacts named github-pages", runs #66 and #71), so one retry after a short wait.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait for the artifact listing before retrying
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4

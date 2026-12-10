@@ -338,3 +338,8 @@ Format: `date - phase - decision - reason`
   while the repo is private, so the README showed no images or GIF (owner request). PyPI still gets working images:
   release.yml rewrites `](docs/img/...)` to raw links at the tag before `python -m build`; tests/test_release_version.py
   checks both. A local `python -m build` (TestPyPI dry run) keeps relative paths, so images do not show there.
+- 2026-12-10 - CI fixes - release.yml from 132e3fb held a raw 0x01 byte where the sed `\1` belonged (shell
+  mangling), so GitHub rejected the file ("Invalid workflow file", run #1 on every push). Restored `\1`. The `ui` pages
+  job failed on runs #66 and #71 with "No artifacts named github-pages" one second after a successful upload (run #70
+  deployed with the same file): deploy-pages now gets one retry after 30 s. tests/test_workflows.py loads every
+  workflow (no control bytes), runs the README rewrite and checks the retry.
