@@ -75,6 +75,11 @@ After this: App Map (0.2.0 design in `docs/APP_MAP.md`) is the next track.
 Status values: todo / in progress / blocked / done (done = owner approved after green CI)
 
 ## Resume here (read only this section, the status table above and the file map)
+- **RELEASED 2026-12-10 - START HERE:** 0.1.0 is on PyPI (https://pypi.org/project/llmops-toolkit/0.1.0/, uploaded by
+  the owner from the GitHub Release `v0.1.0` on 5152973; same SHA-256 as the release job's files). Repo is public; PyPI page
+  shows all images. TestPyPI dry run done first. Fresh-venv `pip install "llmops-toolkit[cli,server]"` + `llmops server`
+  verified. README badges on main (69eb0eb; reach PyPI with the next version). Next per RELEASE.md: set the next version
+  in pyproject.toml + empty CHANGELOG section, update tests/test_release_version.py (pins 0.1.0).
 - **RELEASE-FINISH 2026-12-05 - START HERE:** branch `release-finish` off origin/main 0686176 (PRs #1-#3 merged: PeriodicJob
   cleanup and the soft light theme). Local only, NOT pushed, no upstream set. Owner's plan, one batch per "go R<n>": R1 privacy and
   repo hygiene (DONE, pushed); R2 IN PROGRESS 2026-12-09: R2a server byte budget (ff9795f) and R2b two-server CI job
