@@ -1,7 +1,7 @@
 """Versions: `main` carries the next .dev version; users read the latest release everywhere.
 
-Between releases pyproject.toml says e.g. 0.1.1.dev0 and CHANGELOG.md starts with "## Unreleased". The
-release commit drops .dev0 and renames that heading to the version (docs/RELEASE.md section 1).
+Between releases pyproject.toml says e.g. 0.1.1.dev0 and CHANGELOG.md starts with "## Unreleased".
+The release commit drops .dev0 and renames that heading to the version (docs/RELEASE.md section 1).
 """
 
 import re
@@ -35,7 +35,7 @@ LATEST = RELEASED[0]
 
 
 def test_version_is_final_or_dev_of_the_next_release():
-    # Owner decision 2026-12-05: releases are final versions (no a/b/rc); .dev only on main between them.
+    # Owner decision 2026-12-05: releases are final (no a/b/rc); .dev only on main between them.
     m = re.fullmatch(r"(\d+\.\d+\.\d+)(\.dev\d+)?", VERSION)
     assert m, VERSION
     if m.group(2):

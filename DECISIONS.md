@@ -358,3 +358,7 @@ Format: `date - phase - decision - reason`
   expected). The one-line install from RELEASE.md failed on a broken TestPyPI `fastapi` placeholder; the two-step
   install (package with --no-deps from TestPyPI, dependencies from PyPI) worked and `llmops server` served the Setup
   screen. RELEASE.md section 2 now shows the two steps.
+- 2026-12-10 - After 0.1.0 - `main` is now `0.1.1.dev0` with `## Unreleased` at the top of CHANGELOG.md (the badges).
+  tests/test_release_version.py no longer pins 0.1.0: a .dev version needs "Unreleased" first and a base newer than
+  the latest released heading; a final version must head the CHANGELOG (the release commit); README and quickstart
+  name only the latest release; release.yml and RELEASE.md use X.Y.Z or past releases. RELEASE.md is now generic.
