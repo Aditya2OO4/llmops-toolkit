@@ -86,8 +86,9 @@ def test_readme_images_show_on_github_and_pypi():
     # links 404 until it is public. PyPI renders the README without the repo, so release.yml
     # rewrites docs/img/ paths to full links at the tag before building.
     images = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", _read("README.md"))
-    # Badges are live images from shields.io; every screenshot and the GIF live in docs/img/.
-    images = [src for src in images if not src.startswith("https://img.shields.io/")]
+    # Badges are live images (shields.io, Scorecard); screenshots and the GIF are in docs/img/.
+    badges = ("https://img.shields.io/", "https://api.scorecard.dev/")
+    images = [src for src in images if not src.startswith(badges)]
     assert images
     for src in images:
         assert src.startswith("docs/img/"), src

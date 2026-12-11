@@ -1,0 +1,35 @@
+name: scorecard
+
+# OpenSSF Scorecard: scores the repo's security practices (branch rules, pinned and token-less publishing,
+# code scanning, Dependabot, security policy, ...). Results go to scorecard.dev, which serves the README badge,
+# and to the Security tab as code scanning results. With publish_results the job may only use the allowed
+# actions and no `run:` steps (tests/test_workflows.py checks this).
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 4 * * 1"
+  branch_protection_rule:
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      security-events: write # upload the SARIF to code scanning
+      id-token: write # sign the published results
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@v2.4.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: results.sarif

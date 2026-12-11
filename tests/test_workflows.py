@@ -54,6 +54,22 @@ def test_release_publishes_to_pypi_with_trusted_publishing():
     assert upload and upload[0]["with"]["name"] == "dist"
 
 
+def test_scorecard_can_publish_the_badge():
+    # scorecard.dev only accepts published results from a job with no `run:` steps, allowed actions
+    # only, and no write permission beyond these two; read-all at the top level.
+    path = ROOT / ".github" / "workflows" / "scorecard.yml"
+    wf = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert wf["permissions"] == "read-all"
+    job = wf["jobs"]["analysis"]
+    assert job["permissions"] == {"security-events": "write", "id-token": "write"}
+    allowed = ("actions/checkout@", "ossf/scorecard-action@", "github/codeql-action/upload-sarif@")
+    for step in job["steps"]:
+        assert "run" not in step
+        assert str(step.get("uses", "")).startswith(allowed), step
+    score = next(s for s in job["steps"] if s["uses"].startswith("ossf/scorecard-action@"))
+    assert score["with"]["publish_results"] is True
+
+
 def test_pages_deploy_retries_once():
     # deploy-pages sometimes lists no artifact right after the upload (ui runs #66 and #71).
     steps = yaml.safe_load((ROOT / ".github" / "workflows" / "ui.yml").read_text(encoding="utf-8"))

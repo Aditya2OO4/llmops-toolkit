@@ -4,6 +4,7 @@
 [![Downloads](https://img.shields.io/pypi/dm/llmops-toolkit)](https://pypistats.org/packages/llmops-toolkit)
 [![Python](https://img.shields.io/pypi/pyversions/llmops-toolkit)](https://pypi.org/project/llmops-toolkit/)
 [![License: MIT](https://img.shields.io/pypi/l/llmops-toolkit)](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Aditya2OO4/llmops-toolkit/badge)](https://scorecard.dev/viewer/?uri=github.com/Aditya2OO4/llmops-toolkit)
 
 Monitoring and quality checks for Python apps that call AI models, in plain words.
 Two commands give you a screen that answers four questions: **Is my app OK? What should I fix
@@ -23,7 +24,7 @@ quality drop, a silent app, unusual visitors or a fresh install).
 
 ## Quick start
 
-> **Status: alpha (0.1.0).** It works end to end and every change passes CI, but expect rough edges and
+> **Status: alpha (0.1.1).** It works end to end and every change passes CI, but expect rough edges and
 > changes between versions. Known gaps: the screens have no login yet, so keep the server on 127.0.0.1
 > (the default); it has been tested at small volumes by one maintainer, not under production load; the
 > PostgreSQL stack checks run on Python 3.12 (3.10 to 3.14 run the unit tests, and 3.14 also runs two real

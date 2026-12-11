@@ -82,7 +82,10 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   fixed in tests/test_r2_webhook_tls.py; secret alert #1 is the public Telegram docs example token in tests/test_b4_redact.py
   (fake, dismiss as "used in tests"). Dependabot: actions PR #5 (majors, CI green); npm PR #6 mixed React 19 / TS 7 / Vite 8
   majors and cannot install, so dependabot.yml now groups minor+patch only and ignores majors for pip and npm (migrations
-  are done on purpose). Next: the 0.1.1 release when the owner asks.
+  are done on purpose). 0.1.1 release commit prepared (owner asked 2026-12-11): version 0.1.1, CHANGELOG `## 0.1.1`
+  (publishing/security only), README + quickstart status lines, OpenSSF Scorecard workflow (`scorecard.yml`) + badge.
+  Next = the owner: push, CI green, tag `v0.1.1`, approve the `pypi` environment; then check "Provenance" on the
+  PyPI files page and set main to 0.1.2.dev0 + `## Unreleased` (RELEASE.md step 6).
 - **RELEASED 2026-12-10 - START HERE:** 0.1.0 is on PyPI (https://pypi.org/project/llmops-toolkit/0.1.0/, uploaded by
   the owner from the GitHub Release `v0.1.0` on 5152973; same SHA-256 as the release job's files). Repo is public; PyPI page
   shows all images. TestPyPI dry run done first. Fresh-venv `pip install "llmops-toolkit[cli,server]"` + `llmops server`

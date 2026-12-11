@@ -3,10 +3,19 @@
 All notable changes to this project are listed here. Versions follow [PEP 440](https://peps.python.org/pep-0440/);
 until 1.0 any release may change behavior.
 
-## Unreleased
+## 0.1.1
+
+No change to the SDK, the server or the event format: this release is about how the package is published.
+
+### Security
+- **Provenance on PyPI**: the files are uploaded by GitHub Actions with Trusted Publishing (no stored token), so
+  PyPI shows where each file was built (this repo, `release.yml`, the tag). 0.1.0 was uploaded by hand and has none.
+- `SECURITY.md`: how to report a vulnerability privately, and what a safe deployment looks like.
+- Weekly Dependabot updates (minor and patch, grouped), Dependabot security alerts, CodeQL code scanning, secret
+  scanning with push protection, and an OpenSSF Scorecard check with a README badge.
 
 ### Changed
-- README: badges for the PyPI version, downloads per month, Python versions and license.
+- README: badges for the PyPI version, downloads per month, Python versions, license and OpenSSF Scorecard.
 
 ## 0.1.0
 

@@ -1,6 +1,6 @@
 # Quickstart
 
-Status: 0.1.0 (alpha): `pip install` + `llmops server` works without the checkout or Docker.
+Status: 0.1.1 (alpha): `pip install` + `llmops server` works without the checkout or Docker.
 
 Built on PostgreSQL (traces, LLM calls, logs, evals) and the llmops server, which serves the UI.
 Prometheus (metrics), Loki (logs) and Grafana (dashboards) are optional: `llmops up --advanced`.
