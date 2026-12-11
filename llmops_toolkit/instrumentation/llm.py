@@ -131,7 +131,7 @@ class _Call:
             attrs["error.type"] = error
         if (
             get_settings().capture_content
-        ):  # contract: opt-in only (sanitised to 1 KB, see DECISIONS)
+        ):  # contract: opt-in only (sanitised to 1 KB, docs/EVENT_CONTRACT.md)
             attrs["llm.prompt"] = _runtime.redact_content(self.prompt or "")
             attrs["llm.response"] = _runtime.redact_content(response or "")
         _runtime.emit(

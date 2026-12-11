@@ -55,7 +55,10 @@ jobs:
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --generate-notes
+        run: |
+          # The notes are the version's CHANGELOG section (fails if it is missing).
+          python scripts/changelog_section.py "${GITHUB_REF_NAME}" > release-notes.md
+          gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --notes-file release-notes.md
 
   publish:
     # Trusted Publishing: PyPI trusts this repo + workflow + environment (set up on pypi.org), so no token is

@@ -1,7 +1,7 @@
 # ruff: noqa: E501  (report text and docstring lines are prose)
 """Guard G2: feed the replay corpus to the real rules and report measured false-positive and miss rates.
 
-    python scripts/guard_replay_report.py ui/e2e-guard/out/corpus.json [--write docs/ui-review/G2.md]
+    python scripts/guard_replay_report.py ui/e2e-guard/out/corpus.json [--write docs/guard-replay-report.md]
 
 The corpus (ui/e2e-guard) holds the reports a real Chromium sent while scripted and human-like sessions
 ran against the real guard.js. Each session is judged alone, as one visitor among a fixed background of

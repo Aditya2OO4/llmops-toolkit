@@ -101,7 +101,8 @@ Details and trade-offs: [docs/why-not-langfuse-phoenix.md](https://github.com/Ad
 
 ## Roadmap
 
-Not built yet: a login for the screens, more integrations. Ideas live in `DECISIONS.md`.
+Not built yet: a login for the screens, more integrations. Ideas and requests are welcome in
+[GitHub issues](https://github.com/Aditya2OO4/llmops-toolkit/issues).
 
 ## Optional: Grafana for power users
 
@@ -127,17 +128,16 @@ my coding assistant along the way. The design, the decisions and the final say o
 - **Designed before any code:** I wrote the architecture, the frozen contracts (event format, metric names, UI
   API), the product principles for the screens and a phase plan in which every phase has an automated "done when"
   check ([ARCHITECTURE.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/ARCHITECTURE.md),
-  [docs/PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/PHASES.md)). Every trade-off is
-  recorded in [DECISIONS.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/DECISIONS.md).
+  [docs/PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/PHASES.md)), and recorded every
+  trade-off as I went.
 - **Built phase by phase, behind CI gates:** I drove each phase and Claude Code wrote much of the code to that plan.
   A phase was done only when GitHub Actions was green (unit tests on Python 3.10 to 3.14, PostgreSQL stack checks,
   a clean-venv install of the wheel, browser tests and screenshots of the UI) and I had reviewed and accepted it.
 - **Tested on a real app:** I connected it to my own FastAPI + Groq app; the recording above is that app's real
   traffic, and the bugs it turned up were fixed before this release.
 - **Reviewed and hardened:** a release review and a security audit with a live attack run
-  ([docs/ui-review/FABLE-REVIEW-1.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/ui-review/FABLE-REVIEW-1.md),
-  [security audit](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/ui-review/security-audit-2026-11-25.md));
-  each finding was fixed with a test that failed before the fix, or answered in DECISIONS.md.
+  ([security audit](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/security-audit-2026-11-25.md));
+  each finding was fixed with a test that failed before the fix, or answered with a recorded decision.
 
 Changes per version: [CHANGELOG.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/CHANGELOG.md).
 
@@ -150,4 +150,5 @@ Changes per version: [CHANGELOG.md](https://github.com/Aditya2OO4/llmops-toolkit
 - **Build plan and CI gates:** [docs/PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/PHASES.md),
   [docs/UI_PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/UI_PHASES.md),
   [docs/CI_GATES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/CI_GATES.md)
-- **Current state:** [PROGRESS.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/PROGRESS.md)
+- **Contributing:** [CONTRIBUTING.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/CONTRIBUTING.md);
+  security reports: [SECURITY.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/SECURITY.md)
