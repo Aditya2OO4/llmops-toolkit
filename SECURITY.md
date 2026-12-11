@@ -33,8 +33,8 @@ is released you will be credited in the CHANGELOG, unless you prefer not to be.
 
 Before 0.1.0 the code had a release review and a security audit with a live attack run (static analysis, dependency
 audits, a secret scan of the whole git history and a manual review of everything that faces the network). Findings
-were fixed with tests or answered in DECISIONS.md:
-[security audit, 2026-11-25](docs/ui-review/security-audit-2026-11-25.md).
+were fixed with tests or answered with a recorded decision:
+[security audit, 2026-11-25](docs/security-audit-2026-11-25.md).
 
 Releases from 0.1.1 on are uploaded to PyPI by the GitHub release workflow with Trusted Publishing, so each file on
 PyPI carries provenance linking it to the commit and workflow that built it.

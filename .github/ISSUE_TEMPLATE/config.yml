@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Aditya2OO4/llmops-toolkit/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
+  - name: Quick start and docs
+    url: https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/quickstart.md
+    about: Setup steps, settings and common questions.

@@ -77,4 +77,3 @@ but expect rough edges and changes between versions. Nothing was uploaded before
 
 ### Known issues
 - The UI and its read API have no login. Keep the server on 127.0.0.1 (the default).
-- See the open items in the pre-release review: `docs/ui-review/FABLE-REVIEW-1.md`.
