@@ -81,6 +81,10 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   pinned to a SHA, test guards it) merged. Scorecard suggestions 71 -> 24: left are 12 CI `pip install` lines (need
   hash-locked requirement files), 4 Docker base images (digest pins + docker Dependabot entry) and checks a new solo
   project cannot pass yet (code review, fuzzing, CII badge, maintained < 90 days). `gh` now has the `workflow` scope.
+- **PLAN (owner, 2026-12-11): next session builds items 1-6 below, shipped as the next version within a week.**
+  Start with a plan-mode proposal: version 0.2.0 (login = new feature + UI_API change, owner approval first, so not
+  0.1.2), order 1 Scorecard -> 5 major UI upgrades (alone, before login touches ui/) -> 2 login -> 3 load test ->
+  6 ghcr image -> 4 examples (launch post AFTER the release is on PyPI). Login needs its design approved before code.
 - **BACKLOG (owner, 2026-12-11) - not started, pick one per session on the owner's word:**
   1. Scorecard 5.7 -> ~6.5-7 (owner: "later"): SECURITY.md response times + disclosure timeline + private reporting
      link (Security-Policy 4 -> 10); release.yml attaches Sigstore signature files to the GitHub Release (Signed-Releases,
