@@ -38,6 +38,7 @@ def https_server(ca: trustme.CA, cert_name: str) -> Iterator[tuple[int, dict]]:
             pass
 
     ctx = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ca.issue_cert(cert_name).configure_cert(ctx)
     ctx.sni_callback = lambda sock, name, _ctx: seen["sni"].append(name)
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
