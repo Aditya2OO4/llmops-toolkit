@@ -77,8 +77,10 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
 ## Resume here (read only this section, the status table above and the file map)
 - **0.1.1 RELEASED 2026-12-11 - START HERE:** on PyPI with "Full provenance" (first Trusted Publishing run, release #4 on
   e106918, owner asked the agent to tag and approve). PR #5 (actions majors) merged after the upload. main = 0.1.2.dev0
-  with an empty `## Unreleased`. Open: PR #14 (UI dev-dep security fixes) for the owner to merge; Scorecard's 71
-  suggestions in the Security tab (63 = pin actions by SHA) are optional.
+  with an empty `## Unreleased`. PR #14 (UI dev-dep security fixes, Dependabot alerts 11 -> 0) and PR #15 (every action
+  pinned to a SHA, test guards it) merged. Scorecard suggestions 71 -> 24: left are 12 CI `pip install` lines (need
+  hash-locked requirement files), 4 Docker base images (digest pins + docker Dependabot entry) and checks a new solo
+  project cannot pass yet (code review, fuzzing, CII badge, maintained < 90 days). `gh` now has the `workflow` scope.
 - **SECURITY SETTINGS 2026-12-11 - START HERE:** main is 0.1.1.dev0; Trusted Publishing ready (first run = next release, gives
   PyPI provenance; 0.1.0 has none and cannot get it). Repo settings turned on: private vulnerability reporting, dependency
   graph, Dependabot alerts + malware alerts + security updates, CodeQL default setup, secret scanning + push protection.
