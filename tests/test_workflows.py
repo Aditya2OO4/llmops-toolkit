@@ -70,6 +70,16 @@ def test_scorecard_can_publish_the_badge():
     assert score["with"]["publish_results"] is True
 
 
+def test_every_action_is_pinned_to_a_commit():
+    # A tag can be moved to other code; a commit SHA cannot (Scorecard "Pinned-Dependencies").
+    # The `# vX.Y.Z` comment lets Dependabot bump SHA and comment together.
+    pinned = re.compile(r"uses:\s*[\w.-]+/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$")
+    for path in WORKFLOWS:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if re.search(r"^\s*-?\s*uses:", line):
+                assert pinned.search(line.strip()), f"{path.name}: {line.strip()}"
+
+
 def test_pages_deploy_retries_once():
     # deploy-pages sometimes lists no artifact right after the upload (ui runs #66 and #71).
     steps = yaml.safe_load((ROOT / ".github" / "workflows" / "ui.yml").read_text(encoding="utf-8"))
