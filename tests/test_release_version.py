@@ -59,7 +59,9 @@ def test_user_facing_files_name_only_the_latest_release():
 
 def test_release_files_name_only_released_versions():
     for rel in RELEASE_FILES:
-        others = {m.group(0) for m in PEP440.finditer(_read(rel))} - set(RELEASED)
+        # Pinned actions carry their own version (`@<sha> # v8.0.2`), not a package version.
+        text = re.sub(r"@[0-9a-f]{40} # v[\d.]+", "", _read(rel))
+        others = {m.group(0) for m in PEP440.finditer(text)} - set(RELEASED)
         assert others == set(), f"{rel} names {sorted(others)}"
 
 
