@@ -15,7 +15,7 @@ jobs:
     outputs:
       has_compose: ${{ steps.d.outputs.has_compose }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: d
         run: |
           if [ -f docker/docker-compose.yml ]; then echo "has_compose=true" >> "$GITHUB_OUTPUT"; else echo "has_compose=false" >> "$GITHUB_OUTPUT"; fi
@@ -27,8 +27,8 @@ jobs:
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -54,12 +54,12 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U llmops" --health-interval 2s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
           cache: npm
@@ -79,7 +79,7 @@ jobs:
           WHEEL_CHECK_DB_URL: postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops
         run: python scripts/ci_wheel_check.py dist/*.whl
       - name: Upload the built packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
@@ -106,8 +106,8 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U llmops" --health-interval 2s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -132,8 +132,8 @@ jobs:
     env:
       PROFILES: ${{ matrix.mode == 'advanced' && '--profile advanced --profile demo' || '--profile demo' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -154,7 +154,7 @@ jobs:
         run: docker compose --env-file .env -f docker/docker-compose.yml $PROFILES logs --no-color > stack-logs.txt
       - name: Upload logs on failure
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stack-logs-${{ matrix.mode }}
           path: stack-logs.txt
@@ -169,8 +169,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -191,7 +191,7 @@ jobs:
         run: docker compose --env-file .env -f docker/docker-compose.yml --profile advanced --profile demo logs --no-color > cli-stack-logs.txt
       - name: Upload logs on failure
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cli-stack-logs
           path: cli-stack-logs.txt
@@ -211,8 +211,8 @@ jobs:
       LLMOPS_HTTP_PORT: "8080"
       LLMOPS_HTTPS_PORT: "8443"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -229,7 +229,7 @@ jobs:
         run: docker compose --env-file .env.prod -f docker/docker-compose.prod.yml logs --no-color > prod-logs.txt
       - name: Upload logs on failure
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: prod-logs
           path: prod-logs.txt
