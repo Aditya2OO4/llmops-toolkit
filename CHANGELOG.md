@@ -3,6 +3,8 @@
 All notable changes to this project are listed here. Versions follow [PEP 440](https://peps.python.org/pep-0440/);
 until 1.0 any release may change behavior.
 
+## Unreleased
+
 ## 0.1.1
 
 No change to the SDK, the server or the event format: this release is about how the package is published.
