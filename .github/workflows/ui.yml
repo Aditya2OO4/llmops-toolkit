@@ -6,6 +6,8 @@ name: ui
 
 on:
   push:
+    # Dependabot branches always have a PR, which runs the same jobs; skip the duplicate push run.
+    branches-ignore: ["dependabot/**"]
   pull_request:
 
 # Least privilege: the `pages` job below asks for its own extra permissions.

@@ -90,6 +90,10 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   (publishing/security only), README + quickstart status lines, OpenSSF Scorecard workflow (`scorecard.yml`) + badge.
   Next = the owner: push, CI green, tag `v0.1.1`, approve the `pypi` environment; then check "Provenance" on the
   PyPI files page and set main to 0.1.2.dev0 + `## Unreleased` (RELEASE.md step 6).
+  Dependabot npm PRs ALWAYS fail `test_ui_static_stamp` (any ui/ change needs `python scripts/ui_static.py build`
+  and a commit of BUILD_SOURCE_MANIFEST): fix them on a branch, never merge as-is. Branch `deps/ui-security-fixes`
+  fixes all 11 dev-only UI alerts (vite 6.4.6, vitest 4.1.12, typescript-eslint 8.75.0, cross-spawn 7.1.2, ws;
+  npm audit 0) and runs ci/ui once per Dependabot branch (no duplicate push run). PR #5 (actions) held until after 0.1.1.
 - **RELEASED 2026-12-10 - START HERE:** 0.1.0 is on PyPI (https://pypi.org/project/llmops-toolkit/0.1.0/, uploaded by
   the owner from the GitHub Release `v0.1.0` on 5152973; same SHA-256 as the release job's files). Repo is public; PyPI page
   shows all images. TestPyPI dry run done first. Fresh-venv `pip install "llmops-toolkit[cli,server]"` + `llmops server`

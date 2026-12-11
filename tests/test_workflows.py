@@ -70,6 +70,15 @@ def test_scorecard_can_publish_the_badge():
     assert score["with"]["publish_results"] is True
 
 
+def test_dependabot_branches_run_ci_once():
+    # Each Dependabot branch has a PR; a push run on top doubled the queue (2026-12-11).
+    for name in ("ci.yml", "ui.yml"):
+        wf = yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))
+        on = wf[True]  # PyYAML reads the bare key `on` as True
+        assert on["push"]["branches-ignore"] == ["dependabot/**"], name
+        assert "pull_request" in on, name
+
+
 def test_every_action_is_pinned_to_a_commit():
     # A tag can be moved to other code; a commit SHA cannot (Scorecard "Pinned-Dependencies").
     # The `# vX.Y.Z` comment lets Dependabot bump SHA and comment together.
