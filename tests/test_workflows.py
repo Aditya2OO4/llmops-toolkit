@@ -70,6 +70,15 @@ def test_scorecard_can_publish_the_badge():
     assert score["with"]["publish_results"] is True
 
 
+def test_dependabot_branches_run_ci_once():
+    # Each Dependabot branch has a PR; a push run on top doubled the queue (2026-12-11).
+    for name in ("ci.yml", "ui.yml"):
+        wf = yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))
+        on = wf[True]  # PyYAML reads the bare key `on` as True
+        assert on["push"]["branches-ignore"] == ["dependabot/**"], name
+        assert "pull_request" in on, name
+
+
 def test_pages_deploy_retries_once():
     # deploy-pages sometimes lists no artifact right after the upload (ui runs #66 and #71).
     steps = yaml.safe_load((ROOT / ".github" / "workflows" / "ui.yml").read_text(encoding="utf-8"))
