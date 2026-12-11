@@ -81,22 +81,6 @@ Status values: todo / in progress / blocked / done (done = owner approved after 
   pinned to a SHA, test guards it) merged. Scorecard suggestions 71 -> 24: left are 12 CI `pip install` lines (need
   hash-locked requirement files), 4 Docker base images (digest pins + docker Dependabot entry) and checks a new solo
   project cannot pass yet (code review, fuzzing, CII badge, maintained < 90 days). `gh` now has the `workflow` scope.
-- **PLAN (owner, 2026-12-11): next session builds items 1-6 below, shipped as the next version within a week.**
-  Start with a plan-mode proposal: version 0.2.0 (login = new feature + UI_API change, owner approval first, so not
-  0.1.2), order 1 Scorecard -> 5 major UI upgrades (alone, before login touches ui/) -> 2 login -> 3 load test ->
-  6 ghcr image -> 4 examples (launch post AFTER the release is on PyPI). Login needs its design approved before code.
-- **BACKLOG (owner, 2026-12-11) - not started, pick one per session on the owner's word:**
-  1. Scorecard 5.7 -> ~6.5-7 (owner: "later"): SECURITY.md response times + disclosure timeline + private reporting
-     link (Security-Policy 4 -> 10); release.yml attaches Sigstore signature files to the GitHub Release (Signed-Releases,
-     counts from 0.1.2). Skip the rest (code review, branch protection, fuzzing, pip hash-locking).
-  2. Login for the screens (biggest README known gap: today the server must stay on 127.0.0.1); needs a design + UI_API change.
-  3. Load test at real volume and publish the numbers (README gap: "tested at small volumes").
-  4. Adoption: examples for OpenAI / Anthropic / LangChain apps, then a launch post (r/Python, Show HN).
-  5. Major UI dependency upgrades as one planned migration (React 19, TypeScript 7, Vite 8, ESLint 10; Dependabot now
-     skips majors), every few months.
-  6. Published server image on ghcr.io (D1 said none for the alpha).
-  7. Housekeeping: delete merged branches (app-map, release-prep, release-finish, ui-polish, chore/*, feat/*, deps/*,
-     ci/*); retire the server-rendered trace page (open since U7); the ideas list in DECISIONS.md "Ideas".
 - **SECURITY SETTINGS 2026-12-11 - START HERE:** main is 0.1.1.dev0; Trusted Publishing ready (first run = next release, gives
   PyPI provenance; 0.1.0 has none and cannot get it). Repo settings turned on: private vulnerability reporting, dependency
   graph, Dependabot alerts + malware alerts + security updates, CodeQL default setup, secret scanning + push protection.
