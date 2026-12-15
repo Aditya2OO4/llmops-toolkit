@@ -54,6 +54,21 @@ def test_release_publishes_to_pypi_with_trusted_publishing():
     assert upload and upload[0]["with"]["name"] == "dist"
 
 
+def test_release_attaches_sigstore_signatures():
+    # Scorecard's Signed-Releases check looks for signature files on the GitHub Release.
+    path = ROOT / ".github" / "workflows" / "release.yml"
+    job = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]["release"]
+    assert job["permissions"]["id-token"] == "write"
+    names = [str(s.get("uses") or s.get("name")) for s in job["steps"]]
+    action = "sigstore/gh-action-sigstore-python@"
+    sign = next(i for i, n in enumerate(names) if n.startswith(action))
+    upload = next(i for i, n in enumerate(names) if "upload-artifact" in n)
+    create = next(i for i, n in enumerate(names) if n == "Create the GitHub Release")
+    # After the dist artifact is saved (PyPI gets only the wheel and sdist), before the Release.
+    assert upload < sign < create
+    assert "dist/*" in job["steps"][create]["run"]
+
+
 def test_scorecard_can_publish_the_badge():
     # scorecard.dev only accepts published results from a job with no `run:` steps, allowed actions
     # only, and no write permission beyond these two; read-all at the top level.

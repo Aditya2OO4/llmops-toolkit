@@ -5,6 +5,12 @@ until 1.0 any release may change behavior.
 
 ## Unreleased
 
+### Security
+- GitHub Releases now carry a Sigstore signature (`.sigstore.json`) for the wheel and the sdist; `SECURITY.md`
+  shows how to verify one.
+- `SECURITY.md`: a direct link for private reports, response targets (first reply within 7 days) and how
+  disclosure is agreed.
+
 ## 0.1.1
 
 No change to the SDK, the server or the event format: this release is about how the package is published.
