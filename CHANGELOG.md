@@ -11,6 +11,12 @@ until 1.0 any release may change behavior.
   network (`--host 0.0.0.0`). Without a password nothing changes: the screens answer only the computer the server
   runs on. `--print` shows the `.env` line for Docker, `--off` removes the password. Sign out is in the menu.
   Five wrong tries from one address within a minute make it wait.
+- **Server image** on GitHub Container Registry: `ghcr.io/aditya2oo4/llmops-toolkit-server`, for amd64 and arm64,
+  with an SBOM and signed build provenance. It runs as an unprivileged user and keeps its default SQLite file in
+  the `/data` volume.
+- **Load test** with published numbers ([docs/load-test.md](docs/load-test.md)): one server process keeps up with
+  about 7,000 events a second on a 4-CPU machine with nothing lost, and answers `429` above that. Rerun it from
+  Actions (`load`).
 
 ### Security
 - GitHub Releases now carry a Sigstore signature (`.sigstore.json`) for the wheel and the sdist; `SECURITY.md`
