@@ -1,8 +1,8 @@
 name: release
 
 # Push the tag vX.Y.Z (it must match the version in pyproject.toml). The `release` job builds the UI into
-# the package, builds the wheel and sdist, runs the clean-venv quick start against the wheel, and attaches
-# both files to a GitHub Release. The `publish` job then uploads those same files to PyPI with Trusted
+# the package, builds the wheel and sdist, runs the clean-venv quick start against the wheel, signs both
+# with Sigstore, and attaches the files and their signatures to a GitHub Release. The `publish` job then uploads those same files to PyPI with Trusted
 # Publishing (no token; PyPI shows provenance) once the owner approves the `pypi` environment (docs/RELEASE.md).
 # The built UI is also committed in llmops_server/static (ui.yml checks it is current), so a plain
 # `pip install git+https://...` has the screens too; this job rebuilds it anyway so a wheel is never stale.
@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write # create the GitHub Release
+      id-token: write # keyless Sigstore signing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -52,6 +53,14 @@ jobs:
           name: dist
           path: dist/
           if-no-files-found: error
+      - name: Sign the files with Sigstore
+        # Keyless: the signature is tied to this repo, workflow and tag through GitHub's OIDC identity. It runs
+        # after the dist artifact is saved, so PyPI gets only the wheel and sdist; the `.sigstore.json` bundles
+        # go on the GitHub Release next to them.
+        uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
+        with:
+          inputs: ./dist/*.whl ./dist/*.tar.gz
+          release-signing-artifacts: false # the release does not exist yet; the next step attaches them
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
