@@ -55,7 +55,7 @@ and record the mapping in `docs/ui-review/adoption-audit.md`.
 
 | Concern | Choice | Notes |
 |---|---|---|
-| Build | Vite + React 18 + TypeScript (strict) | Node 20 in CI |
+| Build | Vite + React 19 + TypeScript (strict) | Node 24 in CI |
 | Routing | React Router | URLs listed in Section 5 |
 | Data | TanStack Query | polling 5 s on Overview/Attention, 2 s on Setup; app, env and range are URL state |
 | Styling | CSS variables from `tokens.css` + CSS Modules | no UI kit, no Tailwind default theme; keep the look ours |

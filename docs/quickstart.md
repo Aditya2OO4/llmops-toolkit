@@ -352,7 +352,7 @@ The server serves the UI at `/` and its read API at `/api/v1` (`docs/UI_API.md`)
 (`/v1/*`, `/metrics`, `/healthz`, `/ui/traces/*`, `/docs`) behaves as before. The UI reads small
 per-minute summary tables in Postgres, filled at ingest and by `llmops backfill`.
 
-Try the UI with demo data, no server or Docker needed (Node 20+):
+Try the UI with demo data, no server or Docker needed (Node 22.12+):
 ```bash
 cd ui && npm ci && npm run dev:mock     # http://127.0.0.1:5173/?scenario=degraded
 ```

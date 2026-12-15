@@ -47,7 +47,7 @@ export function AiUsage() {
   const cost = useSeries(app, env, range, "ai_cost_usd");
   const apps = useApps();
   if (apps.data && apps.data.items.length === 0 && !apps.isFetching) return <Navigate replace to="/setup" />;
-  const now = Date.now() / 1000;
+  const now = Math.max(usage.dataUpdatedAt, cost.dataUpdatedAt) / 1000; // ages are as of the last fetch
   const rangeWords = en.inRange[range];
 
   return (

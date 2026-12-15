@@ -1,5 +1,5 @@
 # Stage 1: build the product UI (React, Vite). Stage 2: the Python server, serving that build at /.
-FROM node:20.18.0-slim AS ui
+FROM node:24.23.0-slim AS ui
 WORKDIR /ui
 COPY ui/package.json ui/package-lock.json ./
 RUN npm ci --no-audit --no-fund

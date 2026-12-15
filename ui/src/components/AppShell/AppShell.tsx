@@ -32,7 +32,10 @@ export function AppShell() {
   const app = routeApp ?? apps.data?.items[0]?.app;
   const open = useInsights(routeApp, env, "open");
   const attention = waiting(open.data?.items).length;
-  const [moreOpen, setMoreOpen] = useState(false);
+  // The small-screen "More" menu belongs to the page it was opened on: navigating closes it.
+  const here = pathname + hash;
+  const [moreOpenAt, setMoreOpenAt] = useState<string | null>(null);
+  const moreOpen = moreOpenAt === here;
   // One pill glides to whichever link is current (instead of each link painting its own background).
   const railRef = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
@@ -46,7 +49,6 @@ export function AppShell() {
   // A link to one item (#id) lets the screen focus that item instead.
   const first = useRef(true);
   useEffect(() => {
-    setMoreOpen(false);
     if (first.current) {
       first.current = false;
       return;
@@ -69,7 +71,7 @@ export function AppShell() {
 
   useEffect(() => {
     if (!moreOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpenAt(null);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [moreOpen]);
@@ -163,7 +165,7 @@ export function AppShell() {
           className={styles.tab}
           aria-expanded={moreOpen}
           aria-controls="more-menu"
-          onClick={() => setMoreOpen((o) => !o)}
+          onClick={() => setMoreOpenAt(moreOpen ? null : here)}
         >
           {moreOpen ? (
             <X aria-hidden="true" className={styles.icon} strokeWidth={1.75} />
