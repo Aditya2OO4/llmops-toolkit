@@ -3,7 +3,10 @@
 All notable changes to this project are listed here. Versions follow [PEP 440](https://peps.python.org/pep-0440/);
 until 1.0 any release may change behavior.
 
-## Unreleased
+## 0.2.0
+
+Sign-in for the screens, a server image, published load test numbers, and examples for OpenAI, Anthropic
+and LangChain apps. The event format and the SDK API are unchanged: apps on 0.1.x keep working with this server.
 
 ### Added
 - **Examples for OpenAI, Anthropic and LangChain apps** in [examples/](examples/README.md): one small FastAPI

@@ -24,7 +24,7 @@ quality drop, a silent app, unusual visitors or a fresh install).
 
 ## Quick start
 
-> **Status: alpha (0.1.1).** It works end to end and every change passes CI, but expect rough edges and
+> **Status: alpha (0.2.0).** It works end to end and every change passes CI, but expect rough edges and
 > changes between versions. One server process keeps up with about 7,000 events a second (about 1,400 requests
 > a second of an app that calls an LLM each time) with nothing lost: [load test](docs/load-test.md). Known gaps:
 > it has one maintainer and no production users we know of yet; the PostgreSQL stack checks run on Python 3.12
