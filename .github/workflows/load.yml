@@ -11,7 +11,7 @@ on:
     inputs:
       rates:
         description: "Events per second for each stage, comma-separated"
-        default: "500,1000,2000,4000,8000"
+        default: "1000,2000,4000,8000,12000,16000"
       seconds:
         description: "Seconds per stage"
         default: "60"
@@ -45,7 +45,7 @@ jobs:
       - name: Load test
         env:
           LLMOPS_DB_URL: postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops
-          RATES: ${{ inputs.rates || '500,1000,2000,4000,8000' }}
+          RATES: ${{ inputs.rates || '1000,2000,4000,8000,12000,16000' }}
           SECONDS_PER_STAGE: ${{ inputs.seconds || '60' }}
         run: python scripts/load_test.py --rates "$RATES" --seconds "$SECONDS_PER_STAGE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
