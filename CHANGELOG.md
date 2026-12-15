@@ -6,6 +6,8 @@ until 1.0 any release may change behavior.
 ## Unreleased
 
 ### Added
+- **Examples for OpenAI, Anthropic and LangChain apps** in [examples/](examples/README.md): one small FastAPI
+  file each, with the commands to run it.
 - **Sign-in for the screens.** `llmops password` sets one shared password (only its scrypt hash is stored, in
   `.env`). Once set, everyone signs in, on the server's own computer too, and the server may listen on the
   network (`--host 0.0.0.0`). Without a password nothing changes: the screens answer only the computer the server
