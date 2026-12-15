@@ -35,6 +35,7 @@ export type SendLogResponse = S["SendLogResponse"];
 export type Advanced = S["Advanced"];
 export type Component = S["Component"];
 export type ErrorResponse = S["ErrorResponse"];
+export type AuthStatus = S["AuthStatus"];
 export type Range = Summary["range"];
 
 export interface Api {
@@ -62,6 +63,10 @@ export interface Api {
   saveAlerts(app: string, query: { env?: string }, body: AlertSettingsIn): Promise<AlertSettings>;
   testAlerts(app: string, query: { env?: string }): Promise<SendTestResponse>;
   alertLog(app: string, query: { env?: string }): Promise<SendLogResponse>;
+  /** Sign-in (0.2.0): only when the server has a password (`llmops password`). */
+  authStatus(): Promise<AuthStatus>;
+  login(password: string): Promise<void>;
+  logout(): Promise<void>;
 }
 
 /** A failed API call. `network` means the server could not be reached at all. */

@@ -57,6 +57,8 @@ services:
       # The container listens on 0.0.0.0 but the port is published on 127.0.0.1 only. Requests from
       # your browser arrive through Docker's network, so Setup shows only the key hint here.
       LLMOPS_ALLOW_REMOTE_UI: "true"
+      # From `llmops password`: set = everyone signs in to the screens; empty = no sign-in.
+      LLMOPS_UI_PASSWORD_HASH: ${LLMOPS_UI_PASSWORD_HASH:-}
       # Guard (G0-G2): same salt as your apps' SDK so request and click ids match; see quickstart.
       LLMOPS_GUARD_SALT: ${LLMOPS_GUARD_SALT:-}
       LLMOPS_GUARD_BROWSER_RULES: ${LLMOPS_GUARD_BROWSER_RULES:-false}

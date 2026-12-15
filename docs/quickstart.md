@@ -19,7 +19,10 @@ trying it out. For an app you keep running use PostgreSQL, for example with one 
 docker run -d --name llmops-postgres -e POSTGRES_USER=llmops -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=llmops -p 127.0.0.1:5432:5432 -v llmops-pg:/var/lib/postgresql/data postgres:16.4
 LLMOPS_DB_URL=postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops llmops server
 ```
-`llmops server` listens on 127.0.0.1 only by default (`--port` to change). The UI has no login in this alpha, so
+`llmops server` listens on 127.0.0.1 only by default (`--port` to change). **Sign-in:** run `llmops password` to
+set a password for the screens; after a restart everyone signs in (here too), `--host 0.0.0.0` is allowed, and a
+signed-in person sees the full API key on Setup. `llmops password --print` shows the `.env` line for a server in
+Docker; `--off` removes it. Without a password there is no sign-in, so
 the screens, `/api/v1`, `/docs` and `/metrics` answer only callers on this machine (others get 403), and the
 full API key is shown on Setup only there. `--host 0.0.0.0` is refused unless `LLMOPS_ALLOW_REMOTE_UI=true`
 (the server then logs a warning): only do that with your own access control in front. Ingest (`/v1/*`),

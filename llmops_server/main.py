@@ -14,11 +14,12 @@ from fastapi import FastAPI, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from llmops_server import batch_ids, beacon, local_only, web_guard
+from llmops_server import batch_ids, beacon, local_only, signin, ui_auth, web_guard
 from llmops_server.api_ui import queries as ui_queries
 from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
 from llmops_server.api_ui.alerts import router as alerts_router
+from llmops_server.api_ui.auth import router as auth_router
 from llmops_server.api_ui.guard import router as guard_router
 from llmops_server.api_ui.map import router as map_router
 from llmops_server.api_ui.router import router as api_ui_router
@@ -50,10 +51,15 @@ def _warn_about_config(cfg: ServerSettings) -> None:
             "the ingest address could guess it. `llmops up` makes a random one; or use "
             'python -c "import secrets; print(secrets.token_urlsafe(24))".'
         )
-    if cfg.allow_remote_ui:
+    if cfg.ui_password_hash and not ui_auth.valid_hash(cfg.ui_password_hash):
+        log.warning(
+            "LLMOPS_UI_PASSWORD_HASH is not a hash from `llmops password`: nobody can sign in"
+        )
+    elif cfg.allow_remote_ui and not cfg.ui_password_hash:
         log.warning(
             "LLMOPS_ALLOW_REMOTE_UI=true: the screens and the UI API answer any address that "
-            "reaches this server, and there is no login. Keep your own access control in front."
+            "reaches this server, and there is no password. Run `llmops password`, or keep your "
+            "own access control in front."
         )
     if cfg.beacon_key and not beacon.public_key(cfg):
         log.warning("LLMOPS_BEACON_KEY ignored: shorter than 16 or equal to the API key")
@@ -123,7 +129,8 @@ def create_app(
     # The UI's script and styles are ~330 KB as files and ~125 KB compressed: on a phone that is
     # about a second sooner on screen. Only responses to clients that ask for gzip are compressed.
     app.add_middleware(GZipMiddleware, minimum_size=1024)
-    local_only.install(app)  # no login yet: screens and the UI API only for loopback callers
+    local_only.install(app)  # no password: screens and the UI API only for loopback callers
+    signin.install(app)  # a password: every caller signs in
     web_guard.install(app)  # Host / Origin checks and security headers (review-1 F-025)
     app.state.settings = settings or ServerSettings()
     app.state.known_apps = beacon.KnownApps()
@@ -131,6 +138,7 @@ def create_app(
     app.state.beacon_limiter = beacon.Limiter(cfg.beacon_max_per_prefix)
     app.state.beacon_budget = beacon.Budget(cfg.beacon_max_per_minute, cfg.beacon_max_per_day)
     app.state.recent_batches = batch_ids.RecentBatches()
+    app.state.signin_attempts = ui_auth.Attempts()
     app.state.insights_cfg = insights_config.load(
         cfg.insights_config,
         cfg.insights_resolve_after_s or None,
@@ -147,6 +155,7 @@ def create_app(
     app.include_router(guard_router)
     app.include_router(alerts_router)
     app.include_router(map_router)
+    app.include_router(auth_router)
 
     @app.get("/guard.js", include_in_schema=False)
     def guard_js() -> Response:

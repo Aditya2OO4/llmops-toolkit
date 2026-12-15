@@ -169,6 +169,11 @@ export function useAdvanced() {
   return useQuery({ queryKey: ["advanced"], queryFn: () => api.advanced(), refetchInterval: 15_000 });
 }
 
+/** Does this server have a password, and is this browser signed in? Changes only on sign-in/out. */
+export function useAuthStatus() {
+  return useQuery({ queryKey: ["auth"], queryFn: () => api.authStatus(), staleTime: Infinity });
+}
+
 const SETUP_MS = 2000; // Setup watches for the first event every 2 s (docs/PRODUCT_UX.md Section 6)
 
 export function useSetupStatus() {

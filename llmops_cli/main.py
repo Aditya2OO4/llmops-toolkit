@@ -1,4 +1,4 @@
-"""llmops CLI: server, up, down, init, doctor, demo, eval run|compare, backfill, version."""
+"""llmops CLI: server, password, up, down, init, doctor, demo, eval, backfill, version."""
 
 from __future__ import annotations
 
@@ -10,11 +10,13 @@ from llmops_cli.demo import demo
 from llmops_cli.doctor import doctor
 from llmops_cli.eval_cmd import eval_app
 from llmops_cli.init_cmd import init
+from llmops_cli.password_cmd import password
 from llmops_cli.server_cmd import server
 
 app = typer.Typer(help="llmops-toolkit: monitoring and evaluation for LLM backends.")
 app.add_typer(eval_app, name="eval")
 app.command()(server)
+app.command()(password)
 app.command()(init)
 app.command()(doctor)
 app.command()(demo)

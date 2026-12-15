@@ -11,8 +11,8 @@ types, so a mock can never drift from the server.
 - Query params shared by app endpoints: `env` (default: the app's most recently active env),
   `range` in `1h | 6h | 24h | 7d` (default `24h`).
 - Percentile-like values come from histogram buckets and carry `"approx": true`.
-- Errors: `{"error": {"code": "not_found" | "bad_request" | "unauthorized" | "server_error", "message": "plain sentence"}}`.
-- Auth: none. `LLMOPS_UI_AUTH=password` (session cookie) is **Not built** (alpha, owner decision D4, 2026-11-11): instead the UI and this API answer only loopback callers unless `LLMOPS_ALLOW_REMOTE_UI=true` (403 otherwise). The API never accepts the ingest key.
+- Errors: `{"error": {"code": "not_found" | "bad_request" | "unauthorized" | "rate_limited" | "server_error", "message": "plain sentence"}}`.
+- Auth: without a password, none: the UI and this API answer only loopback callers unless `LLMOPS_ALLOW_REMOTE_UI=true` (403 otherwise; D4). With a password (`llmops password`, section "Sign-in") every caller, local or not, signs in and sends the session cookie; without it this API answers 401 `unauthorized`. The API never accepts the ingest key.
 - Every list endpoint takes `limit` (default 20, max 100) and returns `{"items": [...], "next_cursor": string|null}`.
 - Responses are cache-friendly: `Cache-Control: no-store` for summary/insights/setup, `max-age=15` for series.
 
@@ -173,3 +173,25 @@ a bad `range` or `limit` answers 400 `bad_request`.
 
 ## Setup status additions (G1)
 `GET /api/v1/setup/status` also returns `beacon_key` (public key for `guard.js`; null when the beacon is off: no API key, or `LLMOPS_BEACON_KEY` unset, too short or equal to the API key) and `interactions_total` (click-timing reports received).
+
+## Sign-in (0.2.0, owner approved 2026-12-15)
+
+One shared password per server. `llmops password` writes only its scrypt hash to `.env` as
+`LLMOPS_UI_PASSWORD_HASH` (`--print` shows the line, `--off` removes it). With it set, every caller signs in,
+including the server's own computer; without it nothing changes (loopback only, above).
+
+| Method and path | Purpose |
+|---|---|
+| GET `/auth/status` | `{"required": bool, "signed_in": bool}`; `signed_in` is true when no password is set |
+| POST `/auth/login` | body `{"password": string}`; 204 and the `llmops_session` cookie; 401 wrong password; 429 `rate_limited` with `Retry-After: 60` after 5 failed tries from one address (30 in total) within a minute; 400 when the server has no password |
+| POST `/auth/logout` | 204; the cookie is removed |
+
+- The cookie is signed (HMAC keyed by the password hash), `HttpOnly`, `SameSite=Lax`, `Secure` over https, and
+  lasts `LLMOPS_UI_SESSION_HOURS` (default 168). Changing the password signs everyone out.
+- Without a session: `/api/v1/*` answers 401 `unauthorized`; the trace page and the API docs redirect (303) to
+  `/login?next=<path>`; `/metrics` and `/openapi.json` answer 401. The built UI files (page shell, scripts,
+  styles) load without one so the Login screen can show; they hold no data.
+- Unchanged: ingest and `/v1/services` (API key), `/healthz`, `/guard.js`.
+- Signed in, `/setup/status` returns the full `api_key` to any caller (owner decision); without a password only
+  loopback callers get it.
+- A non-loopback bind (`llmops server --host 0.0.0.0`) is allowed once a password is set.

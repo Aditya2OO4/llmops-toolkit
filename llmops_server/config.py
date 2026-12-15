@@ -16,7 +16,9 @@ class ServerSettings(BaseSettings):
     grafana_url: str = ""  # where the server checks Grafana's health
     grafana_public_url: str = ""  # where a browser opens Grafana (defaults to grafana_url)
     api_key: str = ""  # empty means every ingest request is rejected (401)
-    allow_remote_ui: bool = False  # screens/read API for non-loopback callers (no login!) (D4)
+    allow_remote_ui: bool = False  # screens for any caller with NO sign-in (D4)
+    ui_password_hash: str = ""  # from `llmops password`; set = everyone signs in (ui_auth)
+    ui_session_hours: float = Field(default=168, gt=0)  # how long a sign-in lasts
     allowed_hosts: str = (
         ""  # extra host names the screens answer to (comma-separated); see web_guard
     )

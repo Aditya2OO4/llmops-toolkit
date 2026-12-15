@@ -19,7 +19,7 @@ class _Model(BaseModel):
 
 
 class ErrorBody(_Model):
-    code: Literal["not_found", "bad_request", "unauthorized", "server_error"]
+    code: Literal["not_found", "bad_request", "unauthorized", "rate_limited", "server_error"]
     message: str
 
 
