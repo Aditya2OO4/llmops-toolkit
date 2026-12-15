@@ -85,6 +85,8 @@ services:
       # Caddy publishes only ingest, /v1/services and /healthz; the screens are reached through an
       # SSH tunnel to 127.0.0.1. The container itself listens on 0.0.0.0 for Caddy.
       LLMOPS_ALLOW_REMOTE_UI: "true"
+      # From `llmops password`: set = everyone signs in to the screens; empty = no sign-in.
+      LLMOPS_UI_PASSWORD_HASH: ${LLMOPS_UI_PASSWORD_HASH:-}
       # Behind Caddy every visitor would have Caddy's address: take the client from
       # X-Forwarded-For, but only when the request comes from Caddy (uvicorn setting).
       FORWARDED_ALLOW_IPS: ${LLMOPS_CADDY_IP:-172.29.53.10}

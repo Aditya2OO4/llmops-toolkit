@@ -1,7 +1,8 @@
 """Run the server: `python -m llmops_server.serve --host H --port P` (Docker, `llmops server`).
 
-Refuses a non-loopback bind unless LLMOPS_ALLOW_REMOTE_UI=true (review-1 F-006, D4): the alpha has
-no login, so the screens must not be reachable from other machines by accident.
+Refuses a non-loopback bind unless the screens have a password (LLMOPS_UI_PASSWORD_HASH, from
+`llmops password`) or LLMOPS_ALLOW_REMOTE_UI=true (review-1 F-006, D4): without a password there is
+no sign-in, so the screens must not be reachable from other machines by accident.
 """
 
 from __future__ import annotations
@@ -13,9 +14,10 @@ from llmops_server.local_only import is_loopback
 
 LOCAL_NAMES = ("localhost",)
 REFUSED = (
-    "llmops: refusing to listen on {host}: the screens have no login yet, so anyone who can reach "
-    "this address could read your data and the API key. Use --host 127.0.0.1 (and an SSH tunnel), "
-    "or set LLMOPS_ALLOW_REMOTE_UI=true if your own access control sits in front of it."
+    "llmops: refusing to listen on {host}: the screens have no password, so anyone who can reach "
+    "this address could read your data and the API key. Run `llmops password` first, or use "
+    "--host 127.0.0.1 (and an SSH tunnel), or set LLMOPS_ALLOW_REMOTE_UI=true if your own access "
+    "control sits in front of it."
 )
 
 
@@ -24,6 +26,11 @@ def check_bind(host: str, allow_remote: bool) -> None:
         return
     print(REFUSED.format(host=host), file=sys.stderr)
     raise SystemExit(1)
+
+
+def remote_ok(settings) -> bool:
+    """Other machines may connect: everyone signs in, or the owner put access control in front."""
+    return bool(settings.ui_password_hash) or settings.allow_remote_ui
 
 
 def start(host: str, port: int) -> None:  # pragma: no cover - the real server, tested in CI
@@ -39,7 +46,7 @@ def start(host: str, port: int) -> None:  # pragma: no cover - the real server, 
 def run(host: str, port: int) -> None:
     from llmops_server.config import ServerSettings
 
-    check_bind(host, ServerSettings().allow_remote_ui)
+    check_bind(host, remote_ok(ServerSettings()))
     start(host, port)
 
 

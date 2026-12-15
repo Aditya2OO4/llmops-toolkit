@@ -36,7 +36,13 @@ from llmops_server.models_ui import interactions
 from llmops_server.trace_data import TRACE_RE
 
 PREFIX = "/api/v1"
-ERRORS = {404: "not_found", 400: "bad_request", 422: "bad_request", 401: "unauthorized"}
+ERRORS = {
+    404: "not_found",
+    400: "bad_request",
+    422: "bad_request",
+    401: "unauthorized",
+    429: "rate_limited",
+}
 router = APIRouter(prefix=PREFIX, responses={"default": {"model": ErrorResponse}})
 
 
@@ -48,10 +54,13 @@ def _no_store(response: Response) -> None:
     response.headers["Cache-Control"] = "no-store"
 
 
-def error_response(status: int, message: str) -> JSONResponse:
+def error_response(
+    status: int, message: str, headers: dict[str, str] | None = None
+) -> JSONResponse:
     code = ERRORS.get(status, "server_error")
     body = ErrorResponse.model_validate({"error": {"code": code, "message": message}})
-    return JSONResponse(status_code=400 if status == 422 else status, content=body.model_dump())
+    status = 400 if status == 422 else status
+    return JSONResponse(status_code=status, content=body.model_dump(), headers=headers)
 
 
 def api_error(request: Request, exc: Exception) -> JSONResponse | None:
@@ -66,7 +75,7 @@ def api_error(request: Request, exc: Exception) -> JSONResponse | None:
         message = exc.detail if isinstance(exc.detail, str) else "Request failed."
         if exc.status_code == 404 and message == "Not Found":
             message = "There is nothing at this address."
-        return error_response(exc.status_code, message)
+        return error_response(exc.status_code, message, exc.headers)
     return None
 
 
@@ -104,7 +113,8 @@ def _hint(key: str) -> str | None:
 @router.get("/setup/status", response_model=SetupStatus)
 def setup_status(request: Request, response: Response) -> SetupStatus:
     _no_store(response)
-    key = request.app.state.settings.api_key
+    settings = request.app.state.settings
+    key = settings.api_key
     with request.app.state.engine.connect() as conn:
         events, first = q.setup_totals(conn)
         seen = list(dict.fromkeys(s for s, _, _ in q.apps(conn)))
@@ -112,7 +122,10 @@ def setup_status(request: Request, response: Response) -> SetupStatus:
     return SetupStatus(
         server_url=str(request.base_url).rstrip("/"),
         api_key_hint=_hint(key),
-        api_key=(key or None) if local_only.request_is_local(request) else None,  # D4
+        # D4: only to this machine, or to someone signed in (signin.py lets nobody else through)
+        api_key=(key or None)
+        if local_only.request_is_local(request) or settings.ui_password_hash
+        else None,
         events_total=events,
         first_event_at=first,
         apps_seen=seen,

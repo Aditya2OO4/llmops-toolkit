@@ -1,4 +1,4 @@
-"""No login in the alpha (review-1 F-006, owner decision D4): the screens stay on this machine.
+"""Without a password (no `llmops password`; F-006, D4) the screens stay on this machine.
 
 Unless LLMOPS_ALLOW_REMOTE_UI=true, everything except what other machines legitimately need (ingest
 and `/v1/services` with the API key, `/healthz`, `/guard.js`) answers 403 to a caller that is not
@@ -15,9 +15,9 @@ from fastapi.responses import PlainTextResponse
 
 OPEN_PATHS = ("/healthz", "/guard.js")
 MESSAGE = (
-    "This llmops server shows its screens only on the computer it runs on: it has no login yet. "
-    "Open it there (or through an SSH tunnel), or set LLMOPS_ALLOW_REMOTE_UI=true and put your own "
-    "access control in front of it.\n"
+    "This llmops server shows its screens only on the computer it runs on: it has no password. "
+    "Open it there (or through an SSH tunnel), or run `llmops password` on the server so people "
+    "can sign in from anywhere.\n"
 )
 
 
@@ -44,6 +44,7 @@ def install(app: FastAPI) -> None:
     async def local_only(request: Request, call_next) -> Response:
         allowed = (
             app.state.settings.allow_remote_ui
+            or bool(app.state.settings.ui_password_hash)  # signin.py checks every caller instead
             or open_to_anyone(request.url.path)
             or request_is_local(request)
         )

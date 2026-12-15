@@ -31,9 +31,11 @@ const RequestStory = () => import("./screens/RequestStory").then((m) => ({ defau
 const Alerts = () => import("./screens/Alerts").then((m) => ({ default: m.Alerts }));
 const Setup = () => import("./screens/Setup").then((m) => ({ default: m.Setup }));
 const Advanced = () => import("./screens/Advanced").then((m) => ({ default: m.Advanced }));
+const Login = () => import("./screens/Login").then((m) => ({ default: m.Login }));
 
 // URLs from docs/UI_ARCHITECTURE.md Section 5.
 export const routes: RouteObject[] = [
+  { path: "/login", element: screen(Login) }, // outside the shell: nothing to navigate to yet
   {
     path: "/",
     element: <AppShell />,

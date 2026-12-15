@@ -51,7 +51,7 @@ ssh -N -L 3000:127.0.0.1:3000 -L 8765:127.0.0.1:8765 you@llmops.example.com
 ```
 Grafana is then at http://127.0.0.1:3000 (user `admin`) and its trace links
 (`LLMOPS_TRACE_UI_URL`, default http://127.0.0.1:8765) open the trace page through the same
-tunnel. The trace page has no login, so do not publish it. If you need browser access
+tunnel. Without `llmops password` the trace page has no sign-in, so do not publish it. If you need browser access
 without SSH, put Grafana behind your SSO / VPN; do not add `/ui` to the Caddy public paths.
 
 ## Click timing behind Caddy (Guard)

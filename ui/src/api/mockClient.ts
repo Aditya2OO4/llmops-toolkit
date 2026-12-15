@@ -242,6 +242,12 @@ export const mockApi: Api = {
     return { results: channels.map((channel) => ({ channel, ok: true, error: "" })) };
   },
   alertLog: async () => ({ items: alertSends.slice(0, 20) }),
+  // The demo has no password; /login still works there, and "wrong" shows the error.
+  authStatus: async () => ({ required: false, signed_in: true }),
+  login: async (password) => {
+    if (password === "wrong") throw new ApiError("http", "That password is not right.", 401, "unauthorized");
+  },
+  logout: async () => undefined,
   story: async (traceId) => {
     const found = data().stories[traceId];
     if (!found) throw new ApiError("http", "There is no request with this id. Stories are kept for 7 days.", 404, "not_found");
