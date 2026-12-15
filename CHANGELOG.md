@@ -11,6 +11,11 @@ until 1.0 any release may change behavior.
 - `SECURITY.md`: a direct link for private reports, response targets (first reply within 7 days) and how
   disclosure is agreed.
 
+### Changed
+- The screens are built with React 19, Vite 8 and TypeScript 6. Building them from source (`ui/`) now needs
+  Node.js 22.12 or newer; the server image uses Node 24. Nothing changes for `pip install` users: the package
+  ships the built screens.
+
 ## 0.1.1
 
 No change to the SDK, the server or the event format: this release is about how the package is published.
