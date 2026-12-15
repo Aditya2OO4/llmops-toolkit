@@ -17,7 +17,8 @@ OPEN_PATHS = ("/healthz", "/guard.js")
 MESSAGE = (
     "This llmops server shows its screens only on the computer it runs on: it has no password. "
     "Open it there (or through an SSH tunnel), or run `llmops password` on the server so people "
-    "can sign in from anywhere.\n"
+    "can sign in from anywhere, or set LLMOPS_ALLOW_REMOTE_UI=true if your own access control sits "
+    "in front of it.\n"
 )
 
 

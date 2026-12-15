@@ -43,6 +43,7 @@ def test_remote_callers_get_403_for_screens_and_read_api(tmp_path, path):
     with make(tmp_path, REMOTE) as c:
         r = c.get(path)
     assert r.status_code == 403 and "LLMOPS_ALLOW_REMOTE_UI" in r.text
+    assert "llmops password" in r.text
 
 
 def test_remote_writes_to_the_ui_api_are_refused(tmp_path):
