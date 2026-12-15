@@ -7,21 +7,22 @@ type CopyState = "idle" | "copied" | "failed";
 
 /** Code the person copies into a terminal or their app, with a Copy button (DESIGN_SYSTEM Section 5). */
 export function CodeSnippet({ code, label }: { code: string; label: string }) {
-  const [state, setState] = useState<CopyState>("idle");
+  // The state belongs to the code it was set for: new code shows a fresh Copy button.
+  const [result, setResult] = useState<{ code: string; state: CopyState }>({ code, state: "idle" });
+  const state = result.code === code ? result.state : "idle";
 
-  useEffect(() => setState("idle"), [code]);
   useEffect(() => {
     if (state !== "copied") return;
-    const timer = window.setTimeout(() => setState("idle"), 2000);
+    const timer = window.setTimeout(() => setResult({ code, state: "idle" }), 2000);
     return () => window.clearTimeout(timer);
-  }, [state]);
+  }, [state, code]);
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(code);
-      setState("copied");
+      setResult({ code, state: "copied" });
     } catch {
-      setState("failed");
+      setResult({ code, state: "failed" });
     }
   }
 

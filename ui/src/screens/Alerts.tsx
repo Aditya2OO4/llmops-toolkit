@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAlertLog, useAlerts, useSaveAlerts, useTestAlerts } from "../api/hooks";
 import type { AlertSettings, AlertSettingsIn } from "../api/models";
@@ -111,7 +111,12 @@ function Body({ app, env, settings }: { app: string; env: string | undefined; se
   const save = useSaveAlerts(app, env);
   const test = useTestAlerts(app, env);
   const log = useAlertLog(app, env);
-  useEffect(() => setForm(fromServer(settings)), [settings]);
+  // New settings from the server (after a save or a refetch) reset the form, during render.
+  const [loaded, setLoaded] = useState(settings);
+  if (loaded !== settings) {
+    setLoaded(settings);
+    setForm(fromServer(settings));
+  }
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   function submit(e: FormEvent) {

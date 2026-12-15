@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 /** "g" then a letter opens a screen of the current app (UI_PHASES U7). Listed on Advanced. */
 export const GO_KEYS: Record<string, string> = { o: "", a: "/attention", r: "/requests", i: "/ai", m: "/map", q: "/quality", n: "/alerts" };
@@ -13,8 +13,7 @@ export function isTyping(e: KeyboardEvent): boolean {
 }
 
 export function useGoShortcuts(app: string | undefined, go: (suffix: string) => void) {
-  const latest = useRef(go); // the screen re-renders while polling; keep "g" armed across renders
-  latest.current = go;
+  const goTo = useEffectEvent(go); // the screen re-renders while polling; keep "g" armed across renders
   useEffect(() => {
     if (!app) return;
     let armedAt = 0;
@@ -24,7 +23,7 @@ export function useGoShortcuts(app: string | undefined, go: (suffix: string) => 
       if (armedAt && Date.now() - armedAt <= WINDOW_MS && key in GO_KEYS) {
         armedAt = 0;
         e.preventDefault();
-        latest.current(GO_KEYS[key] as string);
+        goTo(GO_KEYS[key] as string);
         return;
       }
       armedAt = key === "g" && !e.shiftKey ? Date.now() : 0;

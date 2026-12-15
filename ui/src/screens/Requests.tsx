@@ -76,7 +76,7 @@ export function Requests() {
             <Tabs label={t.tabs} keys={TABS} names={t.tab} selected={tab} onSelect={(k) => setParam("tab", k === "failed" ? undefined : k)}>
               {list.data.items.length ? (
                 <>
-                  <RequestTable rows={list.data.items} now={Date.now() / 1000} keep={keep()} />
+                  <RequestTable rows={list.data.items} now={list.dataUpdatedAt / 1000} keep={keep()} />
                   {list.data.next_cursor && limit < MAX ? (
                     <button type="button" className={styles.more} onClick={() => setLimit((l) => Math.min(l + PAGE, MAX))}>
                       {t.more}

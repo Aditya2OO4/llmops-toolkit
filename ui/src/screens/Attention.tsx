@@ -29,7 +29,7 @@ export function Attention() {
   const onlyGuard = params.get("show") === "unusual";
   const apps = useApps();
   const answerRef = useRef<HTMLDivElement>(null);
-  const now = Date.now() / 1000;
+  const now = open.dataUpdatedAt / 1000; // as of the last fetch: snoozes and ages follow each poll
   const t = en.attention;
 
   // A link from Overview names one finding (#ins_...): bring it into view and focus it, once.
