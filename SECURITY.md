@@ -13,11 +13,37 @@ llmops-toolkit is alpha. Security fixes go into the newest release on PyPI; olde
 
 Please do **not** open a public issue for a security problem.
 
-Report it privately on GitHub: open the repository's **Security** tab and choose **Report a vulnerability**. Include
-what you found, how to reproduce it, which version you used and what an attacker could do with it.
+Report it privately on GitHub:
+[report a vulnerability](https://github.com/Aditya2OO4/llmops-toolkit/security/advisories/new) (or open the
+repository's **Security** tab and choose **Report a vulnerability**). Include what you found, how to reproduce it,
+which version you used and what an attacker could do with it.
 
-This is a project with one maintainer, so replies are best effort: you can expect an answer within a week. Once a fix
-is released you will be credited in the CHANGELOG, unless you prefer not to be.
+## What happens next
+
+This is a project with one maintainer, so these are targets, not guarantees:
+
+| Step | Within |
+|---|---|
+| First reply, confirming we received the report | 7 days |
+| Assessment: is it a vulnerability, and how severe | 14 days |
+| Fixed release for a confirmed vulnerability | 90 days, sooner for severe issues |
+
+We agree a disclosure date with you. By default the advisory is published when the fixed version is on PyPI, and
+at the latest 90 days after your report. If the issue is already public or being exploited, we release a fix and
+disclose as soon as we can. Once a fix is released you will be credited in the advisory and the CHANGELOG, unless
+you prefer not to be.
+
+## Verifying a release
+
+Releases are built by the GitHub release workflow. Each file on PyPI carries provenance (see "What has been
+checked" below), and each GitHub Release also has a Sigstore signature (`.sigstore.json`) for every file. To check
+a downloaded file:
+
+```bash
+pip install sigstore
+python -m sigstore verify github llmops_toolkit-X.Y.Z-py3-none-any.whl \
+  --cert-identity "https://github.com/Aditya2OO4/llmops-toolkit/.github/workflows/release.yml@refs/tags/vX.Y.Z"
+```
 
 ## Things to know before you deploy
 

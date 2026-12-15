@@ -58,8 +58,9 @@ git push origin vX.Y.Z
 ```
 
 `release.yml` checks that the tag matches the version in `pyproject.toml`, builds the UI and the packages,
-runs `twine check` and the clean-venv quick start against the wheel, and creates the GitHub Release `vX.Y.Z`
-with both files attached. Wait for it to go green.
+runs `twine check` and the clean-venv quick start against the wheel, signs both files with Sigstore, and creates
+the GitHub Release `vX.Y.Z` with the two files and their `.sigstore.json` signatures attached. Wait for it to go
+green.
 
 ## 5. Upload to PyPI: approve it
 
