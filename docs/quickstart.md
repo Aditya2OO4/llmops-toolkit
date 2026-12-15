@@ -78,6 +78,9 @@ lo.instrument_fastapi(app)
 ```
 Then run the app, send a request, and `llmops doctor --service my-app`.
 
+Complete small apps for **OpenAI**, **Anthropic** and **LangChain** are in [examples/](../examples/README.md):
+one file each, with the commands to run them at the top.
+
 ## CLI reference
 | command | does | exit codes |
 |---|---|---|
