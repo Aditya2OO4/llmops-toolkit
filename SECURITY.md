@@ -47,9 +47,10 @@ python -m sigstore verify github llmops_toolkit-X.Y.Z-py3-none-any.whl \
 
 ## Things to know before you deploy
 
-- **The screens have no login yet.** Keep `llmops server` on 127.0.0.1 (the default). Do not publish port 8765 to a
-  network; the production setup in [docs/prod-deploy.md](docs/prod-deploy.md) puts Caddy in front and exposes only
-  the ingest paths.
+- **Without a password the screens have no sign-in.** Then they answer only the computer the server runs on: keep
+  `llmops server` on 127.0.0.1 (the default). Run `llmops password` before the screens are reachable from a network;
+  from then on everyone signs in. The production setup in [docs/prod-deploy.md](docs/prod-deploy.md) puts Caddy in
+  front and exposes only the ingest paths.
 - **The API key is a secret.** `llmops server` writes a random one to `.env` (git-ignored). Anyone with it can send
   data to your server.
 - **The SDK never blocks or crashes your app**, but it sends what you track: do not pass secrets or personal data

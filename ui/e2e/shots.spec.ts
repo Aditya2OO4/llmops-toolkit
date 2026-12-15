@@ -20,6 +20,7 @@ const SCREENS: { name: string; path: string; scenarios: readonly string[]; lateM
   { name: "quality-none", path: "/apps/research-agent/quality", scenarios: ["healthy"] },
   { name: "alerts", path: "/apps/job-hunter/alerts", scenarios: ["unusual-visitors", "error"] },
   { name: "advanced", path: "/advanced", scenarios: ["healthy", "cost-spike", "degraded", "error"] },
+  { name: "login", path: "/login", scenarios: ["healthy"] },
 ];
 
 for (const screen of SCREENS) {

@@ -5,6 +5,13 @@ until 1.0 any release may change behavior.
 
 ## Unreleased
 
+### Added
+- **Sign-in for the screens.** `llmops password` sets one shared password (only its scrypt hash is stored, in
+  `.env`). Once set, everyone signs in, on the server's own computer too, and the server may listen on the
+  network (`--host 0.0.0.0`). Without a password nothing changes: the screens answer only the computer the server
+  runs on. `--print` shows the `.env` line for Docker, `--off` removes the password. Sign out is in the menu.
+  Five wrong tries from one address within a minute make it wait.
+
 ### Security
 - GitHub Releases now carry a Sigstore signature (`.sigstore.json`) for the wheel and the sdist; `SECURITY.md`
   shows how to verify one.

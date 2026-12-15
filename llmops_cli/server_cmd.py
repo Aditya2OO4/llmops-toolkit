@@ -39,7 +39,7 @@ def server(
     from llmops_server import serve
     from llmops_server.config import ServerSettings
 
-    serve.check_bind(host, ServerSettings().allow_remote_ui)  # no login yet (D4)
+    serve.check_bind(host, serve.remote_ok(ServerSettings()))  # no password: loopback only (D4)
     if not os.getenv("LLMOPS_API_KEY") or not os.getenv("LLMOPS_BEACON_KEY"):
         added = stack.ensure_env_file()
         stack.load_dotenv()

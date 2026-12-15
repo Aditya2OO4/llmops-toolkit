@@ -18,6 +18,18 @@ function ago(minutes: number): string {
 
 export const en = {
   product: "llmops",
+  login: {
+    question: "What is the password for this server?",
+    answer: "Sign in to see your apps. The person who runs this llmops server set the password.",
+    password: "Password",
+    submit: "Sign in",
+    busy: "Signing in...",
+    wrong: "That password is not right. Check it and try again.",
+    wait: "Too many tries. Wait a minute, then try again.",
+    forgot: "Forgot it? On the server, run this to set a new one, then restart the server:",
+    command: "llmops password",
+    commandLabel: "Command to set a new password",
+  },
   shell: {
     skip: "Skip to content",
     nav: "Main",
@@ -29,6 +41,7 @@ export const en = {
     ranges: { "1h": "Last hour", "6h": "Last 6 hours", "24h": "Last 24 hours", "7d": "Last 7 days" },
     themeToDark: "Use dark theme",
     themeToLight: "Use light theme",
+    signOut: "Sign out",
     attentionBadge: (n: number) => `${count(n)} ${plural(n, "item needs", "items need")} your attention`,
   },
   nav: {

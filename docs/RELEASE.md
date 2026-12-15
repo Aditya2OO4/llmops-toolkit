@@ -62,6 +62,12 @@ runs `twine check` and the clean-venv quick start against the wheel, signs both 
 the GitHub Release `vX.Y.Z` with the two files and their `.sigstore.json` signatures attached. Wait for it to go
 green.
 
+The same tag runs `image.yml`: it builds the server image for amd64 and arm64 and pushes
+`ghcr.io/aditya2oo4/llmops-toolkit-server:X.Y.Z` and `:latest` with an SBOM and signed provenance. No approval step:
+pushing the tag is the decision. **Once, after the first image is pushed:** GitHub, your profile, Packages,
+`llmops-toolkit-server`, Package settings: set visibility to **Public** (new packages start private) and check that
+it is linked to the repository.
+
 ## 5. Upload to PyPI: approve it
 
 After the `release` job is green, the `publish` job waits with "Review deployments". Open the run (Actions, then

@@ -16,6 +16,7 @@ import { useViewQuery } from "../../lib/url";
 import { AppSwitcher } from "../AppSwitcher/AppSwitcher";
 import { RangeSwitcher } from "../RangeSwitcher/RangeSwitcher";
 import { ScenarioMenu } from "../ScenarioMenu/ScenarioMenu";
+import { SignOut } from "../SignOut/SignOut";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle";
 import styles from "./AppShell.module.css";
 import { useGoShortcuts } from "../../lib/shortcuts";
@@ -133,6 +134,7 @@ export function AppShell() {
         <div className={styles.railFoot}>
           {link(ADVANCED)}
           <ThemeToggle />
+          <SignOut />
         </div>
       </nav>
 
@@ -179,6 +181,7 @@ export function AppShell() {
         <div id="more-menu" className={styles.more}>
           {rest.map((item) => link(item))}
           <ThemeToggle />
+          <SignOut />
         </div>
       ) : null}
       {isMock ? <ScenarioMenu /> : null}
