@@ -19,7 +19,10 @@ trying it out. For an app you keep running use PostgreSQL, for example with one 
 docker run -d --name llmops-postgres -e POSTGRES_USER=llmops -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=llmops -p 127.0.0.1:5432:5432 -v llmops-pg:/var/lib/postgresql/data postgres:16.4
 LLMOPS_DB_URL=postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops llmops server
 ```
-`llmops server` listens on 127.0.0.1 only by default (`--port` to change). The UI has no login in this alpha, so
+`llmops server` listens on 127.0.0.1 only by default (`--port` to change). **Sign-in:** run `llmops password` to
+set a password for the screens; after a restart everyone signs in (here too), `--host 0.0.0.0` is allowed, and a
+signed-in person sees the full API key on Setup. `llmops password --print` shows the `.env` line for a server in
+Docker; `--off` removes it. Without a password there is no sign-in, so
 the screens, `/api/v1`, `/docs` and `/metrics` answer only callers on this machine (others get 403), and the
 full API key is shown on Setup only there. `--host 0.0.0.0` is refused unless `LLMOPS_ALLOW_REMOTE_UI=true`
 (the server then logs a warning): only do that with your own access control in front. Ingest (`/v1/*`),
@@ -35,6 +38,21 @@ The screens also guard against other websites: a page whose own name points at 1
 (a request whose `Host` is a dotted name that is not an IP address, `localhost`, your `LLMOPS_PUBLIC_URL` host or a
 name in `LLMOPS_ALLOWED_HOSTS` gets 421), and a write that names another site as its `Origin` gets 403. If you open
 the screens through your own DNS name, set `LLMOPS_ALLOWED_HOSTS=name1,name2` (or `LLMOPS_PUBLIC_URL`).
+
+## The server image (Docker, no Python)
+Each release is also an image for amd64 and arm64, with an SBOM and signed build provenance:
+```bash
+docker run -d --name llmops -p 127.0.0.1:8765:8765 -v llmops-data:/data \
+  -e LLMOPS_API_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')" \
+  -e LLMOPS_ALLOW_REMOTE_UI=true \
+  ghcr.io/aditya2oo4/llmops-toolkit-server:latest
+```
+The screens are at http://127.0.0.1:8765/. Inside the container the server listens on all addresses, so it needs
+either `LLMOPS_ALLOW_REMOTE_UI=true` with the port published on 127.0.0.1 only (as above), or a password:
+`-e LLMOPS_UI_PASSWORD_HASH=...` with the value from `llmops password --print`. Data goes to a SQLite file in the
+`/data` volume; set `LLMOPS_DB_URL` to a PostgreSQL URL for anything long-lived. The image runs as an unprivileged
+user. Check where it was built with `gh attestation verify oci://ghcr.io/aditya2oo4/llmops-toolkit-server:latest
+--owner Aditya2OO4`.
 
 ## From the checkout: three commands to populated screens (needs Docker)
 ```bash

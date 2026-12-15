@@ -1,0 +1,94 @@
+name: image
+
+# The server image on GitHub Container Registry: ghcr.io/<owner>/llmops-toolkit-server.
+# On a tag vX.Y.Z (the same push that runs release.yml): build for amd64 and arm64, push :X.Y.Z and
+# :latest, with an SBOM and a signed build provenance. On pull requests that touch the image: build
+# both, then start the amd64 image and check that it answers, without pushing anything.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["docker/server/**", ".github/workflows/image.yml", ".dockerignore"]
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io (tags only)
+      id-token: write # sign the provenance (tags only)
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tag matches the package version
+        if: github.event_name == 'push'
+        run: |
+          version=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "v$version" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != version v$version"; exit 1; }
+      - name: Image name (registry names are lower case)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/llmops-toolkit-server" >> "$GITHUB_ENV"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        id: meta
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable=${{ github.event_name == 'push' }}
+            type=ref,event=pr
+      - name: Build amd64 for the smoke test
+        if: github.event_name == 'pull_request'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/server/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: llmops-server:smoke
+      - name: The image starts, serves the screens and keeps data in /data
+        if: github.event_name == 'pull_request'
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8765:8765 -e LLMOPS_API_KEY=smoke-key-0123456789abcdef \
+            -e LLMOPS_ALLOW_REMOTE_UI=true llmops-server:smoke
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8765/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8765/ | grep -q '<div id="root"></div>'
+          test "$(docker exec smoke id -u)" != "0"
+          docker exec smoke test -f /data/llmops.db
+          docker logs smoke
+      - name: Build arm64 (no push)
+        if: github.event_name == 'pull_request'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/server/Dockerfile
+          platforms: linux/arm64
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build and push
+        if: github.event_name == 'push'
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/server/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          sbom: true
+          provenance: mode=max
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: github.event_name == 'push'
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

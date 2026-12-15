@@ -21,12 +21,20 @@ async function call<T>(
   } catch {
     throw new ApiError("network", "unreachable");
   }
+  if (res.status === 401 && !path.startsWith("/auth/")) toLogin();
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as ErrorResponse | null;
     const err = body?.error;
     throw new ApiError("http", err?.message ?? res.statusText, res.status, err?.code);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+/** The session ended (or never began): open the Login screen, then come back here. */
+function toLogin() {
+  const here = window.location.pathname + window.location.search;
+  window.location.assign(`${import.meta.env.BASE_URL}login?next=${encodeURIComponent(here)}`);
 }
 
 const get = <T>(path: string, query: Record<string, string | undefined> = {}) => call<T>("GET", path, query);
@@ -55,6 +63,9 @@ export const httpApi: Api = {
   saveAlerts: (app, { env }, body) => call("PUT", `${appPath(app)}/alerts`, { env }, body),
   testAlerts: (app, { env }) => call("POST", `${appPath(app)}/alerts/test`, { env }),
   alertLog: (app, { env }) => get(`${appPath(app)}/alerts/log`, { env }),
+  authStatus: () => get("/auth/status"),
+  login: (password) => call("POST", "/auth/login", {}, { password }),
+  logout: () => call("POST", "/auth/logout"),
 };
 
 /** Where the UI expects the server, for error messages. */

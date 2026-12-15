@@ -61,6 +61,21 @@ def ensure_env_file(path: Path = ENV_FILE) -> list[str]:
     return missing
 
 
+def set_env_value(name: str, value: str | None, path: Path = ENV_FILE) -> bool:
+    """Set NAME=value in `.env` (replacing an existing line), or remove it with None.
+
+    Returns whether the file changed. Other lines and comments are kept as they are.
+    """
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    kept = [ln for ln in lines if ln.split("=", 1)[0].strip() != name]
+    if value is not None:
+        kept.append(f"{name}={value}")
+    if kept == lines:
+        return False
+    path.write_text("".join(f"{ln}\n" for ln in kept), encoding="utf-8")
+    return True
+
+
 def compose_file() -> Path:
     configured = os.getenv("LLMOPS_COMPOSE_FILE")
     path = Path(configured) if configured else Path("docker/docker-compose.yml")

@@ -14,6 +14,7 @@ from fastapi import FastAPI
 
 from llmops_server.api_ui.advanced import router as advanced_router
 from llmops_server.api_ui.alerts import router as alerts_router
+from llmops_server.api_ui.auth import router as auth_router
 from llmops_server.api_ui.guard import router as guard_router
 from llmops_server.api_ui.map import router as map_router
 from llmops_server.api_ui.router import router
@@ -28,6 +29,7 @@ def schema() -> dict:
     app.include_router(guard_router)
     app.include_router(alerts_router)
     app.include_router(map_router)
+    app.include_router(auth_router)
     return app.openapi()
 
 
