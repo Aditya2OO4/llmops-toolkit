@@ -1,0 +1,56 @@
+name: load
+
+# Load test on a standard GitHub runner: one server process on PostgreSQL 16, SDK-shaped traffic at
+# rising rates (scripts/load_test.py). Run by hand (Actions, `load`, Run workflow), and on pull
+# requests that change the load test itself. The numbers in docs/load-test.md come from this job.
+# The table is in the run summary, the raw rows in the `load-results` artifact.
+on:
+  pull_request:
+    paths: ["scripts/load_test.py", ".github/workflows/load.yml"]
+  workflow_dispatch:
+    inputs:
+      rates:
+        description: "Events per second for each stage, comma-separated"
+        default: "1000,2000,4000,8000,12000,16000"
+      seconds:
+        description: "Seconds per stage"
+        default: "60"
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16.4
+        env:
+          POSTGRES_USER: llmops
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: llmops
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U llmops" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[server]"
+      - name: Runner
+        run: nproc && free -m
+      - name: Load test
+        env:
+          LLMOPS_DB_URL: postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops
+          RATES: ${{ inputs.rates || '1000,2000,4000,8000,12000,16000' }}
+          SECONDS_PER_STAGE: ${{ inputs.seconds || '60' }}
+        run: python scripts/load_test.py --rates "$RATES" --seconds "$SECONDS_PER_STAGE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: load-results
+          path: load-results.json
+          if-no-files-found: ignore
