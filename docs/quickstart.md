@@ -39,6 +39,21 @@ The screens also guard against other websites: a page whose own name points at 1
 name in `LLMOPS_ALLOWED_HOSTS` gets 421), and a write that names another site as its `Origin` gets 403. If you open
 the screens through your own DNS name, set `LLMOPS_ALLOWED_HOSTS=name1,name2` (or `LLMOPS_PUBLIC_URL`).
 
+## The server image (Docker, no Python)
+Each release is also an image for amd64 and arm64, with an SBOM and signed build provenance:
+```bash
+docker run -d --name llmops -p 127.0.0.1:8765:8765 -v llmops-data:/data \
+  -e LLMOPS_API_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')" \
+  -e LLMOPS_ALLOW_REMOTE_UI=true \
+  ghcr.io/aditya2oo4/llmops-toolkit-server:latest
+```
+The screens are at http://127.0.0.1:8765/. Inside the container the server listens on all addresses, so it needs
+either `LLMOPS_ALLOW_REMOTE_UI=true` with the port published on 127.0.0.1 only (as above), or a password:
+`-e LLMOPS_UI_PASSWORD_HASH=...` with the value from `llmops password --print`. Data goes to a SQLite file in the
+`/data` volume; set `LLMOPS_DB_URL` to a PostgreSQL URL for anything long-lived. The image runs as an unprivileged
+user. Check where it was built with `gh attestation verify oci://ghcr.io/aditya2oo4/llmops-toolkit-server:latest
+--owner Aditya2OO4`.
+
 ## From the checkout: three commands to populated screens (needs Docker)
 ```bash
 python -m venv .venv && pip install -e ".[dev,cli,server,eval]"

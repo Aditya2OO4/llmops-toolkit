@@ -69,6 +69,28 @@ def test_release_attaches_sigstore_signatures():
     assert "dist/*" in job["steps"][create]["run"]
 
 
+def test_server_image_is_pushed_only_from_a_tag():
+    path = ROOT / ".github" / "workflows" / "image.yml"
+    wf = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert wf[True]["push"] == {"tags": ["v*"]}  # YAML reads the key `on` as True
+    steps = wf["jobs"]["image"]["steps"]
+    pushing = [s for s in steps if "login-action" in str(s.get("uses")) or s.get("id") == "push"]
+    assert pushing and all(s.get("if") == "github.event_name == 'push'" for s in pushing)
+    push = next(s for s in steps if s.get("id") == "push")
+    assert push["with"]["platforms"] == "linux/amd64,linux/arm64"
+    assert push["with"]["sbom"] is True
+    assert any("attest-build-provenance" in str(s.get("uses")) for s in steps)
+    for step in steps:  # every action pinned to a commit
+        if "uses" in step:
+            assert len(step["uses"].split("@")[1]) == 40, step["uses"]
+
+
+def test_server_image_runs_as_an_unprivileged_user():
+    dockerfile = (ROOT / "docker" / "server" / "Dockerfile").read_text(encoding="utf-8")
+    assert "\nUSER 10001\n" in dockerfile
+    assert "VOLUME /data" in dockerfile
+
+
 def test_scorecard_can_publish_the_badge():
     # scorecard.dev only accepts published results from a job with no `run:` steps, allowed actions
     # only, and no write permission beyond these two; read-all at the top level.
