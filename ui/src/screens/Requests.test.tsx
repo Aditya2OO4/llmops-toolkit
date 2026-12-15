@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { useEffect } from "react";
 import { MemoryRouter, useLocation, useRoutes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { routes } from "../routes";
@@ -12,7 +13,9 @@ vi.mock("../api", async () => {
 const where = { path: "" };
 function Routes() {
   const loc = useLocation();
-  where.path = loc.pathname + loc.search;
+  useEffect(() => {
+    where.path = loc.pathname + loc.search;
+  });
   return useRoutes(routes);
 }
 

@@ -24,7 +24,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev,cli,server,eval]"
 ```
 
-The screens (`ui/`) need Node.js 20 or newer:
+The screens (`ui/`) need Node.js 22.12 or newer:
 
 ```bash
 cd ui

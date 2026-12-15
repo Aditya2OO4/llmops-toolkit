@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffectEvent, useLayoutEffect, useRef } from "react";
 
 const NUMBER = /\d[\d,]*(?:\.\d+)?/;
 const DELAY_MS = 260; // starts as the vitals finish rising into place
@@ -30,9 +30,8 @@ function frame(text: string, progress: number): string {
  */
 export function CountUp({ text }: { text: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const latest = useRef(text);
+  const latest = useEffectEvent(() => text); // a refetch mid-count lands on the newest value
   const played = useRef(false);
-  latest.current = text;
 
   useLayoutEffect(() => {
     const node = ref.current?.firstChild;
@@ -43,14 +42,14 @@ export function CountUp({ text }: { text: string }) {
     const tick = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - start) / DURATION_MS));
       const eased = t === 1 ? 1 : 1 - 2 ** (-10 * t); // exponential ease-out
-      node.nodeValue = t === 1 ? latest.current : frame(latest.current, eased);
+      node.nodeValue = t === 1 ? latest() : frame(latest(), eased);
       if (t < 1) raf = requestAnimationFrame(tick);
       else played.current = true; // only a finished count-up counts, so a remount in dev mode runs it again
     };
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
-      node.nodeValue = latest.current;
+      node.nodeValue = latest();
     };
   }, [text]);
 

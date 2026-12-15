@@ -11,8 +11,8 @@ function pagesFallback(): Plugin {
     name: "pages-404",
     apply: "build",
     closeBundle() {
-      const index = resolve(__dirname, "dist/index.html");
-      if (existsSync(index)) copyFileSync(index, resolve(__dirname, "dist/404.html"));
+      const index = resolve(import.meta.dirname, "dist/index.html");
+      if (existsSync(index)) copyFileSync(index, resolve(import.meta.dirname, "dist/404.html"));
     },
   };
 }

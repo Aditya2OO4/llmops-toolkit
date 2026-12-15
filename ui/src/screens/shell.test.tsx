@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import { useEffect } from "react";
 import { MemoryRouter, useLocation, useRoutes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { routes } from "../routes";
@@ -13,7 +14,10 @@ vi.mock("../api", async () => {
 // (jsdom's AbortSignal does not satisfy the data router's fetch Request in Node).
 const location = { pathname: "" };
 function Routes() {
-  location.pathname = useLocation().pathname;
+  const { pathname } = useLocation();
+  useEffect(() => {
+    location.pathname = pathname;
+  });
   return useRoutes(routes);
 }
 
