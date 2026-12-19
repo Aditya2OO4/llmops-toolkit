@@ -1,0 +1,5 @@
+build>=1.2
+twine>=5.0
+httpx>=0.27
+setuptools>=77
+wheel

@@ -26,6 +26,20 @@ updates:
       ui:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+  # Base images are pinned by digest; this keeps the digests fresh (security fixes in the base image).
+  # The Python image stays on 3.12 (a new Python minor is a deliberate change, like a major above).
+  - package-ecosystem: docker
+    directories: ["/docker/server", "/docker/demo", "/docker/fake_llm"]
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "python"
+        update-types: ["version-update:semver-minor"]
+    groups:
+      docker:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

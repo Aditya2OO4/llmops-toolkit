@@ -50,6 +50,13 @@ python scripts/ui_static.py build    # refreshes the built screens committed in 
 
 CI runs all of this, plus PostgreSQL stack checks and browser tests, on every pull request.
 
+If you changed a dependency in `pyproject.toml`: CI and the Docker images install only from the hash-locked
+files in `requirements/`, so refresh them with [uv](https://docs.astral.sh/uv/) and commit the result:
+
+```bash
+uv run --no-project python scripts/lock_requirements.py
+```
+
 ## Pull requests
 
 - One topic per pull request, with tests for what it changes. A bug fix comes with a test that fails without it.

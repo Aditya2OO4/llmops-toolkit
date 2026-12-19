@@ -129,6 +129,17 @@ async def screen_timer(
         await asyncio.sleep(2)
 
 
+def stored_counts(engine, service: str) -> tuple[int, int]:
+    with engine.connect() as conn:
+        spans = conn.execute(
+            text("SELECT count(*) FROM spans WHERE service = :s"), {"s": service}
+        ).scalar_one()
+        calls = conn.execute(
+            text("SELECT count(*) FROM llm_calls WHERE service = :s"), {"s": service}
+        ).scalar_one()
+    return spans, calls
+
+
 async def stage(rate: int, seconds: int, pid: int, engine) -> dict:
     service = f"load-{rate}-{secrets.token_hex(2)}"
     senders = max(1, -(-rate // BATCH_TARGET))
@@ -157,14 +168,18 @@ async def stage(rate: int, seconds: int, pid: int, engine) -> dict:
         dropped = (
             metric_sum((await client.get("/metrics")).text, "llmops_rows_dropped_total") - dropped0
         )
-    with engine.connect() as conn:
-        spans = conn.execute(
-            text("SELECT count(*) FROM spans WHERE service = :s"), {"s": service}
-        ).scalar_one()
-        calls = conn.execute(
-            text("SELECT count(*) FROM llm_calls WHERE service = :s"), {"s": service}
-        ).scalar_one()
     requests = out["accepted"] // EVENTS_PER_REQUEST
+    # Queue depth reaches 0 when the writer takes the last batch, before it commits: count again
+    # until everything is there or the counts stop moving, so an in-flight batch is not "missing".
+    counts = (-1, -1)
+    settle_started = time.monotonic()
+    while time.monotonic() - settle_started < 30:
+        latest = stored_counts(engine, service)
+        if latest == counts or (latest[0] >= requests * 3 and latest[1] >= requests):
+            break
+        counts = latest
+        await asyncio.sleep(1)
+    spans, calls = latest
     return {
         "target_events_per_s": rate,
         "senders": senders,
