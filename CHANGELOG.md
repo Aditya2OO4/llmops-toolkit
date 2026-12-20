@@ -3,6 +3,17 @@
 All notable changes to this project are listed here. Versions follow [PEP 440](https://peps.python.org/pep-0440/);
 until 1.0 any release may change behavior.
 
+## Unreleased
+
+### Added
+- **App map: All code.** A switch on the App map, **What ran | All code**, lists every endpoint, background job,
+  AI call, database and outside call found by reading your code, and marks the ones never seen running in the
+  chosen range. Off until `LLMOPS_CODE_MAP_ROOT` points the server at your code. The code is read with Python's
+  `ast` and never run, changed or uploaded; only names, file and line numbers and the first docstring line are
+  shown. New endpoint `GET /api/v1/apps/{app}/code-map` (same sign-in rules as the others).
+- **`llmops map scan DIR`** prints the same code map as JSON, without a server
+  ([schema](docs/code-map.schema.json)).
+
 ## 0.2.0
 
 Sign-in for the screens, a server image, published load test numbers, and examples for OpenAI, Anthropic
