@@ -1,6 +1,6 @@
 // Helpers for deterministic fixtures. Every scenario is a pure function of `now` (epoch seconds),
 // so screenshots are stable and the golden files in docs/ui-api-examples never drift.
-import type { Advanced, AppMap, AppsResponse, Insight, RequestRow, RequestStory, SetupStatus, Summary } from "../../api/models";
+import type { Advanced, AppMap, AppsResponse, CodeMapAnswer, Insight, RequestRow, RequestStory, SetupStatus, Summary } from "../../api/models";
 import type { AiFixture } from "./ai";
 import type { QualityFixture } from "./quality";
 
@@ -30,6 +30,7 @@ export interface ScenarioData {
   quality: Record<string, QualityFixture>; // versions and every comparison; apps without evals have none
   advanced: Advanced; // component health and links on the Advanced page
   maps: Record<string, AppMap>; // the App map (24 h) for every app
+  code_maps?: Record<string, CodeMapAnswer>; // the "All code" view; an app without one answers "off"
 }
 
 export type Scenario =
