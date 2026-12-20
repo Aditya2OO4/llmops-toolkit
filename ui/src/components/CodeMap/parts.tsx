@@ -24,6 +24,11 @@ export function TypeIcon({ type }: { type: string }) {
 
 export const per100 = (ratio: number) => Math.round(ratio * 100);
 
+/** An element id for a part: part ids hold spaces and slashes ("route:app.f:POST /apply"), which break
+ * aria-controls and aria-describedby lists. Every other character is spelled out, so ids stay unique. */
+export const domId = (prefix: string, id: string) =>
+  `${prefix}-${id.replace(/[^A-Za-z0-9_-]/g, (c) => `_${c.charCodeAt(0).toString(16)}_`)}`;
+
 /** One line about what ran, or why the map cannot say. */
 export function statusLine(r: CodeNodeRuntime | null | undefined): string {
   const t = en.codeMap.status;

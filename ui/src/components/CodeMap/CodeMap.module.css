@@ -232,7 +232,11 @@
   list-style: none;
 }
 
+/* each link keeps the 24 px target (WCAG 2.5.8), also when several are stacked */
 .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
   padding: 0;
   border: 0;
   background: transparent;
@@ -249,4 +253,10 @@
   flex-direction: column;
   gap: var(--s2);
   max-width: var(--prose);
+}
+
+/* names wrap at spaces first (score_resume stays whole); a long route still breaks anywhere */
+.boxName.boxName {
+  word-break: normal;
+  overflow-wrap: anywhere;
 }

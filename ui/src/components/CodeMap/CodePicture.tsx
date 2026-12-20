@@ -4,7 +4,7 @@ import { en } from "../../copy/en";
 import { layout } from "../StepMap/layout";
 import pictureStyles from "../StepMap/StepMap.module.css";
 import styles from "./CodeMap.module.css";
-import { statusLine, TypeIcon } from "./parts";
+import { domId, statusLine, TypeIcon } from "./parts";
 
 const BOX_W = 176;
 const BOX_H = 108; // the App map box plus one small line for the part's type
@@ -46,7 +46,7 @@ export function CodePicture({ nodes, edges, selected, onSelect }: Props) {
     else if (e.key === "ArrowUp") target = l.places.find((p) => p.col === here.col && p.row === here.row - 1)?.id;
     if (!target) return;
     e.preventDefault();
-    document.getElementById(`part-${target}`)?.focus();
+    document.getElementById(domId("part", target))?.focus();
   }
 
   return (
@@ -96,18 +96,18 @@ export function CodePicture({ nodes, edges, selected, onSelect }: Props) {
               </span>
               <button
                 type="button"
-                id={`part-${n.id}`}
-                className={pictureStyles.name}
+                id={domId("part", n.id)}
+                className={`${pictureStyles.name} ${styles.boxName}`}
                 title={n.label}
                 aria-expanded={selected === n.id}
-                aria-controls={`panel-${n.id}`}
-                aria-describedby={`box-status-${n.id}`}
+                aria-controls={domId("panel", n.id)}
+                aria-describedby={domId("box-status", n.id)}
                 onClick={() => onSelect(n.id)}
                 onKeyDown={(e) => onKey(e, n.id)}
               >
                 {n.label}
               </button>
-              <span id={`box-status-${n.id}`} className={never ? styles.never : pictureStyles.caption}>
+              <span id={domId("box-status", n.id)} className={never ? styles.never : pictureStyles.caption}>
                 {statusLine(n.runtime)}
               </span>
             </div>

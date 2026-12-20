@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import type { CodeEdge, CodeNode } from "../../api/models";
 import { en } from "../../copy/en";
 import styles from "./CodeMap.module.css";
-import { numbers, statusLine, why } from "./parts";
+import { domId, numbers, statusLine, why } from "./parts";
 
 const OUT: Record<CodeEdge["type"], "calls" | "starts" | "uses"> = { calls: "calls", enqueues: "starts", uses: "uses" };
 const IN: Record<CodeEdge["type"], "calledBy" | "startedBy" | "usedBy"> = { calls: "calledBy", enqueues: "startedBy", uses: "usedBy" };
@@ -29,7 +29,7 @@ export function CodePanel({ node: n, edges, names, range, onOpen, onClose }: Pro
   const lines = n.lines ?? [];
   const reason = why(r, range);
   return (
-    <div id={`panel-${n.id}`} className={styles.panel} role="region" aria-label={n.label}>
+    <div id={domId("panel", n.id)} className={styles.panel} role="region" aria-label={n.label}>
       <div className={styles.panelHead}>
         <p className={styles.status}>{statusLine(r)}</p>
         <button type="button" className={styles.close} onClick={onClose} aria-label={t.close}>

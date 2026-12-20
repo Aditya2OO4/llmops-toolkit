@@ -12,7 +12,7 @@ import { VerdictSkeleton } from "../Verdict/Verdict";
 import styles from "./CodeMap.module.css";
 import { CodePanel } from "./CodePanel";
 import { CodePicture } from "./CodePicture";
-import { matches, numbers, statusLine, TYPES, TypeIcon } from "./parts";
+import { domId, matches, numbers, statusLine, TYPES, TypeIcon } from "./parts";
 
 const PICTURE_MAX = 40; // more parts than this and the picture would be unreadable
 const ROOT_SNIPPET = "LLMOPS_CODE_MAP_ROOT=/path/to/your/app";
@@ -79,7 +79,7 @@ function Loaded({ answer, graph: g, inRange }: { answer: CodeMapAnswer; graph: C
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       set({ part: null });
-      document.getElementById(`part-${selected}`)?.focus();
+      document.getElementById(domId("part", selected))?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -89,7 +89,7 @@ function Loaded({ answer, graph: g, inRange }: { answer: CodeMapAnswer; graph: C
   function openPart(id: string) {
     if (!ids.has(id)) setWords(""); // a part hidden by Show or Find: show everything again
     set({ part: id, type: ids.has(id) ? (type === "all" ? null : type) : null });
-    window.requestAnimationFrame(() => document.getElementById(`part-${id}`)?.focus());
+    window.requestAnimationFrame(() => document.getElementById(domId("part", id))?.focus());
   }
   const open = g.nodes.find((n) => n.id === selected);
   const panel = (n: CodeNode) => <CodePanel node={n} edges={g.edges} names={names} range={inRange} onOpen={openPart} onClose={() => toggle(n.id)} />;
@@ -207,17 +207,17 @@ function Row({ node: n, open, onToggle }: { node: CodeNode; open: boolean; onTog
       <TypeIcon type={n.type} />
       <button
         type="button"
-        id={`part-${n.id}`}
+        id={domId("part", n.id)}
         className={styles.name}
         aria-expanded={open}
-        aria-controls={`panel-${n.id}`}
-        aria-describedby={`facts-${n.id}`}
+        aria-controls={domId("panel", n.id)}
+        aria-describedby={domId("facts", n.id)}
         onClick={onToggle}
       >
         {n.label}
       </button>
       <span className={never ? `${styles.never} ${styles.neverPill}` : styles.status}>{statusLine(r)}</span>
-      <span id={`facts-${n.id}`} className={`${styles.facts} ${styles.rowFacts}`}>
+      <span id={domId("facts", n.id)} className={`${styles.facts} ${styles.rowFacts}`}>
         {facts.join(" · ")}
       </span>
     </div>
