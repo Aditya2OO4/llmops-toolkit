@@ -68,21 +68,6 @@ Docker Compose, and `llmops demo` fills the screens with a sample app. Both need
 (`git clone`), because they use its `docker/` and `examples/` folders.
 More in [docs/quickstart.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/quickstart.md).
 
-## How data flows
-
-```mermaid
-flowchart LR
-  A["Your app + SDK"] -->|events| S["llmops server"]
-  S --> D[("SQLite or PostgreSQL")]
-  S --> U["Screens in your browser"]
-  S -.->|"metrics"| P["Prometheus (optional)"]
-  S -.->|"logs"| L["Loki (optional)"]
-  P -.-> G["Grafana (optional)"]
-  L -.-> G
-```
-
-The SDK sends from a background thread with a bounded queue, so it never blocks your app. If the queue overflows, events are dropped.
-
 ## Troubleshooting
 
 **Setup screen not turning green?**
@@ -121,29 +106,10 @@ Own Python SDK and ingest server (no OpenTelemetry, [why](https://github.com/Adi
 (or SQLite to try it out) for requests, AI calls, logs and eval scores, and a React UI served by the server. Optional: Prometheus, Loki and Grafana. The SDK
 never raises into or blocks your app: a bounded queue, a background thread, drop on overflow.
 
-## How this was built
-
-I designed and built llmops-toolkit to learn what it takes to run AI-backed apps well, and used Claude Code as
-my coding assistant along the way. The design, the decisions and the final say on every change were mine.
-
-- **Designed before any code:** I wrote the architecture, the frozen contracts (event format, metric names, UI
-  API), the product principles for the screens and a phase plan in which every phase has an automated "done when"
-  check ([ARCHITECTURE.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/ARCHITECTURE.md),
-  [docs/PHASES.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/PHASES.md)), and recorded every
-  trade-off as I went.
-- **Built phase by phase, behind CI gates:** I drove each phase and Claude Code wrote much of the code to that plan.
-  A phase was done only when GitHub Actions was green (unit tests on Python 3.10 to 3.14, PostgreSQL stack checks,
-  a clean-venv install of the wheel, browser tests and screenshots of the UI) and I had reviewed and accepted it.
-- **Tested on a real app:** I connected it to my own FastAPI + Groq app; the recording above is that app's real
-  traffic, and the bugs it turned up were fixed before this release.
-- **Reviewed and hardened:** a release review and a security audit with a live attack run
-  ([security audit](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/security-audit-2026-11-25.md));
-  each finding was fixed with a test that failed before the fix, or answered with a recorded decision.
-
-Changes per version: [CHANGELOG.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/CHANGELOG.md).
-
 ## More about the project
 
+- **Changes per version:** [CHANGELOG.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/CHANGELOG.md)
+- **Security audit:** [docs/security-audit-2026-11-25.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/security-audit-2026-11-25.md)
 - **Architecture and design:** [ARCHITECTURE.md](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/ARCHITECTURE.md)
 - **Contracts (frozen):** [event format](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/EVENT_CONTRACT.md),
   [metric names](https://github.com/Aditya2OO4/llmops-toolkit/blob/main/docs/METRICS.md),
