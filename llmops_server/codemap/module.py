@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 
+from llmops_server.codemap import detect
 from llmops_server.codemap.facts import (
     CALL_RESULT,
     MAX_CALLS_PER_FUNCTION,
@@ -78,11 +79,18 @@ def _annotation(node: ast.AST | None) -> Origin | None:
     return Origin(found) if found and CALL_RESULT not in found else None
 
 
+def _root(ctor: tuple[str, ...]) -> str:
+    """`("ChatOpenAI", "()", "bind_tools")` -> "ChatOpenAI": the name before the first call."""
+    return ".".join(ctor[: ctor.index(CALL_RESULT)] if CALL_RESULT in ctor else ctor)
+
+
 def _origin(value: ast.AST | None, consts: dict[str, str]) -> Origin | None:
     if isinstance(value, ast.Await):
         value = value.value
     if isinstance(value, ast.BinOp) and isinstance(value.op, ast.BitOr):  # LangChain `a | b`
-        return _origin(value.right, consts) or _origin(value.left, consts)
+        sides = [o for o in (_origin(value.right, consts), _origin(value.left, consts)) if o]
+        model = (o for o in sides if detect.langchain_model(_root(o.ctor)))  # not the parser
+        return next(model, sides[0] if sides else None)
     if isinstance(value, ast.Call):
         found = chain(value.func)
         if found:

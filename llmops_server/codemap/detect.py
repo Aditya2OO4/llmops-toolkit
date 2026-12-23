@@ -31,6 +31,11 @@ LLM_METHODS = frozenset(
         "send_message", "count_tokens",
     }
 )  # fmt: skip
+LANGCHAIN_MODEL_NAMES = frozenset(
+    {"OpenAI", "AzureOpenAI", "Anthropic", "Ollama", "init_chat_model", "init_embeddings"}
+)
+LANGCHAIN_MODEL_MODULES = frozenset({"chat_models", "llms", "embeddings"})
+LANGCHAIN_NOT_MODELS = ("Template", "History", "Value", "Message", "Generation", "Result", "Chunk")
 DATASTORES = (
     ("redis", "redis"),
     ("aioredis", "redis"),
@@ -79,9 +84,25 @@ def _prefixed(dotted: str, prefix: str) -> bool:
     return dotted == prefix or dotted.startswith(prefix + ".") or dotted.startswith(prefix + "_")
 
 
+def langchain_model(dotted: str) -> bool:
+    """A LangChain object that asks a model: `ChatOpenAI`, `OllamaLLM`, `OpenAIEmbeddings`,
+    `init_chat_model`, anything from a chat_models / llms / embeddings module. Prompts, parsers and
+    retrievers also have `.invoke` but are not AI calls."""
+    parts = dotted.split(".")
+    name = parts[-1]
+    return (
+        (name.startswith("Chat") and not name.endswith(LANGCHAIN_NOT_MODELS))  # ChatPromptTemplate
+        or name.endswith(("LLM", "Embeddings"))
+        or name in LANGCHAIN_MODEL_NAMES
+        or any(p in LANGCHAIN_MODEL_MODULES for p in parts[:-1])
+    )
+
+
 def llm_provider(dotted: str) -> str | None:
     for prefix, provider in LLM_PROVIDERS:
-        if _prefixed(dotted, prefix) or (prefix == "langchain" and dotted.startswith(prefix)):
+        if prefix == "langchain" and dotted.startswith(prefix):
+            return provider if langchain_model(dotted) else None
+        if _prefixed(dotted, prefix):
             return provider
     return None
 

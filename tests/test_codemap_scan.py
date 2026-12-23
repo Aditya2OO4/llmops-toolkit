@@ -75,6 +75,32 @@ def test_llm_call_inside_a_helper_databases_and_outside_calls():
     )
 
 
+def test_langchain_counts_model_calls_not_prompts_or_parsers(tmp_path):
+    (tmp_path / "chain.py").write_text(
+        "from langchain_core.output_parsers import StrOutputParser\n"
+        "from langchain_core.prompts import ChatPromptTemplate\n"
+        "from langchain_openai import ChatOpenAI\n"
+        "\n"
+        "def render(q):\n"
+        "    prompt = ChatPromptTemplate.from_template('{q}')\n"
+        "    return prompt.invoke({'q': q})\n"
+        "\n"
+        "def ask(q):\n"
+        "    chain = ChatPromptTemplate.from_template('{q}') | ChatOpenAI() | StrOutputParser()\n"
+        "    return chain.invoke({'q': q})\n"
+        "\n"
+        "def direct(q):\n"
+        "    llm = ChatOpenAI(model='gpt-4o-mini').bind(stop=['x'])\n"
+        "    return llm.invoke(q)\n"
+        "\n"
+        "def parse(text):\n"
+        "    return StrOutputParser().invoke(text)\n",
+        encoding="utf-8",
+    )
+    llm = labels(scan(tmp_path), "llm_call")
+    assert set(llm) == {"langchain call in ask", "langchain call in direct"}
+
+
 def test_dynamic_calls_are_counted_never_guessed():
     g = scan(FIX / "dynamic_calls")
     # HANDLERS[name](), getattr(...)() and callback(): three calls that cannot be followed

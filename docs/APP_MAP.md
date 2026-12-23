@@ -440,7 +440,7 @@ JSON. Other settings: `LLMOPS_CODE_MAP_INCLUDE_TESTS` (false), `LLMOPS_CODE_MAP_
 | `route` | `@x.get/post/put/patch/delete/head/options(path)`, `@x.api_route(path, methods=[...])`, `@x.route(...)` where `x` is a `FastAPI()`, `APIRouter()`, `Starlette()` or `Router()` made in the project. Full path = every `include_router(..., prefix=...)` up to the app + `APIRouter(prefix=...)` + the path. Plain strings and module-level string constants are followed; anything else makes `path_complete: false`. |
 | `task` | `@shared_task`, `@<Celery()>.task(...)`. Name: `name=` if given, else Celery's default `module.function`. |
 | `function` | Project functions reachable (through calls the scan can follow) from a route, a task, or a function that calls an AI model. |
-| `llm_call` | A call whose root comes, through the file's imports, from openai, anthropic, litellm, langchain*, google.generativeai / google.genai, cohere, mistralai or ollama, and ends in a request method (`create`, `stream`, `invoke`, `generate_content`, `completion`, `chat`, ...). One node per function and provider; `tracked` = the function carries `@lo.track_llm` or is wrapped with `lo.track_llm(...)(fn)`. |
+| `llm_call` | A call whose root comes, through the file's imports, from openai, anthropic, litellm, langchain* (model objects only, see Known limits), google.generativeai / google.genai, cohere, mistralai or ollama, and ends in a request method (`create`, `stream`, `invoke`, `generate_content`, `completion`, `chat`, ...). One node per function and provider; `tracked` = the function carries `@lo.track_llm` or is wrapped with `lo.track_llm(...)(fn)`. |
 | `datastore` | redis / aioredis, sqlalchemy / sqlmodel, psycopg / psycopg2 / asyncpg, sqlite3 / aiosqlite, `boto3.client("s3")`: any call on the library or on an object it made (one node per kind). |
 | `external_http` | httpx, requests, aiohttp: `get/post/.../request/send/stream` on the module or on a client it made (one node per library). |
 
@@ -502,7 +502,9 @@ No new collector and no new naming: the join uses the step identities of Part 1 
 - Only what is written plainly is found. Not followed: routes added with `app.add_api_route(...)` or Starlette `Route(...)` lists,
   sub-apps from `app.mount(...)`, routers built in loops or returned by factories, dependency-injected callables, Celery tasks made
   by calling `app.task(fn)` instead of decorating, class-based views, monkey-patching, `importlib`.
-- LangChain: any request method on any LangChain object counts as an AI call (a prompt template's `.invoke` included).
+- LangChain: only model objects count as AI calls (`Chat*`, `*LLM`, `*Embeddings`, `init_chat_model`, anything from a
+  `chat_models` / `llms` / `embeddings` module); a prompt template's or parser's `.invoke` does not. In a pipe the model side
+  is used. A chain built from variables (`prompt | llm`) is not followed.
 - Datastore matching is by import: `sqlalchemy.select(...)` counts as using the SQL database, which it builds a query for.
 - The running app cannot tell which line made a database or HTTP call, so those are not joined (table above).
 - A route served under a prefix the scan could not follow is still joined through its handler function when that is unique.
