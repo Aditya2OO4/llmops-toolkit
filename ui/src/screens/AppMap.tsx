@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useApps, useAppMap } from "../api/hooks";
 import type { AppMap as AppMapData, MapStep } from "../api/models";
+import { CodeMap } from "../components/CodeMap/CodeMap";
 import { CodeSnippet } from "../components/CodeSnippet/CodeSnippet";
 import { Disclosure } from "../components/Disclosure/Disclosure";
 import { ScreenTitle } from "../components/ScreenTitle/ScreenTitle";
@@ -15,9 +16,9 @@ import { en } from "../copy/en";
 import { duration, money } from "../lib/format";
 import { STEP_SNIPPET } from "../lib/snippets";
 import { useViewQuery } from "../lib/url";
+import { useWide } from "../lib/useWide";
 import styles from "./AppMap.module.css";
 
-const WIDE = "(min-width: 768px)"; // the picture needs room; below it (or at 200% zoom) the list is shown
 const PICTURE_MAX = 40; // more steps than this and the picture would be unreadable
 const PICTURE_SHOWN = 25;
 
@@ -35,35 +36,41 @@ export function answerLines(map: AppMapData, app: string): string[] {
   return lines;
 }
 
-function useWide(): boolean {
-  const query = () => (typeof window.matchMedia === "function" ? window.matchMedia(WIDE).matches : true);
-  const [wide, setWide] = useState(query);
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") return;
-    const list = window.matchMedia(WIDE);
-    const onChange = () => setWide(list.matches);
-    list.addEventListener("change", onChange);
-    onChange();
-    return () => list.removeEventListener("change", onChange);
-  }, []);
-  return wide;
-}
-
 /** "How does my app work, and where do time and money go?" - the steps of the app, as a picture or
- * a list (PRODUCT_UX 5.9, docs/APP_MAP.md section 4). */
+ * a list (PRODUCT_UX 5.9, docs/APP_MAP.md section 4), or every part of its code (Part 2, "All code"). */
 export function AppMap() {
   const { app = "" } = useParams();
   const { env, range, keep } = useViewQuery();
+  const [params, setParams] = useSearchParams();
+  const see = params.get("see") === "code" ? "code" : "ran";
   const map = useAppMap(app, env, range);
   const apps = useApps();
   if (apps.data && apps.data.items.length === 0 && !apps.isFetching) return <Navigate replace to="/setup" />;
   const t = en.map;
 
+  function switchTo(next: "ran" | "code") {
+    const p = new URLSearchParams(params);
+    for (const key of ["see", "step", "part", "type", "view", "show"]) p.delete(key);
+    if (next === "code") p.set("see", "code");
+    setParams(p, { replace: true });
+  }
+
   return (
     <>
       <ScreenTitle question={en.questions.map} />
-      <div className={styles.screen} aria-busy={map.isPending}>
-        {map.isPending ? (
+      <div className={styles.screen} aria-busy={see === "ran" && map.isPending}>
+        <Segmented
+          name={t.see.name}
+          value={see}
+          options={[
+            { value: "ran", label: t.see.ran },
+            { value: "code", label: t.see.code },
+          ]}
+          onChange={switchTo}
+        />
+        {see === "code" ? (
+          <CodeMap app={app} env={env} range={range} />
+        ) : map.isPending ? (
           <>
             <VerdictSkeleton />
             <span className="visually-hidden">{en.states.loading}</span>

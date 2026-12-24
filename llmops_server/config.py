@@ -46,6 +46,13 @@ class ServerSettings(BaseSettings):
         False  # turn on GUARD-006..008 (off until G2 measures false positives)
     )
     ui_dir: str = ""  # built UI (index.html + assets); empty = llmops_server/static
+    # App map "All code" (docs/APP_MAP.md Part 2): a folder of Python code this server may read with
+    # `ast` (never imported or run). Empty = off. Names, first docstring lines and file:line only.
+    code_map_root: str = ""
+    code_map_include_tests: bool = False  # also read tests/ and test_*.py
+    code_map_max_files: int = Field(default=5000, ge=1)
+    code_map_max_file_kb: int = Field(default=1024, ge=1)  # larger files are skipped
+    code_map_time_budget_s: float = Field(default=10, gt=0)  # then a partial map (truncated)
     insights_interval_s: float = Field(default=60, ge=0)  # evaluator period; 0 disables it
     insights_resolve_after_s: float = Field(default=0, ge=0)  # 0 = insights.yaml (10 minutes)
     insights_config: str = ""  # optional insights.yaml that overrides the packaged thresholds

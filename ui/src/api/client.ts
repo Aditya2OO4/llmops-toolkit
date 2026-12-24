@@ -53,6 +53,7 @@ export const httpApi: Api = {
   series: (app, { env, range, metric }) => get(`${appPath(app)}/series`, { env, range, metric }),
   appMap: (app, { env, range, limit }) =>
     get(`${appPath(app)}/map`, { env, range, limit: limit === undefined ? undefined : String(limit) }),
+  codeMap: (app, { env, range }) => get(`${appPath(app)}/code-map`, { env, range }),
   qualityVersions: (app) => get(`${appPath(app)}/quality/versions`),
   compare: (app, { a, b }) => get(`${appPath(app)}/quality/compare`, { a, b }),
   changes: (app, { env, range }) => get(`${appPath(app)}/changes`, { env, range }),
