@@ -20,12 +20,14 @@ from llmops_server.api_ui import spa
 from llmops_server.api_ui.advanced import router as advanced_router
 from llmops_server.api_ui.alerts import router as alerts_router
 from llmops_server.api_ui.auth import router as auth_router
+from llmops_server.api_ui.code_map import router as code_map_router
 from llmops_server.api_ui.guard import router as guard_router
 from llmops_server.api_ui.map import router as map_router
 from llmops_server.api_ui.router import router as api_ui_router
 from llmops_server.appmap.rebuild import rebuild_if_empty as map_if_empty
 from llmops_server.auth import weak_key
 from llmops_server.backfill import backfill_if_empty
+from llmops_server.codemap import service as codemap_service
 from llmops_server.config import ServerSettings
 from llmops_server.db import DbWriter, make_engine, migrate
 from llmops_server.ingest import router as ingest_router
@@ -139,6 +141,7 @@ def create_app(
     app.state.beacon_budget = beacon.Budget(cfg.beacon_max_per_minute, cfg.beacon_max_per_day)
     app.state.recent_batches = batch_ids.RecentBatches()
     app.state.signin_attempts = ui_auth.Attempts()
+    app.state.code_map_cache = codemap_service.Cache()
     app.state.insights_cfg = insights_config.load(
         cfg.insights_config,
         cfg.insights_resolve_after_s or None,
@@ -155,6 +158,7 @@ def create_app(
     app.include_router(guard_router)
     app.include_router(alerts_router)
     app.include_router(map_router)
+    app.include_router(code_map_router)
     app.include_router(auth_router)
 
     @app.get("/guard.js", include_in_schema=False)

@@ -119,6 +119,19 @@ export function useAppMap(app: string | undefined, env: string | undefined, rang
   });
 }
 
+const CODE_MAP_MS = 60_000; // the code changes rarely; the numbers on it follow the map
+
+/** Only fetched while "All code" is open: the server reads the code (cached for 30 s). */
+export function useCodeMap(app: string | undefined, env: string | undefined, range: Range, enabled: boolean) {
+  return useQuery({
+    queryKey: ["code-map", app, env, range],
+    queryFn: () => api.codeMap(app as string, { env, range }),
+    enabled: Boolean(app) && enabled,
+    refetchInterval: CODE_MAP_MS,
+    placeholderData: keepPreviousData,
+  });
+}
+
 const SERIES_MS = 15_000; // the server marks series cacheable for 15 s
 
 export function useSeries(app: string | undefined, env: string | undefined, range: Range, metric: SeriesMetric) {

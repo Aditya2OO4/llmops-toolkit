@@ -171,6 +171,23 @@ a bad `range` or `limit` answers 400 `bad_request`.
 - Contract tests: Pydantic model, a `maps` key in every golden file of `docs/ui-api-examples/` (all but `error`), OpenAPI re-exported,
   `tests/test_ui_map_contract.py`. A0 serves `state: "empty"` for every app; A2/A3 fill it.
 
+## Code map (U-2, owner approved 2026-12-20; docs/APP_MAP.md Part 2)
+Additive. `GET /api/v1/apps/{app}/code-map?env=&range=&dir=` -> one object, model `CodeMapAnswer`
+(`llmops_server/api_ui/models_code_map.py`), `Cache-Control: max-age=15`. Same sign-in rules as every `/api/v1` route.
+- `state`: `off` (`LLMOPS_CODE_MAP_ROOT` not set, the default; `map` is null) | `unreadable` (set, but the folder is missing or cannot
+  be opened; `map` is null) | `ok`.
+- `dir` (optional): a folder inside the root, written `a/b`. Anything with `..`, `.`, an empty part, a leading `/`, a drive (`:`) or a
+  backslash, or that resolves (through a link) outside the root, answers 400 `bad_request`. A folder that does not exist answers 400.
+- `map`: the code map JSON, `schema_version` 1, exactly what `llmops map scan` prints (JSON Schema: `docs/code-map.schema.json`):
+  `root`, `nodes[]`, `edges[]` (`{from, to, type}`, type `calls` | `enqueues` | `uses`), `warnings[]` (`{file, message}`), `stats`.
+  Each node carries `runtime` here (null in the CLI): `{status, reason, step_id, calls, failed, failed_ratio, typical_ms, slow_ms,
+  cost_usd, input_tokens, output_tokens}`, `status` `seen` | `never_seen` | `not_tracked` | `no_data` | `not_joinable`, `reason`
+  `no_identity` | `ambiguous` | `not_wrapped` | `kind_missing` | `no_app_data` | null. Rules: docs/APP_MAP.md Part 2.
+- `unmapped[]`: `{step_id, kind, title, calls, reason}` for steps of kind `http_server`, `task` or `llm` that ran in the range but
+  match no part of the code (`not_found`) or more than one (`ambiguous`).
+- Contract tests: Pydantic model, an optional `code_maps` key in the golden files (`healthy` has one), OpenAPI re-exported,
+  `tests/test_codemap_api.py`.
+
 ## Setup status additions (G1)
 `GET /api/v1/setup/status` also returns `beacon_key` (public key for `guard.js`; null when the beacon is off: no API key, or `LLMOPS_BEACON_KEY` unset, too short or equal to the API key) and `interactions_total` (click-timing reports received).
 

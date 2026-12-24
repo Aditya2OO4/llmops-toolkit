@@ -165,3 +165,57 @@ test("from a failing step to that request's story, to the step on the map, and b
   await expect(page).toHaveURL(/\/apps\/job-hunter\/map\?.*step=st_/);
   await expect(page.getByRole("region", { name: "POST /apply" })).toBeVisible();
 });
+
+// All code (docs/APP_MAP.md Part 2): every part found in the code, what never ran, and the setup hint when it is off.
+const parts = (page: import("@playwright/test").Page) => page.locator('button[id^="part-"]');
+
+test("all code: the switch, the answer, never seen running, find, and a part's details", async ({ page }) => {
+  await open(page, "healthy", PATH);
+  await settle(page);
+  await page.getByRole("button", { name: "All code" }).click();
+  await expect(page).toHaveURL(/see=code/);
+  await expect(page.getByText("Your code has 16 parts the map can name.")).toBeVisible();
+  await expect(page.getByText("3 of them were never seen running in the last 24 hours.")).toBeVisible();
+  await expect(page.getByText(/3 calls could not be followed/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Picture of your code" })).toBeVisible();
+  await expect(parts(page)).toHaveCount(16);
+  await page.getByRole("button", { name: "List" }).click();
+  await expect(page.locator("li").filter({ hasText: "DELETE /jobs/{job_id}" })).toContainText("Never seen running");
+  await page.getByLabel("Find").fill("cover");
+  await expect(parts(page)).toHaveCount(2);
+  await page.getByRole("button", { name: "anthropic call in cover_letter" }).click();
+  const panel = page.getByRole("region", { name: "anthropic call in cover_letter" });
+  await expect(panel).toContainText("job_hunter/letters.py, line 15");
+  await expect(panel).toContainText("@lo.track_llm");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "anthropic call in cover_letter" })).toBeFocused();
+  await page.getByRole("button", { name: "What ran" }).click();
+  await expect(rows(page)).toHaveCount(7);
+});
+
+test("all code is off until the server knows where the code is", async ({ page }) => {
+  await open(page, "healthy", "/apps/research-agent/map?see=code");
+  await expect(page.getByText("LLMOPS_CODE_MAP_ROOT=/path/to/your/app")).toBeVisible();
+  await expect(page.getByText(/never run, changed or uploaded/)).toBeVisible();
+});
+
+for (const [name, path] of [
+  ["picture", `${PATH}?see=code`],
+  ["list", `${PATH}?see=code&view=list`],
+  ["off", "/apps/research-agent/map?see=code"],
+] as const) {
+  for (const theme of THEMES) {
+    for (const width of WIDTHS) {
+      test(`all code ${name} accessible: ${theme} ${width}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+        await open(page, "healthy", path);
+        await settle(page);
+        if (name !== "off") await parts(page).first().click(); // axe also sees an open details panel
+        await expectAccessible(page);
+        await expect(page.locator("html")).toHaveJSProperty("scrollWidth", width);
+      });
+    }
+  }
+}

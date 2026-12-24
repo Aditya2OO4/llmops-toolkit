@@ -14,10 +14,22 @@ The App Map is one screen that draws how the running app actually works:
 - where the time goes, where the money goes, and which step failed last;
 - for each step: a plain name, what kind of thing it is, and the file and function it lives in.
 
-It is built only from what the app really did while running, using data the toolkit already collects. No setup beyond the two
-lines from Setup. A step that never ran is not on the map.
+"What ran" (this part, A0-A6) is built only from what the app really did while running, using data the toolkit already
+collects. No setup beyond the two lines from Setup. A step that never ran is not on this view.
 
-**It deliberately does not** read, parse, upload or edit source code: no code bodies leave the app, and the map cannot change the app.
+**Source code rule (owner decision 2026-12-20, replaces "never reads source code").** The SDK never reads, parses or sends
+source code. The server reads source code only for the optional "All code" view ([Part 2](#part-2-all-code-the-code-map)),
+and only when the person running the server sets `LLMOPS_CODE_MAP_ROOT` (off by default). Precisely:
+- **What is read:** files ending in `.py` inside that folder (and its sub-folders, minus ignored ones), in binary read-only
+  mode, parsed with Python's `ast`. Never imported, executed or compiled to bytecode. No other file type is opened (no
+  `.env`, no config files). Links that point outside the folder are not followed.
+- **What is returned:** names (modules, functions, classes, routes, task names, providers, libraries), file paths relative to
+  that folder, line numbers, and the first line of a function's docstring (at most 200 characters, with keys and tokens masked).
+  Never function bodies, other docstring lines, string values or absolute paths.
+- **What is never stored or uploaded:** nothing from the scan is written to the database or to disk; the answer lives in
+  memory for 30 seconds (a cache) and goes only to signed-in callers of the API (the same rules as every `/api/v1` route).
+  Nothing is sent anywhere else. `llmops map scan` (CLI) prints the same JSON to the terminal and needs no server.
+- The map can never change the app: the scanner has no write, delete or network code (tests check the source and the run).
 
 ## 2. Data model
 
@@ -388,3 +400,114 @@ Open questions
 - **Q6 Nav.** A seventh nav item, or a tab on Requests? Recommendation: its own item; it answers a different question (P2).
 - **Q7 Attention findings.** Should a finding link to the step on the map ("ERR-001 comes from this step")? Left out; idea for later.
 - **Q8 A7 at all?** Explanations from names and numbers only are modest. Build A7, skip it, or wait for an opt-in "send this function's source"?
+
+---
+
+## Part 2: All code (the code map)
+
+Status: built on branch `feat/app-map` (owner request 2026-12-20; source code rule in section 1, API amendment U-2 approved the
+same day). The App map screen gets a switch, **What ran | All code**. "What ran" is Part 1. "All code" lists every route, Celery
+task, AI call, database and outside HTTP call the server finds by *reading* the code, then lays on top what ran. Its point: parts
+of the code that exist but are **never seen running**.
+
+### Turning it on
+Off by default. Set `LLMOPS_CODE_MAP_ROOT` where the server runs (the folder of the app's Python code) and restart. The server
+must be able to see that folder: true for `llmops server` on the same machine, or a Docker container with the folder mounted
+read-only (`-v /path/to/app:/code:ro` plus `LLMOPS_CODE_MAP_ROOT=/code`). Without a server: `llmops map scan <dir>` prints the same
+JSON. Other settings: `LLMOPS_CODE_MAP_INCLUDE_TESTS` (false), `LLMOPS_CODE_MAP_MAX_FILES` (5000), `LLMOPS_CODE_MAP_MAX_FILE_KB`
+(1024), `LLMOPS_CODE_MAP_TIME_BUDGET_S` (10).
+
+### Safety (each rule has a test in `tests/test_codemap_safety.py` or `tests/test_codemap_api.py`)
+- `ast` only. The scanned code is never imported, executed or compiled; a fixture that writes a file when imported proves it.
+- Read-only: `llmops_server/codemap/` has no write, delete, rename, network, subprocess or import machinery (a test reads its
+  source); at run time a spy checks that every `open()` is a binary read of a `.py` file and that nothing is changed.
+- Only `*.py` files are opened; `.env`, config and data files never are. Ignored folders: hidden ones (`.git`, `.venv`, ...),
+  `venv`, `node_modules`, `__pycache__`, `build`, `dist`, `site-packages`, and `tests` / `test` plus `test_*.py`, `*_test.py` and
+  `conftest.py` unless tests are included.
+- Links: a file link that points outside the folder, and every folder link, are not followed (a warning says so). `dir=` is
+  checked after resolving links.
+- Every parse problem (syntax error, null bytes, bad encoding, `RecursionError`, `MemoryError`) is a warning on that file.
+  Limits: file count, file size, total time; past one, the map is partial and `stats.truncated` is true.
+- Output: relative paths only; docstrings cut to their first line and 200 characters, keys and tokens masked with the SDK's own
+  redaction patterns (`llmops_toolkit/redact.py`).
+- **Auth:** the endpoint is an ordinary `/api/v1` route, so the existing rules apply (sign-in exists since 0.2.0): without a
+  password (`llmops password`) the API answers only callers on the same machine (`local_only.py`); with one, every caller must
+  sign in (`signin.py`). Both are tested.
+
+### What it finds (`llmops_server/codemap/detect.py`)
+| Node type | Found from |
+|---|---|
+| `route` | `@x.get/post/put/patch/delete/head/options(path)`, `@x.api_route(path, methods=[...])`, `@x.route(...)` where `x` is a `FastAPI()`, `APIRouter()`, `Starlette()` or `Router()` made in the project. Full path = every `include_router(..., prefix=...)` up to the app + `APIRouter(prefix=...)` + the path. Plain strings and module-level string constants are followed; anything else makes `path_complete: false`. |
+| `task` | `@shared_task`, `@<Celery()>.task(...)`. Name: `name=` if given, else Celery's default `module.function`. |
+| `function` | Project functions reachable (through calls the scan can follow) from a route, a task, or a function that calls an AI model. |
+| `llm_call` | A call whose root comes, through the file's imports, from openai, anthropic, litellm, langchain* (model objects only, see Known limits), google.generativeai / google.genai, cohere, mistralai or ollama, and ends in a request method (`create`, `stream`, `invoke`, `generate_content`, `completion`, `chat`, ...). One node per function and provider; `tracked` = the function carries `@lo.track_llm` or is wrapped with `lo.track_llm(...)(fn)`. |
+| `datastore` | redis / aioredis, sqlalchemy / sqlmodel, psycopg / psycopg2 / asyncpg, sqlite3 / aiosqlite, `boto3.client("s3")`: any call on the library or on an object it made (one node per kind). |
+| `external_http` | httpx, requests, aiohttp: `get/post/.../request/send/stream` on the module or on a client it made (one node per library). |
+
+Edges: `calls` (project function to project function), `enqueues` (`.delay`, `.apply_async`, `send_task("name")` to a task), `uses`.
+Node ids are stable: `module.qualname` for functions (the same format as the SDK's `code.function`), `route:<function>:<METHOD> <path>`,
+`task:<function>`, `llm_call:<function>:<provider>`, `datastore:<kind>`, `external_http:<library>`.
+`summary` = the docstring's first line, else a sentence built from the name and its arrows ("Route POST /search - calls 2
+functions, uses openai"). No AI writes anything here.
+
+### How calls are followed (`llmops_server/codemap/resolve.py`)
+Names are followed through imports (also names a package re-exports in `__init__.py`), module variables, function locals,
+parameters with a type annotation (`client: OpenAI`, `db: Session = Depends(...)`), `with ... as x`, `self.x = ...` in methods,
+`self.method()` through project base classes, and LangChain pipes (`prompt | ChatOpenAI()`). **Never guessed:** a call that may go
+into the project but cannot be followed is counted in `stats.unresolved_calls` and drawn nowhere: a subscript (`handlers[k]()`),
+the result of a call (`getattr(m, n)()`), a parameter without a type (`callback()`), a project module without that name,
+`.delay` on something unknown, `send_task` to a name no task has, `self.x()` found in no project class. Method calls on objects of
+unknown type (`items.append`, `db.query` without a type) are not counted: they are not project calls. The count covers every
+function read, shown or not.
+
+### Schema (`schema_version` 1; JSON Schema in `docs/code-map.schema.json`, written by `scripts/export_ui_openapi.py`)
+```json
+{"schema_version": 1, "root": "myapp",
+ "nodes": [{"id": "route:app.api.search:POST /search", "type": "route", "label": "POST /search",
+            "file": "app/api.py", "line": 42, "summary": "Find jobs that match a resume.", "summary_source": "docstring",
+            "function": "app.api.search", "method": "POST", "path": "/search", "path_complete": true,
+            "task_name": null, "provider": null, "tracked": null, "library": null, "lines": [], "runtime": null}],
+ "edges": [{"from": "route:app.api.search:POST /search", "to": "app.pipeline.rank", "type": "calls"}],
+ "warnings": [{"file": "app/old.py", "message": "could not be read: syntax error on line 3"}],
+ "stats": {"files_scanned": 40, "files_skipped": 1, "unresolved_calls": 2, "edges": 61, "truncated": false,
+           "include_tests": false, "nodes_by_type": {"route": 6, "task": 2, "function": 20, "llm_call": 3,
+                                                     "datastore": 1, "external_http": 1}}}
+```
+A contract: changing it needs a `schema_version` bump and tests (`tests/test_codemap_scan.py` checks the committed schema).
+
+### Joining what ran (`llmops_server/codemap/overlay.py`, `llmops_server/appmap/runtime.py`)
+No new collector and no new naming: the join uses the step identities of Part 1 (section 2.4), read from `steps` + `step_rollups`.
+
+| Node | Joined to | Key | Numbers |
+|---|---|---|---|
+| `route` | `http_server` step | `METHOD /route/template` (both sides cleaned with `registry.clean_method` / `clean_route`); if none, the handler's `code.function` with the same method | calls, failed, typical and slowest-1-in-20 time (histogram estimates) |
+| `task` | `task` step | the Celery task name; if none, the task's `code.function` | same |
+| `llm_call` | `llm` step | `code.function` of the function wrapped by `lo.track_llm` | same, plus cost and tokens |
+| `function` | **cannot join** | the running app has no step per function | `not_joinable` / `no_identity` |
+| `datastore` (`db`, `redis` steps) | **cannot join** | `db` steps carry the SQL verb (`SELECT`), no code location | `not_joinable` / `no_identity` |
+| `external_http` (`http_client` steps) | **cannot join** | `http_client` steps carry the host only, no code location | `not_joinable` / `no_identity` |
+
+- Function names match on whole dotted parts from the end (`app.main.search` = `main.search`): the running app's module names
+  depend on the folder it was started from.
+- One part to one step, or no match: a part with several candidate steps, or a step claimed by several parts, is `not_joinable` /
+  `ambiguous` (never a guess), and the step goes to `unmapped` with reason `ambiguous`.
+- **"Never seen running" is said only where the running app could have shown it:** a route or task whose kind sent data in the
+  range (else `no_data` / `kind_missing`: FastAPI or Celery may not be instrumented), or an AI call inside `lo.track_llm` (the
+  decorator proves it would have been recorded). An AI call outside `lo.track_llm` is `not_tracked` / `not_wrapped`, never
+  "never seen running". Nothing at all from the app in the range: every node is `no_data` / `no_app_data`.
+- Steps of kind `http_server`, `task` or `llm` that match no part are listed in `unmapped`, never dropped.
+- The time range is the screen's existing range switch.
+
+### Known limits (best effort, static)
+- Only what is written plainly is found. Not followed: routes added with `app.add_api_route(...)` or Starlette `Route(...)` lists,
+  sub-apps from `app.mount(...)`, routers built in loops or returned by factories, dependency-injected callables, Celery tasks made
+  by calling `app.task(fn)` instead of decorating, class-based views, monkey-patching, `importlib`.
+- LangChain: only model objects count as AI calls (`Chat*`, `*LLM`, `*Embeddings`, `init_chat_model`, anything from a
+  `chat_models` / `llms` / `embeddings` module); a prompt template's or parser's `.invoke` does not. In a pipe the model side
+  is used. A chain built from variables (`prompt | llm`) is not followed.
+- Datastore matching is by import: `sqlalchemy.select(...)` counts as using the SQL database, which it builds a query for.
+- The running app cannot tell which line made a database or HTTP call, so those are not joined (table above).
+- A route served under a prefix the scan could not follow is still joined through its handler function when that is unique.
+- Files and lines are as read now, the numbers come from the selected range: a part renamed today shows "never seen running"
+  until it runs under its new name.
+- Big projects: past 5000 files, 1 MB per file, 10 s or 2000 parts the map is partial and says so.
