@@ -5,6 +5,10 @@ until 1.0 any release may change behavior.
 
 ## Unreleased
 
+### Added
+- App map: new "All code" view that maps routes, tasks, AI calls, databases and outside calls from your source code
+  and shows what ran on top of it (opt-in with `LLMOPS_CODE_MAP_ROOT`; `llmops map scan <dir>` for the CLI).
+
 ## 0.2.0
 
 Sign-in for the screens, a server image, published load test numbers, and examples for OpenAI, Anthropic
