@@ -17,6 +17,12 @@ export type RequestTab = "failed" | "slowest" | "recent";
 export type AppMap = S["AppMap"];
 export type MapStep = S["MapStep"];
 export type MapEdge = S["MapEdge"];
+export type CodeMapAnswer = S["CodeMapAnswer"];
+export type CodeGraph = S["CodeGraph"];
+export type CodeNode = S["CodeNode"];
+export type CodeEdge = S["CodeEdge"];
+export type CodeNodeRuntime = S["CodeNodeRuntime"];
+export type UnmappedStep = S["UnmappedStep"];
 export type AiUsage = S["AiUsage"];
 export type AiGroup = S["AiGroup"];
 export type Series = S["Series"];
@@ -52,6 +58,8 @@ export interface Api {
   ai(app: string, query: { env?: string; range: Range }): Promise<AiUsage>;
   series(app: string, query: { env?: string; range: Range; metric: SeriesMetric }): Promise<Series>;
   appMap(app: string, query: { env?: string; range: Range; limit?: number }): Promise<AppMap>;
+  /** Everything found in the code (read, never run), with what ran laid on top. */
+  codeMap(app: string, query: { env?: string; range: Range }): Promise<CodeMapAnswer>;
   qualityVersions(app: string): Promise<QualityVersions>;
   compare(app: string, query: { a?: string; b?: string }): Promise<QualityCompare>;
   changes(app: string, query: { env?: string; range: Range }): Promise<ChangesResponse>;

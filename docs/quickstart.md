@@ -110,6 +110,7 @@ one file each, with the commands to run them at the top.
 | `llmops doctor [--service] [--max-age]` | config, server, API key, events per service/env (via `GET /v1/services`), Prometheus/Grafana for a local server (`SKIP` when not started) | 0 ok (warnings allowed), 1 a check failed |
 | `llmops demo [--rounds] [--no-up] [--no-evals] [--advanced]` | demo app + traffic + v1/bad-v1 evals | 0, 1 something unexpected |
 | `llmops eval run` / `compare` | see below | 0, 1, 2, 3 |
+| `llmops map scan DIR [--include-tests] [--max-files] [--max-file-kb] [--time-budget]` | print the code map JSON of a folder: routes, Celery tasks, AI calls, databases, outside calls (read with `ast`, never run; no server needed) | 0, 2 not a folder |
 | `llmops version` | installed version | 0 |
 
 `llmops up/down/demo/backfill` use `docker/docker-compose.yml` of the checkout (or `LLMOPS_COMPOSE_FILE`).
@@ -453,6 +454,27 @@ of your code, and it is built from the requests your app already sends: nothing 
 - Counting happens when events arrive (no scan of raw spans): `steps`, 10-minute `step_rollups` and `step_edges`, kept 15 days
   (`LLMOPS_RETENTION_MAP_DAYS`). After an upgrade the map is built from the spans already stored on the first start, and
   `llmops backfill` rebuilds it. Apps that send under several app names get one map per name; an arrow between names is not drawn.
+
+### All code: parts that never ran (optional)
+The switch at the top of the map, **What ran | All code**, shows every part of your code the server can find by reading it: each
+endpoint, background job, AI call, database and outside call, with what ran laid on top. Parts that exist but did not run in the
+range are marked **Never seen running**. It is off until you tell the server where your code is:
+
+```bash
+LLMOPS_CODE_MAP_ROOT=/path/to/your/app llmops server
+# Docker: mount the code read-only and point at it
+docker run -v /path/to/your/app:/code:ro -e LLMOPS_CODE_MAP_ROOT=/code ... ghcr.io/aditya2oo4/llmops-toolkit-server
+```
+
+- Your code is **read, never run, changed or uploaded**: only `.py` files, parsed with Python's `ast`. The screen gets names, file
+  and line numbers and the first line of each docstring (keys masked), never function bodies; nothing is stored.
+- It is a best effort: it shows what can be followed for certain, and says how many calls could not be followed (for example a
+  function picked while the app runs). **Show** filters by kind, **Find** searches names, paths and files; open a part for its file
+  and line, what it does, what it calls and uses, and its numbers.
+- **Not measured** means the toolkit cannot see it: an AI call outside `@lo.track_llm`, or a function, database or outside call
+  (the running app does not say which line made those). Things that ran but match no part of the code are listed under
+  **Ran, but not found in the code**.
+- No server? `llmops map scan ./myapp > map.json` prints the same JSON. Details and the JSON schema: [docs/APP_MAP.md](APP_MAP.md#part-2-all-code-the-code-map).
 
 ## Guard: notice unusual visitors (G0)
 Nothing to set up. The SDK adds an anonymous visitor id (`client.id`, a salted hash of the IP prefix and user-agent; the raw IP
