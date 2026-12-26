@@ -1,6 +1,7 @@
 // Mock API for the demo build and for screenshots: serves the scenario fixtures, never the network.
 import { isScenario, SCENARIOS, type ScenarioName } from "../mocks/scenarios";
 import { pulse } from "../mocks/scenarios/lib";
+import { offCodeMap } from "../mocks/scenarios/codeMaps";
 import { emptyMap, limitMap, MAP_SHAPES, withShape, type MapShape } from "../mocks/scenarios/maps";
 import { ApiError, type AlertSettings, type Api, type Insight, type SendLogResponse, type Summary } from "./models";
 
@@ -176,6 +177,11 @@ export const mockApi: Api = {
     const found = data().ai[app];
     if (metric === "ai_cost_usd" && found) return found.series[range];
     return { metric, unit: "usd", step_s: 3600, points: [], usual: null, markers: [] };
+  },
+  codeMap: async (app, { env, range }) => {
+    const found = data().code_maps?.[app];
+    if (!found) return offCodeMap(app, env ?? "production", range, Date.now() / 1000);
+    return { ...found, range };
   },
   appMap: async (app, { env, range, limit }) => {
     const found = data().maps[app];

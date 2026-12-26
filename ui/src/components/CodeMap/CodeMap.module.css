@@ -1,0 +1,262 @@
+/* "All code" on the App map: the same answer-first layout, list rows and picture as "What ran". */
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  max-width: var(--prose);
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+}
+
+.headline {
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+  font-weight: var(--fw-strong);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3) var(--s5);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}
+
+.input {
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--fs-section);
+  line-height: var(--lh-section);
+  font-weight: var(--fw-strong);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.open {
+  background: var(--tint-info);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+  padding: var(--s3) var(--s2);
+  font-variant-numeric: tabular-nums;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--fw-medium);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.facts {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.rowFacts {
+  grid-column: 2 / -1;
+}
+
+.icon {
+  width: var(--icon-small);
+  height: var(--icon-small);
+  flex-shrink: 0;
+}
+
+.type_route {
+  color: var(--accent);
+}
+
+.type_task {
+  color: var(--info);
+}
+
+.type_llm_call {
+  color: var(--ink);
+}
+
+.type_function,
+.type_datastore,
+.type_external_http {
+  color: var(--muted);
+}
+
+.status {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+
+/* "Never seen running" is the point of this view: it stands out without relying on colour alone */
+.never {
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
+  white-space: nowrap;
+}
+
+.neverPill {
+  padding: 0 var(--s2);
+  border: var(--hairline) solid var(--edge-warn);
+  border-radius: var(--r-pill);
+  background: var(--field-warn);
+}
+
+.neverBox {
+  border-style: dashed;
+  border-color: var(--edge-warn);
+  background: var(--field-warn);
+}
+
+.boxType {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3) var(--s2) var(--s4);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--hover);
+}
+
+.sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: var(--fw-medium);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* each link keeps the 24 px target (WCAG 2.5.8), also when several are stacked */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.hint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  max-width: var(--prose);
+}
+
+/* names wrap at spaces first (score_resume stays whole); a long route still breaks anywhere */
+.boxName.boxName {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}

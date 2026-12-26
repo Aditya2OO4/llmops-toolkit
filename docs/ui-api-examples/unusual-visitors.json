@@ -5521,6 +5521,642 @@
       "explain_available": false
     }
   },
+  "code_maps": {
+    "job-hunter": {
+      "app": "job-hunter",
+      "env": "production",
+      "range": "24h",
+      "generated_at": 1760000600,
+      "state": "ok",
+      "map": {
+        "schema_version": 1,
+        "root": "job-hunter",
+        "nodes": [
+          {
+            "file": "job_hunter/api/apply.py",
+            "line": 24,
+            "function": "job_hunter.api.apply.apply",
+            "method": "POST",
+            "path": "/apply",
+            "path_complete": true,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "seen",
+              "reason": null,
+              "step_id": "st_407b8864ea7f",
+              "calls": 560,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": 2400,
+              "slow_ms": 6240,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "docstring",
+            "id": "route:job_hunter.api.apply.apply:POST /apply",
+            "type": "route",
+            "label": "POST /apply",
+            "summary": "Score a resume against a job and email the result."
+          },
+          {
+            "file": "job_hunter/api/jobs.py",
+            "line": 18,
+            "function": "job_hunter.api.jobs.search",
+            "method": "GET",
+            "path": "/search",
+            "path_complete": true,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "seen",
+              "reason": null,
+              "step_id": "st_2bf846b3ee68",
+              "calls": 380,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": 1600,
+              "slow_ms": 4160,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "generated",
+            "id": "route:job_hunter.api.jobs.search:GET /search",
+            "type": "route",
+            "label": "GET /search",
+            "summary": "Route GET /search - calls 1 function, uses postgres"
+          },
+          {
+            "file": "job_hunter/api/jobs.py",
+            "line": 41,
+            "function": "job_hunter.api.jobs.list_jobs",
+            "method": "GET",
+            "path": "/jobs",
+            "path_complete": true,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "seen",
+              "reason": null,
+              "step_id": "st_a16da1ea552f",
+              "calls": 300,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": 120,
+              "slow_ms": 312,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "docstring",
+            "id": "route:job_hunter.api.jobs.list_jobs:GET /jobs",
+            "type": "route",
+            "label": "GET /jobs",
+            "summary": "List the newest jobs."
+          },
+          {
+            "file": "job_hunter/api/jobs.py",
+            "line": 63,
+            "function": "job_hunter.api.jobs.delete_job",
+            "method": "DELETE",
+            "path": "/jobs/{job_id}",
+            "path_complete": true,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "never_seen",
+              "reason": null,
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "generated",
+            "id": "route:job_hunter.api.jobs.delete_job:DELETE /jobs/{job_id}",
+            "type": "route",
+            "label": "DELETE /jobs/{job_id}",
+            "summary": "Route DELETE /jobs/{job_id} - uses postgres"
+          },
+          {
+            "file": "job_hunter/api/admin.py",
+            "line": 12,
+            "function": "job_hunter.api.admin.export_all",
+            "method": "GET",
+            "path": "/admin/export",
+            "path_complete": false,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "never_seen",
+              "reason": null,
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "docstring",
+            "id": "route:job_hunter.api.admin.export_all:GET /admin/export",
+            "type": "route",
+            "label": "GET /admin/export",
+            "summary": "Download every application as a CSV file."
+          },
+          {
+            "file": "job_hunter/tasks.py",
+            "line": 15,
+            "function": "job_hunter.tasks.email_result",
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": "email_result",
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "seen",
+              "reason": null,
+              "step_id": "st_007e85150620",
+              "calls": 560,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": 600,
+              "slow_ms": 1560,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "docstring",
+            "id": "task:job_hunter.tasks.email_result",
+            "type": "task",
+            "label": "email_result",
+            "summary": "Email the score and a cover letter to the applicant."
+          },
+          {
+            "file": "job_hunter/tasks.py",
+            "line": 40,
+            "function": "job_hunter.tasks.weekly_digest",
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": "weekly_digest",
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "never_seen",
+              "reason": null,
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "generated",
+            "id": "task:job_hunter.tasks.weekly_digest",
+            "type": "task",
+            "label": "weekly_digest",
+            "summary": "Background task weekly_digest - calls 1 function, starts 1 background task"
+          },
+          {
+            "file": "job_hunter/pipeline.py",
+            "line": 30,
+            "function": "job_hunter.pipeline.parse_resume",
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "not_joinable",
+              "reason": "no_identity",
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "docstring",
+            "id": "job_hunter.pipeline.parse_resume",
+            "type": "function",
+            "label": "parse_resume",
+            "summary": "Turn an uploaded resume into plain text."
+          },
+          {
+            "file": "job_hunter/pipeline.py",
+            "line": 74,
+            "function": "job_hunter.pipeline.score_resume",
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "not_joinable",
+              "reason": "no_identity",
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "generated",
+            "id": "job_hunter.pipeline.score_resume",
+            "type": "function",
+            "label": "score_resume",
+            "summary": "Function score_resume - uses openai"
+          },
+          {
+            "file": "job_hunter/pipeline.py",
+            "line": 102,
+            "function": "job_hunter.pipeline.rank_jobs",
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "not_joinable",
+              "reason": "no_identity",
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "generated",
+            "id": "job_hunter.pipeline.rank_jobs",
+            "type": "function",
+            "label": "rank_jobs",
+            "summary": "Function rank_jobs - uses openai"
+          },
+          {
+            "file": "job_hunter/letters.py",
+            "line": 9,
+            "function": "job_hunter.letters.cover_letter",
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": null,
+            "lines": [],
+            "runtime": {
+              "status": "not_joinable",
+              "reason": "no_identity",
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "docstring",
+            "id": "job_hunter.letters.cover_letter",
+            "type": "function",
+            "label": "cover_letter",
+            "summary": "Write a short cover letter for one job."
+          },
+          {
+            "file": "job_hunter/pipeline.py",
+            "line": 81,
+            "function": "job_hunter.pipeline.score_resume",
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": null,
+            "provider": "openai",
+            "tracked": true,
+            "library": null,
+            "lines": [
+              81
+            ],
+            "runtime": {
+              "status": "seen",
+              "reason": null,
+              "step_id": "st_37bdcc855e2d",
+              "calls": 560,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": 2100,
+              "slow_ms": 5460,
+              "cost_usd": 0.224,
+              "input_tokens": 470400,
+              "output_tokens": 67200
+            },
+            "summary_source": "generated",
+            "id": "llm_call:job_hunter.pipeline.score_resume:openai",
+            "type": "llm_call",
+            "label": "openai call in score_resume",
+            "summary": "Calls the openai API in job_hunter.pipeline.score_resume (1 place)"
+          },
+          {
+            "file": "job_hunter/pipeline.py",
+            "line": 110,
+            "function": "job_hunter.pipeline.rank_jobs",
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": null,
+            "provider": "openai",
+            "tracked": true,
+            "library": null,
+            "lines": [
+              110
+            ],
+            "runtime": {
+              "status": "seen",
+              "reason": null,
+              "step_id": "st_2752a5a19458",
+              "calls": 380,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": 1200,
+              "slow_ms": 3120,
+              "cost_usd": 0.076,
+              "input_tokens": 319200,
+              "output_tokens": 45600
+            },
+            "summary_source": "generated",
+            "id": "llm_call:job_hunter.pipeline.rank_jobs:openai",
+            "type": "llm_call",
+            "label": "openai call in rank_jobs",
+            "summary": "Calls the openai API in job_hunter.pipeline.rank_jobs (1 place)"
+          },
+          {
+            "file": "job_hunter/letters.py",
+            "line": 15,
+            "function": "job_hunter.letters.cover_letter",
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": null,
+            "provider": "anthropic",
+            "tracked": false,
+            "library": null,
+            "lines": [
+              15,
+              22
+            ],
+            "runtime": {
+              "status": "not_tracked",
+              "reason": "not_wrapped",
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "generated",
+            "id": "llm_call:job_hunter.letters.cover_letter:anthropic",
+            "type": "llm_call",
+            "label": "anthropic call in cover_letter",
+            "summary": "Calls the anthropic API in job_hunter.letters.cover_letter (2 places)"
+          },
+          {
+            "file": "job_hunter/api/apply.py",
+            "line": 31,
+            "function": null,
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": "postgres",
+            "lines": [],
+            "runtime": {
+              "status": "not_joinable",
+              "reason": "no_identity",
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "generated",
+            "id": "datastore:postgres",
+            "type": "datastore",
+            "label": "PostgreSQL",
+            "summary": "PostgreSQL, used by 5 functions"
+          },
+          {
+            "file": "job_hunter/api/admin.py",
+            "line": 20,
+            "function": null,
+            "method": null,
+            "path": null,
+            "path_complete": null,
+            "task_name": null,
+            "provider": null,
+            "tracked": null,
+            "library": "httpx",
+            "lines": [],
+            "runtime": {
+              "status": "not_joinable",
+              "reason": "no_identity",
+              "step_id": null,
+              "calls": 0,
+              "failed": 0,
+              "failed_ratio": 0,
+              "typical_ms": null,
+              "slow_ms": null,
+              "cost_usd": 0,
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "summary_source": "generated",
+            "id": "external_http:httpx",
+            "type": "external_http",
+            "label": "HTTP calls (httpx)",
+            "summary": "Outside HTTP calls with httpx, used by 2 functions"
+          }
+        ],
+        "edges": [
+          {
+            "from": "job_hunter.letters.cover_letter",
+            "to": "llm_call:job_hunter.letters.cover_letter:anthropic",
+            "type": "uses"
+          },
+          {
+            "from": "job_hunter.pipeline.rank_jobs",
+            "to": "llm_call:job_hunter.pipeline.rank_jobs:openai",
+            "type": "uses"
+          },
+          {
+            "from": "job_hunter.pipeline.score_resume",
+            "to": "llm_call:job_hunter.pipeline.score_resume:openai",
+            "type": "uses"
+          },
+          {
+            "from": "route:job_hunter.api.admin.export_all:GET /admin/export",
+            "to": "datastore:postgres",
+            "type": "uses"
+          },
+          {
+            "from": "route:job_hunter.api.admin.export_all:GET /admin/export",
+            "to": "external_http:httpx",
+            "type": "uses"
+          },
+          {
+            "from": "route:job_hunter.api.apply.apply:POST /apply",
+            "to": "datastore:postgres",
+            "type": "uses"
+          },
+          {
+            "from": "route:job_hunter.api.apply.apply:POST /apply",
+            "to": "job_hunter.pipeline.parse_resume",
+            "type": "calls"
+          },
+          {
+            "from": "route:job_hunter.api.apply.apply:POST /apply",
+            "to": "job_hunter.pipeline.score_resume",
+            "type": "calls"
+          },
+          {
+            "from": "route:job_hunter.api.apply.apply:POST /apply",
+            "to": "task:job_hunter.tasks.email_result",
+            "type": "enqueues"
+          },
+          {
+            "from": "route:job_hunter.api.jobs.delete_job:DELETE /jobs/{job_id}",
+            "to": "datastore:postgres",
+            "type": "uses"
+          },
+          {
+            "from": "route:job_hunter.api.jobs.list_jobs:GET /jobs",
+            "to": "datastore:postgres",
+            "type": "uses"
+          },
+          {
+            "from": "route:job_hunter.api.jobs.search:GET /search",
+            "to": "datastore:postgres",
+            "type": "uses"
+          },
+          {
+            "from": "route:job_hunter.api.jobs.search:GET /search",
+            "to": "job_hunter.pipeline.rank_jobs",
+            "type": "calls"
+          },
+          {
+            "from": "task:job_hunter.tasks.email_result",
+            "to": "external_http:httpx",
+            "type": "uses"
+          },
+          {
+            "from": "task:job_hunter.tasks.email_result",
+            "to": "job_hunter.letters.cover_letter",
+            "type": "calls"
+          },
+          {
+            "from": "task:job_hunter.tasks.weekly_digest",
+            "to": "job_hunter.pipeline.rank_jobs",
+            "type": "calls"
+          },
+          {
+            "from": "task:job_hunter.tasks.weekly_digest",
+            "to": "task:job_hunter.tasks.email_result",
+            "type": "enqueues"
+          }
+        ],
+        "warnings": [
+          {
+            "file": "job_hunter/legacy/import_v1.py",
+            "message": "could not be read: syntax error on line 14"
+          }
+        ],
+        "stats": {
+          "files_scanned": 23,
+          "files_skipped": 1,
+          "unresolved_calls": 3,
+          "nodes_by_type": {
+            "route": 5,
+            "task": 2,
+            "function": 4,
+            "llm_call": 3,
+            "datastore": 1,
+            "external_http": 1
+          },
+          "edges": 17,
+          "truncated": false,
+          "include_tests": false
+        }
+      },
+      "unmapped": [
+        {
+          "step_id": "st_5d1c0e9a7b42",
+          "kind": "task",
+          "title": "cleanup_uploads",
+          "calls": 24,
+          "reason": "not_found"
+        }
+      ]
+    }
+  },
   "ai": {
     "job-hunter": {
       "ai": {

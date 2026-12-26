@@ -690,6 +690,83 @@
         "title": "CheckCompare",
         "type": "object"
       },
+      "CodeEdge": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "calls",
+              "enqueues",
+              "uses"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "type"
+        ],
+        "title": "CodeEdge",
+        "type": "object"
+      },
+      "CodeGraph": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/CodeEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/CodeNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "root": {
+            "title": "Root",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/CodeStats"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/CodeWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "root",
+          "nodes",
+          "edges",
+          "warnings",
+          "stats"
+        ],
+        "title": "CodeGraph",
+        "type": "object"
+      },
       "CodeLocation": {
         "additionalProperties": false,
         "description": "Where a step lives, as last seen. Path relative to the project root, never absolute.",
@@ -719,6 +796,415 @@
           "seen_at"
         ],
         "title": "CodeLocation",
+        "type": "object"
+      },
+      "CodeMapAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "number"
+          },
+          "map": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeGraph"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "range": {
+            "enum": [
+              "1h",
+              "6h",
+              "24h",
+              "7d"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "off",
+              "ok",
+              "unreadable"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unmapped": {
+            "items": {
+              "$ref": "#/components/schemas/UnmappedStep"
+            },
+            "title": "Unmapped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "app",
+          "env",
+          "range",
+          "generated_at",
+          "state",
+          "map",
+          "unmapped"
+        ],
+        "title": "CodeMapAnswer",
+        "type": "object"
+      },
+      "CodeNode": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "function": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Function"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "library": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "lines": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 50,
+            "title": "Lines",
+            "type": "array"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "path_complete": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Complete"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "runtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeNodeRuntime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "maxLength": 300,
+            "title": "Summary",
+            "type": "string"
+          },
+          "summary_source": {
+            "enum": [
+              "docstring",
+              "generated"
+            ],
+            "title": "Summary Source",
+            "type": "string"
+          },
+          "task_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Name"
+          },
+          "tracked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracked"
+          },
+          "type": {
+            "enum": [
+              "route",
+              "task",
+              "function",
+              "llm_call",
+              "datastore",
+              "external_http"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "label",
+          "summary",
+          "summary_source"
+        ],
+        "title": "CodeNode",
+        "type": "object"
+      },
+      "CodeNodeRuntime": {
+        "additionalProperties": false,
+        "description": "What the running app did, joined from the App map step tables. Null in `llmops map scan`.",
+        "properties": {
+          "calls": {
+            "default": 0,
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "default": 0.0,
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "failed": {
+            "default": 0,
+            "title": "Failed",
+            "type": "integer"
+          },
+          "failed_ratio": {
+            "default": 0.0,
+            "title": "Failed Ratio",
+            "type": "number"
+          },
+          "input_tokens": {
+            "default": 0,
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "default": 0,
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_identity",
+                  "ambiguous",
+                  "not_wrapped",
+                  "kind_missing",
+                  "no_app_data"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "slow_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slow Ms"
+          },
+          "status": {
+            "enum": [
+              "seen",
+              "never_seen",
+              "not_tracked",
+              "no_data",
+              "not_joinable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          },
+          "typical_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical Ms"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "CodeNodeRuntime",
+        "type": "object"
+      },
+      "CodeStats": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "title": "Edges",
+            "type": "integer"
+          },
+          "files_scanned": {
+            "title": "Files Scanned",
+            "type": "integer"
+          },
+          "files_skipped": {
+            "title": "Files Skipped",
+            "type": "integer"
+          },
+          "include_tests": {
+            "title": "Include Tests",
+            "type": "boolean"
+          },
+          "nodes_by_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Nodes By Type",
+            "type": "object"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "unresolved_calls": {
+            "title": "Unresolved Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "files_scanned",
+          "files_skipped",
+          "unresolved_calls",
+          "nodes_by_type",
+          "edges",
+          "truncated",
+          "include_tests"
+        ],
+        "title": "CodeStats",
+        "type": "object"
+      },
+      "CodeWarning": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "message"
+        ],
+        "title": "CodeWarning",
         "type": "object"
       },
       "CompareSide": {
@@ -2599,6 +3085,50 @@
         "title": "Summary",
         "type": "object"
       },
+      "UnmappedStep": {
+        "additionalProperties": false,
+        "description": "Something the running app did that matches no part of the code (or more than one).",
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "http_server",
+              "task",
+              "llm"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "not_found",
+              "ambiguous"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "step_id": {
+            "title": "Step Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_id",
+          "kind",
+          "title",
+          "calls",
+          "reason"
+        ],
+        "title": "UnmappedStep",
+        "type": "object"
+      },
       "Verdict": {
         "additionalProperties": false,
         "properties": {
@@ -3180,6 +3710,96 @@
           }
         },
         "summary": "App Changes"
+      }
+    },
+    "/api/v1/apps/{app}/code-map": {
+      "get": {
+        "description": "Every route, task, AI call, database and outside call found in the code, with what ran.",
+        "operationId": "code_map_api_v1_apps__app__code_map_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "title": "App",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "env",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Env"
+            }
+          },
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "24h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d"
+              ],
+              "title": "Range",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dir",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dir"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMapAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Code Map"
       }
     },
     "/api/v1/apps/{app}/guard/ignored": {

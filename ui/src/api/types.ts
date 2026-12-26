@@ -133,6 +133,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/apps/{app}/code-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Code Map
+         * @description Every route, task, AI call, database and outside call found in the code, with what ran.
+         */
+        get: operations["code_map_api_v1_apps__app__code_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/apps/{app}/guard/ignored": {
         parameters: {
             query?: never;
@@ -661,6 +681,36 @@ export interface components {
              */
             verdict: "better" | "same" | "worse";
         };
+        /** CodeEdge */
+        CodeEdge: {
+            /** From */
+            from: string;
+            /** To */
+            to: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "calls" | "enqueues" | "uses";
+        };
+        /** CodeGraph */
+        CodeGraph: {
+            /** Edges */
+            edges: components["schemas"]["CodeEdge"][];
+            /** Nodes */
+            nodes: components["schemas"]["CodeNode"][];
+            /** Root */
+            root: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            stats: components["schemas"]["CodeStats"];
+            /** Warnings */
+            warnings: components["schemas"]["CodeWarning"][];
+        };
         /**
          * CodeLocation
          * @description Where a step lives, as last seen. Path relative to the project root, never absolute.
@@ -674,6 +724,145 @@ export interface components {
             line: number;
             /** Seen At */
             seen_at: number;
+        };
+        /** CodeMapAnswer */
+        CodeMapAnswer: {
+            /** App */
+            app: string;
+            /** Env */
+            env: string;
+            /** Generated At */
+            generated_at: number;
+            map: components["schemas"]["CodeGraph"] | null;
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "1h" | "6h" | "24h" | "7d";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "off" | "ok" | "unreadable";
+            /** Unmapped */
+            unmapped: components["schemas"]["UnmappedStep"][];
+        };
+        /** CodeNode */
+        CodeNode: {
+            /** File */
+            file?: string | null;
+            /** Function */
+            function?: string | null;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Library */
+            library?: string | null;
+            /** Line */
+            line?: number | null;
+            /** Lines */
+            lines?: number[];
+            /** Method */
+            method?: string | null;
+            /** Path */
+            path?: string | null;
+            /** Path Complete */
+            path_complete?: boolean | null;
+            /** Provider */
+            provider?: string | null;
+            runtime?: components["schemas"]["CodeNodeRuntime"] | null;
+            /** Summary */
+            summary: string;
+            /**
+             * Summary Source
+             * @enum {string}
+             */
+            summary_source: "docstring" | "generated";
+            /** Task Name */
+            task_name?: string | null;
+            /** Tracked */
+            tracked?: boolean | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "route" | "task" | "function" | "llm_call" | "datastore" | "external_http";
+        };
+        /**
+         * CodeNodeRuntime
+         * @description What the running app did, joined from the App map step tables. Null in `llmops map scan`.
+         */
+        CodeNodeRuntime: {
+            /**
+             * Calls
+             * @default 0
+             */
+            calls: number;
+            /**
+             * Cost Usd
+             * @default 0
+             */
+            cost_usd: number;
+            /**
+             * Failed
+             * @default 0
+             */
+            failed: number;
+            /**
+             * Failed Ratio
+             * @default 0
+             */
+            failed_ratio: number;
+            /**
+             * Input Tokens
+             * @default 0
+             */
+            input_tokens: number;
+            /**
+             * Output Tokens
+             * @default 0
+             */
+            output_tokens: number;
+            /** Reason */
+            reason?: ("no_identity" | "ambiguous" | "not_wrapped" | "kind_missing" | "no_app_data") | null;
+            /** Slow Ms */
+            slow_ms?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "seen" | "never_seen" | "not_tracked" | "no_data" | "not_joinable";
+            /** Step Id */
+            step_id?: string | null;
+            /** Typical Ms */
+            typical_ms?: number | null;
+        };
+        /** CodeStats */
+        CodeStats: {
+            /** Edges */
+            edges: number;
+            /** Files Scanned */
+            files_scanned: number;
+            /** Files Skipped */
+            files_skipped: number;
+            /** Include Tests */
+            include_tests: boolean;
+            /** Nodes By Type */
+            nodes_by_type: {
+                [key: string]: number;
+            };
+            /** Truncated */
+            truncated: boolean;
+            /** Unresolved Calls */
+            unresolved_calls: number;
+        };
+        /** CodeWarning */
+        CodeWarning: {
+            /** File */
+            file: string;
+            /** Message */
+            message: string;
         };
         /** CompareSide */
         CompareSide: {
@@ -1296,6 +1485,28 @@ export interface components {
             verdict: components["schemas"]["Verdict"];
             vitals: components["schemas"]["Vitals"];
         };
+        /**
+         * UnmappedStep
+         * @description Something the running app did that matches no part of the code (or more than one).
+         */
+        UnmappedStep: {
+            /** Calls */
+            calls: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "http_server" | "task" | "llm";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "not_found" | "ambiguous";
+            /** Step Id */
+            step_id: string;
+            /** Title */
+            title: string;
+        };
         /** Verdict */
         Verdict: {
             /**
@@ -1590,6 +1801,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangesResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    code_map_api_v1_apps__app__code_map_get: {
+        parameters: {
+            query?: {
+                env?: string | null;
+                range?: "1h" | "6h" | "24h" | "7d";
+                dir?: string | null;
+            };
+            header?: never;
+            path: {
+                app: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeMapAnswer"];
                 };
             };
             /** @description Default Response */
