@@ -35,7 +35,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install
-        run: pip install -e ".[dev,cli,server,eval]"
+        run: |
+          pip install --require-hashes -r requirements/dev.txt
+          pip install --no-deps -e .
+          pip check
       - name: Lint
         run: ruff check . && ruff format --check .
       - name: Unit tests
@@ -71,7 +74,9 @@ jobs:
           cd ui && npm ci && npm run build && cd ..
           rm -rf llmops_server/static && cp -r ui/dist llmops_server/static
       - name: Build sdist and wheel
-        run: pip install build twine httpx && python -m build
+        run: |
+          pip install --require-hashes -r requirements/tools.txt
+          python -m build --no-isolation
       - name: twine check
         run: twine check dist/*
       - name: Clean-venv install runs the README quick start (SQLite)
@@ -114,7 +119,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install
-        run: pip install -e ".[server]"
+        run: |
+          pip install --require-hashes -r requirements/server.txt
+          pip install --no-deps -e .
+          pip check
       - name: Two server processes on one database
         env:
           LLMOPS_DB_URL: postgresql+psycopg://llmops:change-me@127.0.0.1:5432/llmops
@@ -140,7 +148,10 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install
-        run: pip install -e ".[dev,cli,server,eval]"
+        run: |
+          pip install --require-hashes -r requirements/dev.txt
+          pip install --no-deps -e .
+          pip check
       - name: Use CI environment values
         run: cp .env.ci .env
       - name: Start stack
@@ -177,7 +188,10 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install
-        run: pip install -e ".[dev,cli,server,eval]"
+        run: |
+          pip install --require-hashes -r requirements/dev.txt
+          pip install --no-deps -e .
+          pip check
       - name: Clean checkout has no .env
         run: test ! -f .env
       - name: llmops up --advanced
@@ -219,7 +233,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install
-        run: pip install httpx
+        run: pip install --require-hashes -r requirements/tools.txt
       - name: Use CI production values
         run: cp .env.prod.ci .env.prod
       - name: Start production stack

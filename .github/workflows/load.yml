@@ -39,7 +39,10 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install
-        run: pip install -e ".[server]"
+        run: |
+          pip install --require-hashes -r requirements/server.txt
+          pip install --no-deps -e .
+          pip check
       - name: Runner
         run: nproc && free -m
       - name: Load test
