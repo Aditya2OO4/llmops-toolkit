@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import time
 from datetime import timezone
+from types import SimpleNamespace
 
 import httpx
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from llmops_server import beacon
+from llmops_server import beacon, ingest
 from llmops_server.config import ServerSettings
 from llmops_server.main import create_app
 from llmops_server.models_ui import interactions
@@ -44,7 +45,10 @@ def post(c: TestClient, events: list[dict], ua="Mozilla/5.0", origin=None):
     return c.post(f"/v1/ingest?key={KEY}", json=events, headers=headers)
 
 
-def test_a_new_user_agent_per_request_does_not_get_a_new_budget(tmp_path):
+def test_a_new_user_agent_per_request_does_not_get_a_new_budget(tmp_path, monkeypatch):
+    # The limit resets when the clock minute changes: pin the clock so the 61 requests share one.
+    now = time.time()
+    monkeypatch.setattr(ingest, "time", SimpleNamespace(time=lambda: now))
     with make(tmp_path) as c:
         codes = [post(c, [tap()], ua=f"Mozilla/5.0 bot-{i}").status_code for i in range(61)]
     assert codes[:60] == [202] * 60 and codes[60] == 429
